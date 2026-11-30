@@ -199,11 +199,16 @@ export interface Product {
         accent?: string;
         /** Phone image for the showcase layout (blank = use `image`). */
         mobileImage?: string;
+        /** "Pull to reveal" layout: the image pulled out from behind `image`. */
+        revealImage?: string;
+        /** "Pull to reveal", tear-open style: the strip torn off the top of `image` first. */
+        tearImage?: string;
         ctaLabel?: string;
         ctaHref?: string;
         /** Extra showcase photos; with any, the photo slides every 3 seconds. */
         slides?: { image: string; mobileImage?: string }[];
-        items: { label?: string; title: string; text: string; image: string }[];
+        /** icon: lucide name (benefit / how-to cards), "" = none. */
+        items: { label?: string; title: string; text: string; image: string; icon?: string }[];
         tags: string[];
     }[];
 
