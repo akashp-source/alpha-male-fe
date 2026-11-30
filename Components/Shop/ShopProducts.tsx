@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { canOptimizeImage } from "@/lib/image-hosts";
 import Link from "next/link";
-import { Loader2, Search, ShoppingCart, SlidersHorizontal, X } from "lucide-react";
+import { LayoutGrid, Loader2, Search, ShoppingCart, Star } from "lucide-react";
 import AddToCartButton from "../Cart/AddToCartButton";
-import { categoryLabel, useStoreCategories } from "@/lib/categories";
+import { categoryLabel, useStoreCategoryData } from "@/lib/categories";
 import { devAuthHeader, useIsDev } from "@/lib/dev-access";
 import { productHref } from "@/lib/productUrl";
 import ProductSuggestionList from "@/Components/Search/ProductSuggestionList";
@@ -44,12 +44,10 @@ type Props = {
     initialCategory?: string;
 };
 
-const priceOptions = [
-    { label: "Any price", value: "all" },
-    { label: "Under ₹500", value: "under500" },
-    { label: "₹500 - ₹1,000", value: "500-1000" },
-    { label: "Over ₹1,000", value: "over1000" },
-];
+// Price filter options removed with the Filters panel.
+
+/** Value of the "Best sellers" chip (":" can't appear in a category slug). */
+const BEST_SELLERS = ":best-sellers";
 
 const money = (value: number) =>
     `₹${value.toLocaleString("en-IN")}`;
@@ -57,10 +55,16 @@ const money = (value: number) =>
 export default function ShopProducts({ onAddToCart, initialSearch = "", initialCategory = "" }: Props) {
     // Dev accounts also see test products (refetches once that's known).
     const isDev = useIsDev();
-    // Category filter options come from the backend (GET /categories).
-    const storeCategories = useStoreCategories();
-    const categories = useMemo(
-        () => storeCategories.map((item) => ({ label: categoryLabel(item.name), value: item.slug })),
+    // Category icons above the products come from the backend (GET /categories).
+    // Icon = the category's icon image, else another of its images, else its initial.
+    const { categories: storeCategories, shopIcons } = useStoreCategoryData();
+    const categoryChips = useMemo(
+        () =>
+            storeCategories.map((item) => ({
+                value: item.slug,
+                label: item.title || categoryLabel(item.name),
+                image: item.iconImage || item.image || item.portraitImage,
+            })),
         [storeCategories],
     );
     const [products, setProducts] = useState<Product[]>([]);
@@ -95,7 +99,6 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [retry, setRetry] = useState(0);
-    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
     const fetchProducts = useCallback(async (signal: AbortSignal) => {
 
@@ -109,7 +112,9 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
             });
 
             if (search.trim()) params.set("search", search.trim());
-            if (category) params.set("category", category);
+            // "Best sellers" chip filters by the flag, not a category.
+            if (category === BEST_SELLERS) params.set("bestSeller", "true");
+            else if (category) params.set("category", category);
             if (inStock) params.set("inStock", "true");
 
             if (priceRange === "under500") {
@@ -236,127 +241,8 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
         );
     };
 
-    const FilterPanel = (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="mb-5 flex items-center justify-between">
-                <h3 className="text-base font-semibold text-brand-navy">
-                    Filters
-                </h3>
-
-                <button
-                    onClick={clearFilters}
-                    className="text-xs font-semibold text-brand-navy underline"
-                >
-                    Clear all
-                </button>
-            </div>
-
-            <div className="border-t border-slate-200 py-4">
-                <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                    Category
-                </h4>
-
-                <div className="space-y-3">
-                    {categories.map((item) => (
-                        <label
-                            key={item.value}
-                            className="flex cursor-pointer items-center gap-3 text-sm text-brand-navy"
-                        >
-                            <input
-                                type="checkbox"
-                                checked={category === item.value}
-                                onChange={() =>
-                                    changeFilter(() =>
-                                        setCategory(
-                                            category === item.value
-                                                ? ""
-                                                : item.value
-                                        )
-                                    )
-                                }
-                                className="h-4 w-4 accent-brand-navy"
-                            />
-                            <span className="flex-1">{item.label}</span>
-                        </label>
-                    ))}
-                </div>
-            </div>
-
-            <div className="border-t border-slate-200 py-4">
-                <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                    Price
-                </h4>
-
-                <div className="space-y-3">
-                    {priceOptions.map((item) => (
-                        <label
-                            key={item.value}
-                            className="flex cursor-pointer items-center gap-3 text-sm text-brand-navy"
-                        >
-                            <input
-                                type="radio"
-                                name="price"
-                                checked={priceRange === item.value}
-                                onChange={() =>
-                                    changeFilter(() =>
-                                        setPriceRange(item.value)
-                                    )
-                                }
-                                className="h-4 w-4 accent-brand-navy"
-                            />
-                            {item.label}
-                        </label>
-                    ))}
-                </div>
-            </div>
-
-            <div className="border-t border-slate-200 py-4">
-                <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                    Availability
-                </h4>
-
-                <label className="flex cursor-pointer items-center gap-3 text-sm text-brand-navy">
-                    <input
-                        type="checkbox"
-                        checked={inStock}
-                        onChange={(e) =>
-                            changeFilter(() => setInStock(e.target.checked))
-                        }
-                        className="h-4 w-4 accent-brand-navy"
-                    />
-                    In stock only
-                </label>
-            </div>
-
-            <div className="border-t border-slate-200 py-4">
-                <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                    Offers
-                </h4>
-
-                <div className="space-y-3">
-                    <label className="flex cursor-pointer items-center gap-3 text-sm text-brand-navy">
-                        <input
-                            type="checkbox"
-                            checked={saleOnly}
-                            onChange={(e) => setSaleOnly(e.target.checked)}
-                            className="h-4 w-4 accent-brand-navy"
-                        />
-                        On sale only
-                    </label>
-
-                    <label className="flex cursor-pointer items-center gap-3 text-sm text-brand-navy">
-                        <input
-                            type="checkbox"
-                            checked={comboOnly}
-                            onChange={(e) => setComboOnly(e.target.checked)}
-                            className="h-4 w-4 accent-brand-navy"
-                        />
-                        Combo packs
-                    </label>
-                </div>
-            </div>
-        </div>
-    );
+    // Filters panel (category / price / availability / offers) removed:
+    // categories are now the icon row above the products.
 
     return (
         <main className="min-h-screen bg-pale-gray">
@@ -459,26 +345,58 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
 
             {/* Main content */}
             <section className="mx-auto max-w-[1320px] px-4 py-7 md:px-6 lg:px-8 lg:py-9">
-                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
-                    {/* Desktop sidebar */}
-                    <aside className="hidden lg:block">
-                        <div className="sticky top-5">
-                            {FilterPanel}
-                        </div>
-                    </aside>
+                <div>
+                    {/* Shop by category: round icons (phones: swipe the row) */}
+                    {/* All products, Best sellers (icons set in admin → Categories → Shop page icons), then each category */}
+                    <nav aria-label="Shop by category" className="no-scrollbar -mx-4 mb-7 flex gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:gap-5 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
+                            {[
+                                { value: "", label: "All products", image: shopIcons.allProducts },
+                                { value: BEST_SELLERS, label: "Best sellers", image: shopIcons.bestSellers },
+                                ...categoryChips,
+                            ].map((item) => {
+                                const selected = category === item.value;
+                                return (
+                                    <button
+                                        key={item.value || "all"}
+                                        type="button"
+                                        aria-pressed={selected}
+                                        onClick={() => changeFilter(() => setCategory(item.value))}
+                                        className="group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center outline-none sm:w-24"
+                                    >
+                                        <span
+                                            className={`relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-2 ring-offset-2 ring-offset-pale-gray transition group-hover:shadow-md group-focus-visible:ring-brand-navy sm:h-20 sm:w-20 ${selected ? "ring-brand-navy" : "ring-transparent group-hover:ring-brand-navy/30"}`}
+                                        >
+                                            {item.image ? (
+                                                <Image
+                                                    src={item.image}
+                                                    alt=""
+                                                    fill
+                                                    sizes="80px"
+                                                    unoptimized={!canOptimizeImage(item.image)}
+                                                    className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                                                />
+                                            ) : item.value === "" ? (
+                                                <LayoutGrid aria-hidden="true" size={26} className="text-brand-navy" />
+                                            ) : item.value === BEST_SELLERS ? (
+                                                <Star aria-hidden="true" size={26} className="fill-accent-amber text-accent-amber-dark" />
+                                            ) : (
+                                                <span aria-hidden="true" className="font-heading text-xl font-semibold text-brand-navy sm:text-2xl">
+                                                    {item.label.charAt(0)}
+                                                </span>
+                                            )}
+                                        </span>
+                                        <span className={`line-clamp-2 font-body text-xs leading-tight sm:text-sm ${selected ? "font-semibold text-brand-navy" : "text-brand-navy-muted group-hover:text-brand-navy"}`}>
+                                            {item.label}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </nav>
 
                     {/* Products */}
                     <div className="min-w-0">
                         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
-                                <button
-                                    onClick={() => setMobileFiltersOpen(true)}
-                                    className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-brand-navy lg:hidden"
-                                >
-                                    <SlidersHorizontal size={16} />
-                                    Filters
-                                </button>
-
                                 <p className="text-sm text-slate-600">
                                     Showing{" "}
                                     <strong className="text-brand-navy">
@@ -507,7 +425,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                         </div>
 
                         {loading ? (
-                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                                 {Array.from({ length: 6 }).map((_, i) => (
                                     <div
                                         key={i}
@@ -548,7 +466,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                 </button>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5">
+                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
                                 {visibleProducts.map((product) => {
                                     const sale = discount(product);
                                     const image = product.images?.[0];
@@ -694,39 +612,6 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                 </div>
             </section>
 
-            {/* Mobile filters */}
-            {mobileFiltersOpen && (
-                <div className="fixed inset-0 z-[100] lg:hidden">
-                    <button
-                        aria-label="Close filters"
-                        onClick={() => setMobileFiltersOpen(false)}
-                        className="absolute inset-0 bg-black/50"
-                    />
-
-                    <div className="absolute bottom-0 left-0 top-0 w-[min(85%,340px)] overflow-y-auto bg-pale-gray p-4 shadow-2xl">
-                        <div className="mb-4 flex items-center justify-between">
-                            <h2 className="font-semibold text-brand-navy">
-                                Product filters
-                            </h2>
-                            <button
-                                onClick={() => setMobileFiltersOpen(false)}
-                                className="rounded-full bg-white p-2"
-                            >
-                                <X size={19} />
-                            </button>
-                        </div>
-
-                        {FilterPanel}
-
-                        <button
-                            onClick={() => setMobileFiltersOpen(false)}
-                            className="mt-4 w-full rounded-lg bg-brand-navy py-3 font-bold text-white"
-                        >
-                            Show products
-                        </button>
-                    </div>
-                </div>
-            )}
         </main>
     );
 }

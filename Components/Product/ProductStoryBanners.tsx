@@ -84,6 +84,10 @@ const ACCENTS = {
         light: { text: "text-accent-wine", bg: "bg-accent-wine", border: "border-accent-wine" },
         dark: { text: "text-accent-wine-light", bg: "bg-accent-wine-light", border: "border-accent-wine-light" },
     },
+    deepteal: {
+        light: { text: "text-accent-deepteal", bg: "bg-accent-deepteal", border: "border-accent-deepteal" },
+        dark: { text: "text-accent-deepteal-light", bg: "bg-accent-deepteal-light", border: "border-accent-deepteal-light" },
+    },
 } as const;
 
 function accentOf(banner: StoryBanner) {
@@ -461,31 +465,89 @@ function ShowcaseBanner({ banner }: { banner: StoryBanner }) {
 }
 
 /** Cards: label + title on the left, short note on the right, then numbered cards (e.g. how-to steps). */
+/*
+ * Old cards design (label + title left, note right, plain numbered cards):
+ * replaced by the centred how-to layout below.
+ */
+
+/** Cards: centred label, title and line, then numbered cards with optional pictures (e.g. how-to steps), then an optional navy strip. */
 function CardsBanner({ banner }: { banner: StoryBanner }) {
     const theme = themeOf(banner);
     const accent = accentOf(banner);
     const navy = isDark(banner.theme);
+    const items = (banner.items ?? []).filter((item) => item?.title?.trim() || item?.text?.trim() || item?.image?.trim());
+    const count = items.length;
+    // Phones: 2 per row. Desktop: 4 in a row for 4 cards, else up to 3 per row.
+    const desktopColumns = count >= 5 || count === 3 ? "lg:grid-cols-3" : count === 4 ? "md:grid-cols-4" : "";
+    const stripTitle = banner.subtitle?.trim();
+    const points = (banner.tags ?? []).map((tag) => tag?.trim()).filter(Boolean);
+    const stripImage = banner.image?.trim();
+    // The strip shows once it has anything: a pack photo, a headline or points.
+    const showStrip = Boolean(stripTitle || stripImage || points.length);
+    const card = navy ? "bg-white/[0.06] ring-1 ring-white/12" : "bg-white shadow-[0_10px_28px_rgba(33,46,73,0.08)] ring-1 ring-black/[0.04]";
+    const pictureBox = navy ? "bg-white/[0.06]" : "bg-[#f7f4f2]";
+    const badge = navy ? "bg-white text-brand-navy" : "bg-brand-navy text-white";
+
     return (
         <div className="pdp-container">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-                <div>
-                    {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow}</p>}
-                    <h2 className="mt-3 font-heading text-3xl leading-tight sm:text-4xl">{banner.title}</h2>
-                </div>
-                {banner.body && <p className={`max-w-sm whitespace-pre-line font-body text-sm leading-relaxed ${theme.muted}`}>{banner.body}</p>}
+            <div className="mx-auto max-w-2xl text-center">
+                {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow}</p>}
+                <h2 className="mt-2 font-heading text-3xl leading-tight sm:mt-3 sm:text-4xl">{banner.title}</h2>
+                {banner.body && <p className={`mt-2 whitespace-pre-line font-body text-sm leading-relaxed sm:mt-3 sm:text-base ${theme.muted}`}>{banner.body}</p>}
             </div>
-            {banner.items.length > 0 && (
-                <ol className={`mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 ${banner.items.length >= 4 ? "lg:grid-cols-4" : banner.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
-                    {banner.items.map((item, index) => (
-                        <li key={index} className={`rounded-2xl border p-5 sm:p-6 ${navy ? "border-white/15 bg-white/[0.04]" : "border-[#e1e6ee] bg-white"}`}>
-                            <p aria-hidden="true" className={`font-heading text-3xl font-normal leading-none ${accent.text || theme.number}`}>
-                                {String(index + 1).padStart(2, "0")}
-                            </p>
-                            {item.title && <h3 className="mt-4 font-heading text-lg leading-snug">{item.title}</h3>}
-                            {item.text && <p className={`mt-2 font-body text-xs leading-relaxed sm:text-sm ${theme.muted}`}>{item.text}</p>}
-                        </li>
-                    ))}
+
+            {count > 0 && (
+                <ol className={`mx-auto mt-7 grid max-w-6xl grid-cols-2 gap-3 sm:mt-10 sm:gap-5 ${desktopColumns}`}>
+                    {items.map((item, index) => {
+                        const image = item.image?.trim();
+                        return (
+                            <li key={index} className={`flex flex-col rounded-2xl p-2.5 sm:p-3.5 ${card}`}>
+                                {image && (
+                                    <div className={`relative aspect-[4/3] overflow-hidden rounded-xl ${pictureBox}`}>
+                                        <Image
+                                            unoptimized={!canOptimizeImage(image)}
+                                            src={image}
+                                            alt=""
+                                            fill
+                                            sizes="(max-width: 1024px) 50vw, 360px"
+                                            className="object-cover"
+                                        />
+                                    </div>
+                                )}
+                                <div className={`flex items-start gap-2 sm:gap-2.5 ${image ? "mt-3 sm:mt-4" : "mt-1"} px-0.5`}>
+                                    <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-body text-[10px] font-bold sm:h-7 sm:w-7 sm:text-xs ${badge}`}>
+                                        {index + 1}
+                                    </span>
+                                    {item.title && <h3 className="font-heading text-[13px] leading-snug sm:text-lg">{item.title}</h3>}
+                                </div>
+                                {item.text && <p className={`mt-1.5 px-0.5 font-body text-[11px] leading-relaxed sm:mt-2 sm:text-sm ${theme.muted}`}>{item.text}</p>}
+                            </li>
+                        );
+                    })}
                 </ol>
+            )}
+
+            {showStrip && (
+                <div className={`mx-auto mt-6 flex max-w-6xl items-center gap-3 rounded-2xl p-3 sm:mt-8 sm:gap-5 sm:p-4 ${navy ? "bg-white/10 text-white ring-1 ring-white/15" : "bg-brand-navy text-white"}`}>
+                    {stripImage && (
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white/10 sm:h-20 sm:w-20">
+                            <Image
+                                unoptimized={!canOptimizeImage(stripImage)}
+                                src={stripImage}
+                                alt={banner.imageAlt || ""}
+                                fill
+                                sizes="80px"
+                                className="object-cover"
+                            />
+                        </div>
+                    )}
+                    <div className="min-w-0">
+                        {stripTitle && <p className="font-heading text-sm leading-snug text-white sm:text-xl">{stripTitle}</p>}
+                        {points.length > 0 && (
+                            <p className={`font-body text-[11px] leading-relaxed text-white/75 sm:text-sm ${stripTitle ? "mt-1" : ""}`}>{points.join(" · ")}</p>
+                        )}
+                    </div>
+                </div>
             )}
         </div>
     );
