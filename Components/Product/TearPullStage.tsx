@@ -162,7 +162,10 @@ export default function TearPullStage({ packetImage, tearImage, revealImage, alt
                     }`}
             >
                 {/* Packet: tear strip on top of the packet body */}
-                <div ref={packetRef} className="pointer-events-none absolute inset-x-[18%] bottom-[6%] drop-shadow-[0_18px_30px_rgba(33,46,73,0.25)]">
+                {/* No filter on this box: iOS Safari clips moving children of a
+                    filtered element to its box (the condom got cut off at the top).
+                    The shadows sit on the images instead. */}
+                <div ref={packetRef} className="pointer-events-none absolute inset-x-[18%] bottom-[6%]">
                     {/* Tear strip: the part left of the tear lifts away, the rest stays on */}
                     <div
                         aria-hidden="true"
@@ -221,14 +224,14 @@ export default function TearPullStage({ packetImage, tearImage, revealImage, alt
                                 sizes="(max-width: 1024px) 60vw, 290px"
                                 unoptimized={!canOptimizeImage(packetImage)}
                                 draggable={false}
-                                className="relative z-20 block h-auto w-full"
+                                className="relative z-20 block h-auto w-full drop-shadow-[0_18px_30px_rgba(33,46,73,0.25)]"
                             />
                         )}
                     </div>
                 </div>
 
-                {/* Start again (after tearing, once the item is back inside) */}
-                {torn && progress === 0 && !dragging && (
+                {/* Start again: shown the whole time once the packet is torn open */}
+                {torn && !dragging && (
                     <button
                         type="button"
                         onPointerDown={(event) => event.stopPropagation()}
@@ -240,10 +243,13 @@ export default function TearPullStage({ packetImage, tearImage, revealImage, alt
                     </button>
                 )}
 
-                {/* Hint pill */}
+            </div>
+
+            {/* Hint pill: below the packet card on phones, over its bottom edge from tablets up */}
+            <div className="mt-3 flex justify-center sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-3 sm:z-50 sm:mt-0">
                 <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute bottom-3 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-body text-[11px] font-semibold shadow-md transition-opacity sm:text-xs ${dragging ? "opacity-0" : "opacity-100"} ${dark ? "bg-white text-brand-navy" : "bg-white text-brand-navy ring-1 ring-black/5"}`}
+                    className={`pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-body text-[11px] font-semibold shadow-md transition-opacity sm:text-xs ${dragging ? "opacity-0" : "opacity-100"} ${dark ? "bg-white text-brand-navy" : "bg-white text-brand-navy ring-1 ring-black/5"}`}
                 >
                     <HintIcon size={13} />
                     {hintText}

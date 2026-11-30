@@ -4,13 +4,13 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 /** How long the loader shows, then how long it takes to fade out (ms). */
-const SHOW_MS = 1000;
+const SHOW_MS = 3000;
 const FADE_MS = 250;
 
 /**
  * Short loader over the page on arrival (e.g. condom product pages): the
- * animated loader on a see-through black film over the page for one
- * second, then it fades out. Remount it (change its `key`) to show it again.
+ * animated loader on a see-through black film over the page for three
+ * seconds, then it fades out. Remount it (change its `key`) to show it again.
  */
 export default function CategoryPageLoader({
     src,
