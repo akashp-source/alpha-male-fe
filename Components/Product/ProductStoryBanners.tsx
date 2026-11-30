@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import StoryBannerCarousel from "@/Components/Product/StoryBannerCarousel";
+import PullRevealStage from "@/Components/Product/PullRevealStage";
+import TearPullStage from "@/Components/Product/TearPullStage";
 
 // Loaded only when a header point has an icon (keeps lucide's icon list off
 // pages that don't use one). Don't import anything else from that file here.
@@ -267,15 +269,16 @@ function SplitBanner({ banner }: { banner: StoryBanner }) {
                 )}
             </div>
             {banner.image && (
-                <div className="relative mx-auto w-full max-w-sm">
-                    {/* Image keeps its own shape (no fixed box), so nothing is cropped */}
+                <div className="relative mx-auto w-fit">
+                    {/* Image keeps its own shape (no fixed box), so nothing is cropped.
+                        Height capped at 70% of the screen so a tall photo never fills it. */}
                     <div className="relative overflow-hidden rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
                         <Image unoptimized={!canOptimizeImage(banner.image)} src={banner.image}
                             alt={banner.imageAlt || ""}
                             width={600}
                             height={1000}
                             sizes="(max-width: 1024px) 80vw, 384px"
-                            className="block h-auto w-full"
+                            className="block h-auto max-h-[70vh] w-auto max-w-[min(24rem,85vw)]"
                         />
                     </div>
                     {banner.tags.map((tag, index) => (
@@ -493,7 +496,7 @@ function CardsBanner({ banner }: { banner: StoryBanner }) {
     const theme = themeOf(banner);
     const accent = accentOf(banner);
     const navy = isDark(banner.theme);
-    const items = (banner.items ?? []).filter((item) => item?.title?.trim() || item?.text?.trim() || item?.image?.trim());
+    const items = (banner.items ?? []).filter((item) => item?.title?.trim() || item?.text?.trim() || item?.image?.trim() || item?.icon?.trim());
     const count = items.length;
     // Phones: 2 per row. Desktop: 4 in a row for 4 cards, else up to 3 per row.
     const desktopColumns = count >= 5 || count === 3 ? "lg:grid-cols-3" : count === 4 ? "md:grid-cols-4" : "";
@@ -520,6 +523,12 @@ function CardsBanner({ banner }: { banner: StoryBanner }) {
                         const image = item.image?.trim();
                         return (
                             <li key={index} className={`flex flex-col rounded-2xl p-2.5 sm:p-3.5 ${card}`}>
+                                {/* No photo but an icon (e.g. how-to steps): the icon in the same picture box */}
+                                {!image && item.icon?.trim() && (
+                                    <div aria-hidden="true" className={`flex aspect-[16/9] items-center justify-center rounded-xl ${pictureBox} ${navy ? "text-white" : "text-brand-navy"}`}>
+                                        <StoryPointIcon name={item.icon.trim()} size={30} circleClassName="bg-current" />
+                                    </div>
+                                )}
                                 {image && (
                                     <div className={`relative aspect-[4/3] overflow-hidden rounded-xl ${pictureBox}`}>
                                         <Image
@@ -532,7 +541,7 @@ function CardsBanner({ banner }: { banner: StoryBanner }) {
                                         />
                                     </div>
                                 )}
-                                <div className={`flex items-start gap-2 sm:gap-2.5 ${image ? "mt-3 sm:mt-4" : "mt-1"} px-0.5`}>
+                                <div className={`flex items-start gap-2 sm:gap-2.5 ${image || item.icon?.trim() ? "mt-3 sm:mt-4" : "mt-1"} px-0.5`}>
                                     <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-body text-[10px] font-bold sm:h-7 sm:w-7 sm:text-xs ${badge}`}>
                                         {index + 1}
                                     </span>
@@ -571,6 +580,278 @@ function CardsBanner({ banner }: { banner: StoryBanner }) {
     );
 }
 
+/**
+ * Pull to reveal: label, title, text and feature chips on the left; on the
+ * right, a picture visitors press and pull up to slide the second image out
+ * from behind the first (e.g. a strip out of the sachet). Stacked and centred
+ * on phones.
+ */
+function RevealBanner({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const accent = accentOf(banner);
+    const dark = isDark(banner.theme);
+    const points = (banner.items ?? []).filter((item) => item?.title?.trim());
+    const chip = dark ? "bg-white/[0.06] ring-1 ring-white/12" : "bg-white/70 ring-1 ring-brand-navy/[0.06]";
+    const dot = dark ? "bg-white text-brand-navy" : "bg-brand-navy text-white";
+    // Tear-open style: the points stay faint until the item is pulled out of
+    // the packet, then fade in one after another.
+    const tearStyle = Boolean(banner.tearImage?.trim());
+    const pointReveal = tearStyle
+        ? "opacity-20 translate-y-1.5 transition-[opacity,translate] duration-500 ease-out group-has-[[data-pulled=true]]:translate-y-0 group-has-[[data-pulled=true]]:opacity-100 motion-reduce:transition-none"
+        : "";
+    return (
+        <div className="group pdp-container grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14">
+            <div className="max-lg:text-center">
+                {banner.eyebrow && (
+                    <p className={`${eyebrowClass} ${accent.text || (dark ? "text-accent-wine-light" : "text-accent-wine")}`}>{banner.eyebrow}</p>
+                )}
+                <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{banner.title}</h2>
+                {banner.body && <p className={`mt-3 whitespace-pre-line font-body text-sm leading-relaxed sm:text-base ${theme.muted}`}>{banner.body}</p>}
+                {points.length > 0 && (
+                    <ul className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2.5 text-left lg:mx-0">
+                        {points.map((item, index) => (
+                            <li
+                                key={index}
+                                className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 ${chip} ${pointReveal}`}
+                                style={tearStyle ? { transitionDelay: `${index * 90}ms` } : undefined}
+                            >
+                                <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${dot}`}>
+                                    <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                                </span>
+                                <span className="min-w-0">
+                                    <span className="block font-body text-[13px] font-semibold leading-snug">{item.title}</span>
+                                    {item.text && <span className={`mt-0.5 block font-body text-[11px] leading-snug ${theme.muted}`}>{item.text}</span>}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+            {(banner.image || banner.revealImage) && (
+                <div>
+                    {/* With a tear strip: tear the packet open first, then pull out (e.g. condoms). */}
+                    {banner.tearImage?.trim() ? (
+                        <TearPullStage
+                            packetImage={banner.image}
+                            tearImage={banner.tearImage.trim()}
+                            revealImage={banner.revealImage ?? ""}
+                            alt={banner.imageAlt || ""}
+                            hint={banner.imageBadge}
+                            dark={dark}
+                        />
+                    ) : (
+                        <PullRevealStage
+                            frontImage={banner.image}
+                            revealImage={banner.revealImage ?? ""}
+                            alt={banner.imageAlt || ""}
+                            hint={banner.imageBadge}
+                            dark={dark}
+                        />
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** Left-aligned section heading used by the benefit / ingredients layouts (centred on phones). */
+function SectionHeading({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const accent = accentOf(banner);
+    return (
+        <div className="max-w-2xl max-lg:mx-auto max-lg:text-center">
+            {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow}</p>}
+            <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{banner.title}</h2>
+            {banner.body && <p className={`mt-3 whitespace-pre-line font-body text-sm leading-relaxed sm:text-base ${theme.muted}`}>{banner.body}</p>}
+        </div>
+    );
+}
+
+/**
+ * Benefit cards: heading, then up to 6 cards (icon tile, small label, title,
+ * text). 3 per row on desktop, 2 on tablets, 1 on phones.
+ */
+function BenefitsBanner({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const accent = accentOf(banner);
+    const dark = isDark(banner.theme);
+    const items = (banner.items ?? []).filter((item) => item?.title?.trim() || item?.text?.trim());
+    const card = dark ? "bg-white/[0.06] ring-1 ring-white/12" : "bg-white ring-1 ring-brand-navy/[0.06] shadow-[0_10px_28px_rgba(33,46,73,0.08)]";
+    const tile = dark ? "bg-white text-brand-navy" : "bg-brand-navy text-white";
+    return (
+        <div className="pdp-container">
+            <SectionHeading banner={banner} />
+            {items.length > 0 && (
+                <ul className="mt-7 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                    {items.map((item, index) => (
+                        // Phones: icon beside the text (compact); tablet up: icon on top.
+                        <li key={index} className={`flex gap-3.5 rounded-2xl p-4 sm:block sm:p-6 ${card}`}>
+                            <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${tile}`}>
+                                {item.icon?.trim() ? (
+                                    <StoryPointIcon name={item.icon.trim()} size={20} circleClassName="bg-current" />
+                                ) : (
+                                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                                )}
+                            </span>
+                            <div className="min-w-0">
+                                {item.label && <p className={`${eyebrowClass} tracking-[0.18em] sm:mt-4 ${accent.text || theme.muted}`}>{item.label}</p>}
+                                {item.title && <h3 className={`font-heading text-base leading-snug sm:text-xl ${item.label ? "mt-1 sm:mt-1.5" : "sm:mt-4"}`}>{item.title}</h3>}
+                                {item.text && <p className={`mt-1 font-body text-[13px] leading-relaxed sm:mt-2 sm:text-sm ${theme.muted}`}>{item.text}</p>}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
+/**
+ * Stats strip: up to 4 big numbers with a small caption each (e.g. "20 GM" /
+ * "Net quantity"). The banner title isn't shown (screen readers only).
+ * 2 per row on phones, 4 across from tablets.
+ */
+function StatsBanner({ banner }: { banner: StoryBanner }) {
+    const dark = isDark(banner.theme);
+    const items = (banner.items ?? []).filter((item) => item?.title?.trim());
+    // Big Cinzel numbers in a silver gradient (navy gradient on light backgrounds).
+    const gradient = dark
+        ? "bg-[linear-gradient(180deg,#ffffff_0%,#dfe2e8_50%,#aab0bc_100%)]"
+        : "bg-[linear-gradient(180deg,#2a4275_0%,#13213f_55%,#0b1530_100%)]";
+    const divider = dark ? "border-white/15" : "border-brand-navy/15";
+    return (
+        <div className="pdp-container">
+            <h2 className="sr-only">{banner.title}</h2>
+            <dl
+                className={`mx-auto grid max-w-6xl grid-cols-2 rounded-2xl ring-1 ${dark ? "ring-white/[0.06]" : "ring-brand-navy/[0.06]"} ${items.length >= 4 ? "sm:grid-cols-4" : items.length === 3 ? "sm:grid-cols-3" : ""}`}
+            >
+                {items.map((item, index) => {
+                    // "20 GM" = big "20" + smaller unit "GM"; "~100" / "10–15" stay whole.
+                    const match = item.title.trim().match(/^(.*\d\S*)\s+([A-Za-z]+\.?)$/);
+                    const value = match ? match[1] : item.title.trim();
+                    const unit = match ? match[2] : "";
+                    return (
+                        <div
+                            key={index}
+                            className={`flex flex-col-reverse px-5 py-6 sm:px-6 sm:py-8 ${index > 0 ? `sm:border-l ${divider}` : ""} ${index % 2 === 1 ? `max-sm:border-l ${divider}` : ""} ${index >= 2 ? `max-sm:border-t ${divider}` : ""}`}
+                        >
+                            <dt className={`mt-3 font-body text-[11px] font-semibold uppercase tracking-[0.2em] sm:text-sm ${dark ? "text-white" : "text-brand-navy"}`}>{item.text}</dt>
+                            <dd className={`bg-clip-text pb-[0.08em] font-heading text-4xl font-semibold leading-none text-transparent sm:text-5xl lg:text-6xl ${gradient}`}>
+                                {value}
+                                {unit && <span className="ml-[0.18em] text-[0.48em] tracking-[0.02em]">{unit}</span>}
+                            </dd>
+                        </div>
+                    );
+                })}
+            </dl>
+        </div>
+    );
+}
+
+/**
+ * Ingredients: heading; a list of ingredients (name, short line, amount) on
+ * the left; a dark "Formulated without" card with chips on the right.
+ * Fields: items = ingredients (title = name, text = line, label = amount);
+ * imageBadge = card label, subtitle = card title, tags = chips.
+ */
+function IngredientsBanner({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const dark = isDark(banner.theme);
+    const items = (banner.items ?? []).filter((item) => item?.title?.trim());
+    const chips = (banner.tags ?? []).map((tag) => tag?.trim()).filter(Boolean);
+    const hasCard = Boolean(banner.imageBadge?.trim() || banner.subtitle?.trim() || chips.length);
+    const list = dark ? "bg-white/[0.06] ring-1 ring-white/12" : "bg-white ring-1 ring-brand-navy/[0.08] shadow-[0_10px_28px_rgba(33,46,73,0.06)]";
+    return (
+        <div className="pdp-container">
+            <SectionHeading banner={banner} />
+            <div className={`mt-8 grid gap-4 sm:mt-10 ${hasCard && items.length ? "lg:grid-cols-[1.15fr_0.85fr]" : ""}`}>
+                {items.length > 0 && (
+                    <ul className={`divide-y overflow-hidden rounded-2xl ${dark ? "divide-white/10" : "divide-brand-navy/[0.08]"} ${list}`}>
+                        {items.map((item, index) => (
+                            <li key={index} className="flex items-start justify-between gap-4 px-4 py-3.5 sm:px-5 sm:py-4">
+                                <span className="min-w-0">
+                                    <span className="block font-body text-sm font-semibold">{item.title}</span>
+                                    {item.text && <span className={`mt-0.5 block font-body text-xs ${theme.muted}`}>{item.text}</span>}
+                                </span>
+                                {item.label && <span className="shrink-0 font-body text-sm font-semibold tabular-nums">{item.label}</span>}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {hasCard && (
+                    <div className="rounded-2xl bg-brand-navy p-5 text-white sm:p-6">
+                        {banner.imageBadge && <p className={`${eyebrowClass} text-olympus`}>{banner.imageBadge}</p>}
+                        {banner.subtitle && <h3 className="mt-2 font-heading text-xl leading-snug sm:text-2xl">{banner.subtitle}</h3>}
+                        {chips.length > 0 && (
+                            <ul className="mt-4 flex flex-wrap gap-2">
+                                {chips.map((chip, index) => (
+                                    <li key={index} className="rounded-full px-3 py-1.5 font-body text-xs font-semibold ring-1 ring-white/25">{chip}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Statement: label, a very large gradient title (a line break typed in admin
+ * starts a new line, e.g. "Stay in" / "control."), text, and the photo in a
+ * contained rounded card on the right, so the banner stays about one
+ * screen tall. Silver gradient on navy, navy gradient on light backgrounds.
+ * Stacked and centred on phones.
+ */
+function SpotlightBanner({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const accent = accentOf(banner);
+    const dark = isDark(banner.theme);
+    // Last line of the title (e.g. "Control.") gets a soft silver gradient,
+    // the lines before it (e.g. "Stay in") stay solid. Same font and size.
+    const gradient = dark
+        ? "bg-[linear-gradient(180deg,#eef0f4_0%,#c3c8d0_55%,#9aa1ae_100%)]"
+        : "bg-[linear-gradient(180deg,#2a4275_0%,#13213f_55%,#0b1530_100%)]";
+    const titleLines = banner.title.split("\n").map((line) => line.trim()).filter(Boolean);
+    const lastLine = titleLines.pop() ?? "";
+    return (
+        <div className="pdp-container grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+            <div className="max-lg:text-center">
+                {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow}</p>}
+                <h2 className="mt-3 font-heading text-[2.6rem] font-semibold leading-[1.02] tracking-[0.01em] sm:text-6xl lg:text-7xl">
+                    {titleLines.map((line, index) => (
+                        <span key={index} className={`block ${dark ? "text-white" : "text-brand-navy"}`}>{line}</span>
+                    ))}
+                    <span className={`block bg-clip-text pb-[0.06em] text-transparent ${gradient}`}>{lastLine}</span>
+                </h2>
+                {banner.body && (
+                    <p className={`mt-5 max-w-xl whitespace-pre-line font-body text-sm leading-relaxed max-lg:mx-auto sm:text-base ${theme.muted}`}>
+                        {banner.body}
+                    </p>
+                )}
+            </div>
+            {banner.image && (
+                // Contained card with a capped height, so the photo never fills the screen.
+                <div
+                    className={`relative mx-auto aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-3xl sm:max-w-[380px] lg:max-w-[420px] ${dark
+                        ? "shadow-[0_24px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10"
+                        : "shadow-[0_18px_40px_rgba(33,46,73,0.18)]"
+                        }`}
+                >
+                    <Image
+                        unoptimized={!canOptimizeImage(banner.image)}
+                        src={banner.image}
+                        alt={banner.imageAlt || ""}
+                        fill
+                        sizes="(max-width: 640px) 300px, (max-width: 1024px) 380px, 420px"
+                        className="object-cover"
+                    />
+                </div>
+            )}
+        </div>
+    );
+}
+
 const LAYOUT = {
     feature: FeatureBanner,
     steps: StepsBanner,
@@ -580,6 +861,11 @@ const LAYOUT = {
     features: FeaturesBanner,
     showcase: ShowcaseBanner,
     cards: CardsBanner,
+    reveal: RevealBanner,
+    benefits: BenefitsBanner,
+    stats: StatsBanner,
+    ingredients: IngredientsBanner,
+    spotlight: SpotlightBanner,
 } as const;
 
 /** Product-page story banners, stacked, with an optional heading above them. */

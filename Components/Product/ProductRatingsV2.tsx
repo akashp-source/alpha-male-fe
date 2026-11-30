@@ -32,6 +32,13 @@ function formatDate(value: string) {
     return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function formatReviewCount(count: number) {
+    return new Intl.NumberFormat("en", {
+        notation: "compact",
+        maximumFractionDigits: 1,
+    }).format(count).toLowerCase();
+}
+
 function ReviewCard({ review }: { review: ProductReview }) {
     const meta = [review.userName, review.verifiedPurchase ? "Verified" : "", formatDate(review.createdAt)]
         .filter(Boolean)
@@ -87,7 +94,7 @@ export default function ProductRatingsV2({ ratings }: ProductRatingsV2Props) {
                         <Stars value={summary.average} size={16} />
                     </div>
                     <p className="mt-3 max-w-[260px] font-body text-xs leading-relaxed text-olympus">
-                        From {summary.count} {summary.count === 1 ? "buyer" : "buyers"} with a delivered order. We never publish unverified reviews.
+                        From {formatReviewCount(summary.count)} {summary.count === 1 ? "buyer" : "buyers"} with a delivered order. We never publish unverified reviews.
                     </p>
                     <Link
                         href="/user/orders"

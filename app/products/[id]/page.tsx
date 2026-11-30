@@ -6,8 +6,24 @@ import type { Product } from "@/types/product";
 
 import Navbar from "@/Components/Home/NavBar";
 import ProductPageView from "@/Components/Product/ProductPageView";
+import CategoryPageLoader from "@/Components/Product/CategoryPageLoader";
 import { productHref } from "@/lib/productUrl";
 import { productFetchOptions } from "@/lib/product-cache";
+
+/** Short arrival loader per product family (files in public/images/loader). null = none. */
+function pageLoaderFor(product: Product) {
+    const category = product.category?.trim().toLowerCase() ?? "";
+    const slug = product.slug?.toLowerCase() ?? "";
+    if (category === "condoms") return { src: "/images/loader/sperm-loader.webp" };
+    // Category is saved as "delay-spary" (sic); accept the correct spelling too.
+    if (category === "delay-spary" || category === "delay-spray" || slug.includes("delay-spray")) {
+        // Square 400x400 file: shown smaller so it stays sharp.
+        return { src: "/images/loader/spray-loader.webp", width: 400, height: 400, className: "w-[min(70vw,400px)]" };
+    }
+    if (/^alpha-male-(bold|boss)-/.test(slug)) return { src: "/images/loader/bold-boss.webp" };
+    if (/^alpha-male-(legend|icon)-/.test(slug)) return { src: "/images/loader/legend-icon.webp" };
+    return null;
+}
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
@@ -131,10 +147,14 @@ export default async function ProductDetailsPage({
         permanentRedirect(productHref(product));
     }
 
+    const loader = pageLoaderFor(product);
+
     return (
         <>
             <Navbar />
             <ProductPageView product={product} />
+            {/* A short loader on arrival (keyed so it shows again per product). */}
+            {loader && <CategoryPageLoader key={product._id} {...loader} />}
         </>
     );
 }
