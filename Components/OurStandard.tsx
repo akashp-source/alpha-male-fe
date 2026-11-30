@@ -20,7 +20,6 @@ const STANDARDS: { label: string; image: string }[] = [
     { label: "Logistics Partners", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/01147f6d-5cd9-41a2-8854-11d8ad466af8.webp" /* TODO: image URL */ },
     // blue dart
     { label: "Logistics Partners", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/17e15f0a-8b88-4aaf-9a54-f2e708f9a14b.webp" /* TODO: image URL */ },
-
     // dtdc
     { label: "Logistics Partners", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/a6396e7f-8d7d-45b0-9dcb-bfccf469c752.webp" /* TODO: image URL */ },
 ];
@@ -66,7 +65,7 @@ export default function OurStandard({ marquee = false }: OurStandardProps) {
                 <p className="mb-3 font-body text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-navy">
                     Our standard
                 </p>
-                <h2 className="font-heading text-3xl leading-tight text-brand-navy sm:text-4xl">
+                <h2 className="font-heading text-2xl leading-tight text-brand-navy sm:text-4xl">
                     Made by us. Held to a higher standard.
                 </h2>
                 <p className="mx-auto mt-4 max-w-2xl font-body text-sm leading-relaxed text-brand-navy-muted sm:text-base">

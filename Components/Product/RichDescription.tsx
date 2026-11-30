@@ -22,8 +22,8 @@ const NUMBER = /^\s*\d{1,2}[.)]\s+(.+)$/;
 const HEADING = /^#{1,3}\s+(.+?)\s*#*$/;
 const BOLD_LINE = /^\*\*([^*]+)\*\*:?$/;
 
-/** Render "**bold**" spans inside a line. */
-function Inline({ text }: { text: string }) {
+/** Render "**bold**" spans inside a line. Also used for one-line previews (product cards). */
+export function Inline({ text }: { text: string }) {
     const parts = text.split(/\*\*([^*]+)\*\*/g);
     if (parts.length === 1) return <>{text}</>;
     return (

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 
 import Navbar from "./NavBar";
 import HeroBanner from "./Banner";
@@ -18,6 +19,7 @@ import BrandValues from "./BrandValues";
 import DeliveryBanner from "../DeliveryBanner";
 import OurStandard from "../OurStandard";
 import { productFetchOptions } from "@/lib/product-cache";
+import { fetchFeaturedProducts, fetchProductCards } from "@/lib/product-api";
 import { toFeaturedProducts, type FeaturedProduct } from "@/lib/featured-products";
 
 const API_URL =
@@ -30,8 +32,11 @@ const ALL_PRODUCTS_PAGE_SIZE = 12;
 
 async function getProducts(): Promise<{ products: Product[]; total: number }> {
     try {
-        const response = await fetch(
-            `${API_URL}/product?page=1&limit=${ALL_PRODUCTS_PAGE_SIZE}`,
+        // Card fields only (~10x smaller; it's embedded in the page HTML).
+        // Falls back to the full GET /product on an older backend.
+        const response = await fetchProductCards(
+            API_URL,
+            `page=1&limit=${ALL_PRODUCTS_PAGE_SIZE}`,
             productFetchOptions,
         );
 
@@ -50,7 +55,8 @@ async function getProducts(): Promise<{ products: Product[]; total: number }> {
 // slider fetch in the browser as before).
 async function getFeaturedProducts(): Promise<FeaturedProduct[] | null> {
     try {
-        const response = await fetch(`${API_URL}/product/hero`, productFetchOptions);
+        // Slider fields only; falls back to the full GET /product/hero on an older backend.
+        const response = await fetchFeaturedProducts(API_URL, productFetchOptions);
         if (!response.ok) throw new Error(`API Error: ${response.status}`);
         return toFeaturedProducts(await response.json());
     } catch (error) {
@@ -85,9 +91,10 @@ type HomeComparison = {
 // returns blocks whose two products are active; an error hides the section.
 async function getHomeComparisons(): Promise<HomeComparison[]> {
     try {
-        const response = await fetch(`${API_URL}/home-comparisons`, {
-            cache: "no-store",
-        });
+        // Cached like the product lists (was no-store, which made the whole
+        // homepage wait on the backend on every visit). Public, non-personal
+        // data; refreshed within PRODUCT_REVALIDATE_SECONDS or when a product changes.
+        const response = await fetch(`${API_URL}/home-comparisons`, productFetchOptions);
         if (!response.ok) throw new Error("Failed to fetch comparisons");
         const data = await response.json();
         return Array.isArray(data.comparisons) ? data.comparisons : [];
@@ -110,31 +117,39 @@ async function getCategories(): Promise<BrowseCategory[]> {
     }
 }
 
-export default async function HomePage() {
-    const [{ products, total }, bestSellers, comparisons, featured, categories] = await Promise.all([
-        getProducts(),
-        getBestSellers(),
-        getHomeComparisons(),
-        getFeaturedProducts(),
-        getCategories(),
-    ]);
+// -----------------------------------------
+// Data sections. Each loads on its own inside <Suspense>, so the navbar,
+// hero and the static sections show straight away instead of the whole page
+// (all 5 requests) blocking: before, only the layout's footer showed until
+// every request finished.
+// -----------------------------------------
 
+async function BestSellersSection() {
+    return <BestSellers products={await getBestSellers()} />;
+}
+
+async function BrowseByCategorySection() {
+    return <BrowseByCategory categories={await getCategories()} />;
+}
+
+async function AllProductsBlock() {
+    const { products, total } = await getProducts();
+    return <AllProductsSection products={products} total={total} />;
+}
+
+async function FeaturedSection() {
+    // New carousel concepts. Comment out the versions you don't want to use.
+    // <FeaturedProducts initialProducts={featured} /> Previous hero design.
+    // <HomeHeroCarousel products={featured} /> Previous replacement concept.
+    // <FeaturedConceptA products={featured} /> Card track concept, not used.
+    // <FeaturedConceptB products={featured} /> Spotlight concept, not used.
+    return <FeaturedConceptC products={await getFeaturedProducts()} />;
+}
+
+async function ComparisonsSection() {
+    const comparisons = await getHomeComparisons();
     return (
         <>
-            <Navbar />
-            <HeroBanner />
-            <BestSellers products={bestSellers} />
-            <BrowseByCategory categories={categories} />
-            <AllProductsSection products={products} total={total} />
-            {/* New carousel concepts. Comment out the versions you don't want to use. */}
-            {/* <FeaturedProducts initialProducts={featured} /> Previous hero design. */}
-            {/* <HomeHeroCarousel products={featured} /> Previous replacement concept. */}
-            {/* <FeaturedConceptA products={featured} /> Card track concept, not used. */}
-            {/* <FeaturedConceptB products={featured} /> Spotlight concept, not used. */}
-            <FeaturedConceptC products={featured} />
-            <TrustSection />
-            {/* "Our standard" badges, sliding */}
-            <OurStandard marquee />
             {comparisons.map((comparison) => (
                 <ImageComparison
                     key={comparison._id}
@@ -148,6 +163,39 @@ export default async function HomePage() {
                     description={comparison.description || undefined}
                 />
             ))}
+        </>
+    );
+}
+
+/** Space a section takes while it loads, so the page doesn't jump when it arrives. */
+function SectionPlaceholder({ className }: { className: string }) {
+    return <div aria-hidden="true" className={`w-full animate-pulse bg-pale-gray/60 ${className}`} />;
+}
+
+export default function HomePage() {
+    return (
+        <>
+            <Navbar />
+            <HeroBanner />
+            <Suspense fallback={<SectionPlaceholder className="h-[520px] sm:h-[600px]" />}>
+                <BestSellersSection />
+            </Suspense>
+            <Suspense fallback={<SectionPlaceholder className="h-[360px]" />}>
+                <BrowseByCategorySection />
+            </Suspense>
+            <Suspense fallback={<SectionPlaceholder className="h-[900px]" />}>
+                <AllProductsBlock />
+            </Suspense>
+            <Suspense fallback={<SectionPlaceholder className="h-[560px]" />}>
+                <FeaturedSection />
+            </Suspense>
+            <TrustSection />
+            {/* "Our standard" badges, sliding */}
+            <OurStandard marquee />
+            {/* Optional blocks: no placeholder (often there are none) */}
+            <Suspense fallback={null}>
+                <ComparisonsSection />
+            </Suspense>
             <BrandValues />
             {/* Discreet delivery banner (sliding packaging photos) */}
             <DeliveryBanner showShopButton />

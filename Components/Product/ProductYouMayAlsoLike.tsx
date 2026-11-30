@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, ShoppingBag } from "lucide-react";
 
+import { Inline } from "@/Components/Product/RichDescription";
 import type { Product } from "@/types/product";
 import { addToCart } from "@/lib/cart";
 import { canOptimizeImage } from "@/lib/image-hosts";
@@ -18,6 +19,16 @@ type RecommendedProduct = Pick<Product, "_id" | "name" | "price" | "images" | "s
 
 const formatPrice = (price: number) => `₹${Number(price || 0).toLocaleString("en-IN")}`;
 const productHref = (item: { _id: string; slug?: string }) => `/products/${item.slug || item._id}`;
+
+/**
+ * First line of a description for the one-line card preview, without list
+ * or heading markers ("- ", "1. ", "# "). "**text**" is kept so it shows bold.
+ */
+const previewLine = (description = "") =>
+    (description.split("\n").map((line) => line.trim()).find(Boolean) ?? "")
+        .replace(/^[-*•●▪]\s+/, "")
+        .replace(/^\d{1,2}[.)]\s+/, "")
+        .replace(/^#{1,3}\s+/, "");
 
 /** recommendations.x is { products: [...] } (or a bare array). */
 function listOf<T>(value: unknown): T[] {
@@ -102,7 +113,7 @@ export default function ProductYouMayAlsoLike({ product }: { product: Product })
                 <p className={`font-body text-[10px] font-semibold uppercase tracking-[0.3em] sm:text-xs ${accentText}`}>
                     {product.recommendationsEyebrow?.trim() || "Handpicked for you"}
                 </p>
-                <h2 id="you-may-also-like" className="mt-3 font-heading text-3xl leading-tight sm:text-5xl">
+                <h2 id="you-may-also-like" className="mt-3 font-heading text-2xl leading-tight sm:text-5xl">
                     {product.recommendationsTitle?.trim() || "You may also like"}
                 </h2>
 
@@ -128,14 +139,17 @@ export default function ProductYouMayAlsoLike({ product }: { product: Product })
                                         </span>
                                     )}
                                     {image && (
-                                        <span className="absolute inset-6">
+                                        // Photo keeps its own shape (centred, fits the box), so the
+                                        // rounded corners are on the photo, not on an empty frame.
+                                        <span className="absolute inset-6 flex items-center justify-center">
                                             <Image
                                                 unoptimized={!canOptimizeImage(image)}
                                                 src={image}
                                                 alt={item.name}
-                                                fill
+                                                width={800}
+                                                height={800}
                                                 sizes="(max-width: 640px) 78vw, (max-width: 1024px) 45vw, 33vw"
-                                                className="rounded-lg object-contain transition-transform duration-500 motion-safe:group-hover:scale-105"
+                                                className="h-auto max-h-full w-auto max-w-full rounded-2xl transition-transform duration-500 motion-safe:group-hover:scale-105"
                                             />
                                         </span>
                                     )}
@@ -153,25 +167,29 @@ export default function ProductYouMayAlsoLike({ product }: { product: Product })
                                             )}
                                         </span>
                                     </div>
-                                    {item.description && (
-                                        <p className="mt-2 line-clamp-1 font-body text-sm text-brand-navy-muted">{item.description}</p>
+                                    {/* "**text**" shows bold (same rule as the product description) */}
+                                    {previewLine(item.description) && (
+                                        <p className="mt-2 line-clamp-1 font-body text-sm text-brand-navy-muted">
+                                            <Inline text={previewLine(item.description)} />
+                                        </p>
                                     )}
-                                    <button
-                                        type="button"
-                                        onClick={() => add(item)}
-                                        disabled={addingProductId === item._id}
-                                        className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 font-body text-xs font-bold uppercase tracking-[0.2em] text-brand-navy transition hover:gap-3 disabled:opacity-60"
-                                    >
-                                        {addingProductId === item._id ? (
-                                            <>
-                                                <Loader2 size={13} className="animate-spin" aria-hidden="true" /> Adding...
-                                            </>
-                                        ) : (
-                                            <>
-                                                Add to cart <span aria-hidden="true">→</span>
-                                            </>
-                                        )}
-                                    </button>
+                                    {/* Same look as the buy section's Add to cart button */}
+                                    <div className="mt-auto pt-4">
+                                        <button
+                                            type="button"
+                                            onClick={() => add(item)}
+                                            disabled={addingProductId !== null}
+                                            aria-label={`Add ${item.name} to cart`}
+                                            className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-brand-navy bg-white px-3 font-body text-sm font-semibold text-brand-navy transition hover:bg-pale-gray disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            {addingProductId === item._id ? (
+                                                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                                            ) : (
+                                                <ShoppingBag size={16} aria-hidden="true" />
+                                            )}
+                                            {addingProductId === item._id ? "Adding..." : "Add to cart"}
+                                        </button>
+                                    </div>
                                 </div>
                             </article>
                         );

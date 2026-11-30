@@ -13,6 +13,7 @@ import { categoryLabel, useStoreCategories } from "@/lib/categories";
 import SortDropdown from "./SortDropdown";
 import { devAuthHeader, useIsDev } from "@/lib/dev-access";
 import { productHref } from "@/lib/productUrl";
+import { fetchProductCards } from "@/lib/product-api";
 
 // products/total: first page from the server (default filters).
 type Props = { products: Product[]; total?: number };
@@ -63,7 +64,8 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
 
         setLoading(true);
         setError("");
-        fetch(`${API_URL}/product?${params.toString()}`, { signal: controller.signal, cache: "no-store", headers: devAuthHeader(isDev) })
+        // Card fields only (GET /product/cards); falls back to GET /product on an older backend.
+        fetchProductCards(API_URL, params.toString(), { signal: controller.signal, cache: "no-store", headers: devAuthHeader(isDev) })
             .then(async (response) => {
                 if (!response.ok) throw new Error("Unable to load products");
                 return response.json();

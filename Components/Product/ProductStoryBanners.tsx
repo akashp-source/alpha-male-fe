@@ -1,5 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import StoryBannerCarousel from "@/Components/Product/StoryBannerCarousel";
+
+// Loaded only when a header point has an icon (keeps lucide's icon list off
+// pages that don't use one). Don't import anything else from that file here.
+const StoryPointIcon = dynamic(() => import("@/Components/Product/StoryPointIcon"), {
+    loading: () => <span aria-hidden="true" className="block h-4 w-4 shrink-0" />,
+});
+
+// (The small circle marker for header points now lives inside the card badge.)
 import { canOptimizeImage } from "@/lib/image-hosts";
 import ShowcaseSlider from "@/Components/Product/ShowcaseSlider";
 
@@ -115,13 +125,15 @@ function BannerCta({ banner, className }: { banner: StoryBanner; className: stri
     return <Link href={href} className={classes}>{banner.ctaLabel}</Link>;
 }
 
-const eyebrowClass = "font-body text-[12px] font-semibold uppercase tracking-[0.22em]";
+// The one label style for every banner (and the heading above them): 10px on
+// phones like the other product-page labels, 12px from tablets up.
+const eyebrowClass = "font-body text-[10px] font-semibold uppercase tracking-[0.22em] sm:text-[12px]";
 
 /** Big decorative number, e.g. "01" (the banner title carries the meaning). */
 function BannerNumber({ value, className }: { value?: string; className: string }) {
     if (!value) return null;
     return (
-        <p aria-hidden="true" className={`font-heading text-5xl font-normal leading-none sm:text-6xl ${className}`}>
+        <p aria-hidden="true" className={`font-heading text-4xl font-normal leading-none sm:text-6xl ${className}`}>
             {value}
         </p>
     );
@@ -149,10 +161,11 @@ function FeatureBanner({ banner }: { banner: StoryBanner }) {
                     )}
                 </div>
             )}
-            <div>
+            {/* Phones/tablets (stacked): centred like the rest of the page */}
+            <div className="max-lg:text-center">
                 <BannerNumber value={banner.number} className={theme.number} />
                 {banner.eyebrow && <p className={`${eyebrowClass} mt-4 ${accentOf(banner).text}`}>{banner.eyebrow}</p>}
-                <h2 className="mt-3 font-heading text-3xl leading-tight sm:text-4xl">{banner.title}</h2>
+                <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{banner.title}</h2>
                 {banner.body && <p className={`mt-4 whitespace-pre-line font-body text-sm leading-relaxed sm:text-base ${theme.muted}`}>{banner.body}</p>}
                 {banner.items.length > 0 && (
                     <dl className={`mt-7 grid border-y ${theme.line}`} style={{ gridTemplateColumns: `repeat(${banner.items.length}, minmax(0, 1fr))` }}>
@@ -176,7 +189,7 @@ function StepsBanner({ banner }: { banner: StoryBanner }) {
         <div className="pdp-container text-center">
             <BannerNumber value={banner.number} className={theme.number} />
             {banner.eyebrow && <p className={`${eyebrowClass} mt-4`}>{banner.eyebrow}</p>}
-            <h2 className="mt-3 font-heading text-3xl leading-tight sm:text-4xl">{banner.title}</h2>
+            <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{banner.title}</h2>
             {banner.body && <p className={`mx-auto mt-4 max-w-xl whitespace-pre-line font-body text-sm leading-relaxed ${theme.muted}`}>{banner.body}</p>}
             {banner.items.length > 0 && (
                 // Phones: steps side by side with small photos (3 per row, 2 when there are 4),
@@ -231,15 +244,17 @@ function SplitBanner({ banner }: { banner: StoryBanner }) {
     const theme = themeOf(banner);
     return (
         <div className="pdp-container grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-            <div>
+            {/* Phones/tablets (stacked): centred like the rest of the page */}
+            <div className="max-lg:text-center">
                 <BannerNumber value={banner.number} className={theme.number} />
                 {banner.eyebrow && <p className={`${eyebrowClass} mt-4`}>{banner.eyebrow}</p>}
-                <h2 className="mt-3 font-heading text-3xl leading-tight sm:text-4xl">{banner.title}</h2>
+                <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{banner.title}</h2>
                 {banner.body && <p className={`mt-4 whitespace-pre-line font-body text-sm leading-relaxed sm:text-base ${theme.muted}`}>{banner.body}</p>}
                 {banner.items.length > 0 && (
-                    <ul className={`mt-6 border-t ${theme.line}`}>
+                    // Points stay left-aligned on phones too, so the dot lines up with wrapped text.
+                    <ul className={`mt-6 border-t text-left ${theme.line}`}>
                         {banner.items.map((item, index) => (
-                            <li key={index} className={`flex items-baseline gap-3 border-b py-3.5 font-body text-sm ${theme.line}`}>
+                            <li key={index} className={`flex items-baseline gap-3 border-b py-3 font-body text-[13px] leading-snug sm:py-3.5 sm:text-sm ${theme.line}`}>
                                 <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-60" />
                                 <span>
                                     {item.title && <strong className="font-semibold">{item.title}</strong>}
@@ -285,11 +300,13 @@ function HeroBanner({ banner }: { banner: StoryBanner }) {
     const text = (desktop: boolean) => (
         <>
             {banner.eyebrow && (
-                <p className={`font-body font-semibold uppercase ${desktop ? "text-[clamp(9px,0.85cqw,12px)] tracking-[0.3em]" : "text-[10px] tracking-[0.24em]"}`}>
+                // Phones: the shared label style. Desktop (over the photo): same
+                // look, scaled with the photo, never above the shared 12px.
+                <p className={desktop ? "font-body text-[clamp(9px,0.85cqw,12px)] font-semibold uppercase tracking-[0.22em]" : eyebrowClass}>
                     {banner.eyebrow}
                 </p>
             )}
-            <h2 className={`font-heading leading-[1.12] ${desktop ? "mt-[0.6em] text-[clamp(1.25rem,2.9cqw,2.6rem)]" : "mt-3 text-3xl sm:text-4xl"}`}>
+            <h2 className={`font-heading leading-[1.12] ${desktop ? "mt-[0.6em] text-[clamp(1.25rem,2.9cqw,2.6rem)]" : "mt-3 text-2xl sm:text-4xl"}`}>
                 {banner.title}
             </h2>
             {banner.subtitle && (
@@ -340,7 +357,7 @@ function IntroBanner({ banner }: { banner: StoryBanner }) {
     return (
         <div className="pdp-container text-center">
             {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow} </p>}
-            <h2 className="mt-3 font-heading text-3xl leading-tight sm:text-5xl">{banner.title}</h2>
+            <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-5xl">{banner.title}</h2>
             {/* <Divider className={accent.bg} /> */}
             {banner.subtitle && <p className="mx-auto mt-5 max-w-2xl whitespace-pre-line font-body text-sm font-medium sm:text-base">{banner.subtitle}</p>}
             {banner.body && (
@@ -358,11 +375,12 @@ function FeaturesBanner({ banner }: { banner: StoryBanner }) {
     const theme = themeOf(banner);
     const accent = accentOf(banner);
     return (
-        <div className="pdp-container">
+        // Phones/tablets: heading and row text centred like the rest of the page.
+        <div className="pdp-container max-lg:text-center">
             {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow}</p>}
-            <h2 className={`mt-2 font-heading text-4xl leading-tight sm:text-5xl ${accent.text}`}>{banner.title}</h2>
+            <h2 className={`mt-2 font-heading text-[1.75rem] leading-tight sm:text-5xl ${accent.text}`}>{banner.title}</h2>
             {banner.subtitle && <p className="mt-2 whitespace-pre-line font-heading text-base uppercase tracking-[0.06em] sm:text-lg">{banner.subtitle}</p>}
-            {banner.body && <p className={`mt-4 max-w-2xl whitespace-pre-line font-body text-sm leading-relaxed sm:text-base ${theme.muted}`}>{banner.body}</p>}
+            {banner.body && <p className={`mt-4 max-w-2xl whitespace-pre-line font-body text-sm leading-relaxed max-lg:mx-auto sm:text-base ${theme.muted}`}>{banner.body}</p>}
 
             {banner.items.length > 0 && (
                 <ol className="mx-auto mt-10 max-w-4xl space-y-10 sm:mt-14 sm:space-y-14">
@@ -382,7 +400,7 @@ function FeaturesBanner({ banner }: { banner: StoryBanner }) {
                                     <span className={`h-1.5 w-1.5 rounded-full ${accent.bg} opacity-70`} />
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                    <p className={`${eyebrowClass} tracking-[0.18em] ${accent.text}`}>
+                                    <p className={`${eyebrowClass} ${accent.text}`}>
                                         {String(index + 1).padStart(2, "0")}
                                         {item.label && ` · ${item.label}`}
                                     </p>
@@ -435,7 +453,7 @@ function ShowcaseBanner({ banner }: { banner: StoryBanner }) {
         <div className="pdp-container relative text-center">
             {tiltedTag}
             {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow}</p>}
-            <h2 className="mt-3 font-heading text-3xl leading-tight sm:text-4xl">{banner.title}</h2>
+            <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{banner.title}</h2>
             {/* Short line under the title, removed: <Divider className={accent.bg} /> */}
             {banner.body && <p className={`mx-auto mt-5 max-w-2xl whitespace-pre-line font-body text-sm leading-relaxed sm:text-base ${theme.muted}`}>{banner.body}</p>}
             {/* Extra photos added: main photo + those slide every 2 seconds */}
@@ -492,7 +510,7 @@ function CardsBanner({ banner }: { banner: StoryBanner }) {
         <div className="pdp-container">
             <div className="mx-auto max-w-2xl text-center">
                 {banner.eyebrow && <p className={`${eyebrowClass} ${accent.text}`}>{banner.eyebrow}</p>}
-                <h2 className="mt-2 font-heading text-3xl leading-tight sm:mt-3 sm:text-4xl">{banner.title}</h2>
+                <h2 className="mt-2 font-heading text-2xl leading-tight sm:mt-3 sm:text-4xl">{banner.title}</h2>
                 {banner.body && <p className={`mt-2 whitespace-pre-line font-body text-sm leading-relaxed sm:mt-3 sm:text-base ${theme.muted}`}>{banner.body}</p>}
             </div>
 
@@ -567,8 +585,9 @@ const LAYOUT = {
 /** Product-page story banners, stacked, with an optional heading above them. */
 export default function ProductStoryBanners({ header, banners = [], pageTheme = "", pageAccent = "" }: ProductStoryBannersProps) {
     // A banner's own background / accent wins; "product" = use the page theme.
+    // Banners turned off in admin (isVisible: false) are skipped.
     const list = (banners ?? [])
-        .filter((banner) => banner?.title?.trim())
+        .filter((banner) => banner?.title?.trim() && banner.isVisible !== false)
         .map((banner) => ({
             ...banner,
             theme: banner.theme === "product" ? pageTheme || "light" : banner.theme,
@@ -576,29 +595,122 @@ export default function ProductStoryBanners({ header, banners = [], pageTheme = 
         }));
     if (!list.length) return null;
 
-    const hasHeader = Boolean(header && (header.eyebrow || header.title || header.subtitle));
+    // Plain-text points (older saves) = the default circle.
+    const headerPoints = (header?.points ?? [])
+        .map((point) => (typeof point === "string" ? { text: point, icon: "", description: "" } : point))
+        .map((point) => ({
+            text: point?.text?.trim() ?? "",
+            icon: point?.icon?.trim() ?? "",
+            description: point?.description?.trim() ?? "",
+        }))
+        .filter((point) => point.text);
+    const hasHeader = Boolean(header && (header.eyebrow || header.title || header.subtitle || headerPoints.length));
+
+    // "Show in carousel" banners slide together in one carousel, placed where
+    // the first of them is in the list. A single one is just a normal banner.
+    const carouselIndexes = list.flatMap((banner, index) => (banner.inCarousel ? [index] : []));
+    const useCarousel = carouselIndexes.length >= 2;
+    const inCarousel = (index: number) => useCarousel && carouselIndexes.includes(index);
+
+    // The heading sits inside the first banner, in its colours. If that banner
+    // is a carousel slide, it gets its own band above the carousel instead
+    // (so it doesn't slide away with slide 1).
+    const headerInOwnBand = hasHeader && inCarousel(0);
+
+    const renderHeader = (banner: StoryBanner, theme: ReturnType<typeof themeOf>) =>
+        header && (
+                            <div className="pdp-container mb-10 text-center sm:mb-12">
+                                {/* Label in the banner's accent colour; maroon when none is set (design). */}
+                                {header.eyebrow && (
+                                    <p className={`${eyebrowClass} ${accentOf(banner).text || (isDark(banner.theme) ? "text-accent-wine-light" : "text-accent-wine")}`}>
+                                        {header.eyebrow}
+                                    </p>
+                                )}
+                                {header.title && <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{header.title}</h2>}
+                                {header.subtitle && <p className={`mt-2 whitespace-pre-line font-body text-xs sm:text-sm ${theme.muted}`}>{header.subtitle}</p>}
+                                {/* Old design (points side by side with a small icon):
+                                    <ul className="... sm:flex-row sm:flex-wrap ...">{icon} {point.text}</ul> */}
+                                {/* Feature cards: round icon badge, title, short description.
+                                    2 per row on phones; 3 or 4 across from tablets/desktop. */}
+                                {headerPoints.length > 0 && (() => {
+                                    const accent = accentOf(banner);
+                                    const dark = isDark(banner.theme);
+                                    const hasAccent = Boolean(ACCENTS[banner.accent as keyof typeof ACCENTS]);
+                                    // Badge: accent colour if one is set, else brand navy (white on navy pages).
+                                    const badge = hasAccent
+                                        ? `${accent.bg} ${dark ? "text-brand-navy" : "text-white"}`
+                                        : dark ? "bg-white text-brand-navy" : "bg-brand-navy text-white";
+                                    // Card: white with a soft shadow on light pages (a light tint on
+                                    // coloured ones), glassy on navy. (Old: grey card + navy top edge.)
+                                    const card = dark
+                                        ? "bg-white/[0.06] ring-1 ring-white/12 shadow-[0_10px_28px_rgba(0,0,0,0.28)]"
+                                        : `${banner.theme === "light" ? "bg-white" : "bg-white/80"} ring-1 ring-brand-navy/[0.06] shadow-[0_10px_28px_rgba(33,46,73,0.10)]`;
+                                    const count = headerPoints.length;
+                                    const columns = count === 3 || count >= 5 ? "sm:grid-cols-3" : count === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "";
+                                    return (
+                                        // Phones: wider gaps and padding so the cards breathe.
+                                        <ul className={`mx-auto mt-7 grid max-w-5xl grid-cols-2 gap-4 text-left sm:mt-8 sm:gap-5 ${columns}`}>
+                                            {headerPoints.map((point, pointIndex) => (
+                                                <li key={pointIndex} className={`flex flex-col rounded-2xl p-4 sm:p-5 ${card}`}>
+                                                    {/* Icon badge (the 01-04 numbers beside it were removed) */}
+                                                    <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10 ${badge}`}>
+                                                        {point.icon ? (
+                                                            <StoryPointIcon name={point.icon} size={16} circleClassName="bg-current" />
+                                                        ) : (
+                                                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                                                        )}
+                                                    </span>
+                                                    {/* Same title space in every card (3 lines on phones, 2 from
+                                                        tablets up; shorter titles centred in it), so titles and
+                                                        descriptions line up across the cards. */}
+                                                    <h3 className="mt-3.5 flex min-h-[4.125em] items-center font-body text-[13px] font-bold leading-snug sm:mt-4 sm:min-h-[2.75em] sm:text-sm">{point.text}</h3>
+                                                    {point.description && (
+                                                        <p className={`mt-1.5 font-body text-xs leading-relaxed sm:text-sm ${theme.muted}`}>{point.description}</p>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    );
+                                })()}
+                            </div>
+        );
+
+    const renderSection = (banner: StoryBanner, index: number) => {
+        const Layout = LAYOUT[banner.layout as keyof typeof LAYOUT] ?? FeatureBanner;
+        const theme = themeOf(banner);
+        return (
+            <section
+                key={index}
+                aria-label={banner.title}
+                className={`w-full overflow-hidden py-10 ${theme.section} sm:py-16`}
+            >
+                {index === 0 && hasHeader && !headerInOwnBand && renderHeader(banner, theme)}
+                <Layout banner={banner} />
+            </section>
+        );
+    };
+
+    const firstTheme = themeOf(list[0]);
 
     return (
         <div className="w-full">
+            {headerInOwnBand && (
+                // Own band: keeps the heading's bottom space so the cards (and their
+                // shadow) don't touch the carousel below. (Old: -mb-10 pulled it flush.)
+                <div className={`w-full overflow-hidden pt-10 sm:pt-16 ${firstTheme.section}`}>
+                    {renderHeader(list[0], firstTheme)}
+                </div>
+            )}
             {list.map((banner, index) => {
-                const Layout = LAYOUT[banner.layout as keyof typeof LAYOUT] ?? FeatureBanner;
-                const theme = themeOf(banner);
+                if (!inCarousel(index)) return renderSection(banner, index);
+                // Carousel goes where its first banner is; its other banners are slides in it.
+                if (index !== carouselIndexes[0]) return null;
                 return (
-                    <section
-                        key={index}
-                        aria-label={banner.title}
-                        className={`w-full overflow-hidden py-12 ${theme.section} sm:py-16`}
-                    >
-                        {/* The heading sits inside the first banner, in its colours */}
-                        {index === 0 && hasHeader && header && (
-                            <div className="pdp-container mb-10 text-center sm:mb-12">
-                                {header.eyebrow && <p className={eyebrowClass}>{header.eyebrow}</p>}
-                                {header.title && <h2 className="mt-3 font-heading text-3xl leading-tight sm:text-4xl">{header.title}</h2>}
-                                {header.subtitle && <p className={`mt-2 whitespace-pre-line font-body text-sm ${theme.muted}`}>{header.subtitle}</p>}
-                            </div>
-                        )}
-                        <Layout banner={banner} />
-                    </section>
+                    <StoryBannerCarousel
+                        key={`carousel-${index}`}
+                        label={header?.title?.trim() || "Highlights"}
+                        slides={carouselIndexes.map((slideIndex) => renderSection(list[slideIndex], slideIndex))}
+                    />
                 );
             })}
         </div>

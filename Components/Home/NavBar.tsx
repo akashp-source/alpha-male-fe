@@ -39,9 +39,9 @@ export default function Navbar() {
     const [searchOpen, setSearchOpen] = useState(false);
     const scrollStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    // Hide the navbar while the page is scrolling; bring it back 2s after scrolling stops.
+    // Hide the navbar while the page is scrolling; bring it back 1s after scrolling stops.
     useEffect(() => {
-        const SHOW_AFTER_MS = 2000;
+        const SHOW_AFTER_MS = 1000;
         const TOP_OFFSET = 100; // always visible near the top of the page
 
         const handleScroll = () => {
@@ -178,7 +178,7 @@ export default function Navbar() {
             <div className="mx-auto grid h-[54px] w-full max-w-[1800px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-10 md:h-[64px]">
 
                 {/* Logo */}
-                <Link href="/" className="flex min-w-0 shrink items-center gap-1.5 justify-self-start sm:gap-2 md:shrink-0 md:gap-3">
+                <Link href="/home" className="flex min-w-0 shrink items-center gap-1.5 justify-self-start sm:gap-2 md:shrink-0 md:gap-3">
                     <Image
                         src="/images/logo2.webp"
                         alt="Alpha Male"

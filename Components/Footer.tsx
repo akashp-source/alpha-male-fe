@@ -11,7 +11,7 @@ export default function FooterPage() {
                     aria-label="Footer navigation"
                     className="flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-palladium sm:text-sm sm:justify-start"
                 >
-                    <Link href="/" className="transition hover:text-white">
+                    <Link href="/home" className="transition hover:text-white">
                         Home
                     </Link>
                     <Link href="/policies/privacy" className="transition hover:text-white">

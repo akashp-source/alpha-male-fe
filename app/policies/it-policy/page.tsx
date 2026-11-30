@@ -33,7 +33,7 @@ export default function ITPolicyPage() {
         <main className="min-h-screen bg-brand-navy text-olympus">
             <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-20">
                 <Link
-                    href="/"
+                    href="/home"
                     className="mb-10 inline-flex text-sm text-[#929BAE] transition hover:text-white"
                 >
                     ← Back to Home
@@ -245,7 +245,7 @@ export default function ITPolicyPage() {
                     <p className="mt-2">alphamale.co.in · info@alphamale.co.in</p>
                     <p className="mt-4">
                         <Link
-                            href="/"
+                            href="/home"
                             className="underline underline-offset-4 hover:text-white"
                         >
                             Home
