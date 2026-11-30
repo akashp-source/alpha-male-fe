@@ -48,8 +48,9 @@ const ACCENT_TEXT = {
     gold: ["text-accent-gold-deep", "text-accent-gold-light"],
     emerald: ["text-accent-emerald", "text-accent-emerald-light"],
     wine: ["text-accent-wine", "text-accent-wine-light"],
+    deepteal: ["text-accent-deepteal", "text-accent-deepteal-light"],
 } as const;
-const ACCENT_TINT = { rose: "bg-blush/70", orange: "bg-cream", gold: "bg-sand-light", emerald: "bg-mint-light", wine: "bg-petal-light" } as const;
+const ACCENT_TINT = { rose: "bg-blush/70", orange: "bg-cream", gold: "bg-sand-light", emerald: "bg-mint-light", wine: "bg-petal-light", deepteal: "bg-teal-soft-light" } as const;
 
 /**
  * "You may also like" at the bottom of the product page, in the product's

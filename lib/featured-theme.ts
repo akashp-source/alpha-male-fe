@@ -28,6 +28,7 @@ export const ACCENT_TEXT: Record<string, [string, string]> = {
     gold: ["text-accent-gold-deep", "text-accent-gold-light"],
     emerald: ["text-accent-emerald", "text-accent-emerald-light"],
     wine: ["text-accent-wine", "text-accent-wine-light"],
+    deepteal: ["text-accent-deepteal", "text-accent-deepteal-light"],
 };
 
 /** The product's page theme, or "" when it has none (each concept picks its own default). */

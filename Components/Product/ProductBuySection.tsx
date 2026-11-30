@@ -63,6 +63,7 @@ const QUICK_POINT_ICON_COLOUR = {
     gold: "text-accent-gold-deep",
     emerald: "text-accent-emerald",
     wine: "text-accent-wine",
+    deepteal: "text-accent-deepteal",
 } as const;
 
 interface ProductBuySectionProps {
