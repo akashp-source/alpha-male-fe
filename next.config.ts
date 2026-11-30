@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
   },
 
 
+  // "/" goes straight to the storefront on the server. Before, "/" loaded
+  // the old coming-soon page in the browser, which then redirected, so for
+  // a moment only the footer showed. Temporary (307) so it can be undone:
+  // remove this to show the coming-soon page (app/page.tsx) again.
+  async redirects() {
+    return [{ source: "/", destination: "/home", permanent: false }];
+  },
+
   turbopack: {
     rules: {
       "*.css": {

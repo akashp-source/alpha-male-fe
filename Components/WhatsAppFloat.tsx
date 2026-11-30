@@ -12,7 +12,7 @@ export default function WhatsAppFloat() {
             title="Chat with us on WhatsApp"
             className="
         fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[9999]
-        flex h-[52px] w-[52px]
+        flex h-[60px] w-[60px]
         items-center justify-center
         overflow-visible
         transition-transform duration-300
@@ -23,7 +23,7 @@ export default function WhatsAppFloat() {
         focus-visible:ring-2
         focus-visible:ring-success-green
         focus-visible:ring-offset-4
-        sm:bottom-6 sm:right-6 sm:h-[52px] sm:w-[52px]
+        sm:bottom-6 sm:right-6 sm:h-[64px] sm:w-[64px]
       "
         >
             <Image
@@ -32,7 +32,7 @@ export default function WhatsAppFloat() {
                 width={128}
                 height={128}
                 // Resized/converted by next/image (was the full 1.2 MB PNG on every page).
-                sizes="52px"
+                sizes="64px"
                 className="
           h-full w-full
           object-contain

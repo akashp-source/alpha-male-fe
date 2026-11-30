@@ -120,9 +120,14 @@ body {
   font-family: var(--font-body);
 }
 
-button,
-input {
-  font: inherit;
+/* In the base layer so Tailwind font classes on buttons/inputs (text-xs,
+   font-semibold...) win. Outside a layer this rule beat every utility, so
+   every button and input ignored its own font size and weight. */
+@layer base {
+  button,
+  input {
+    font: inherit;
+  }
 }
 
 ::selection {

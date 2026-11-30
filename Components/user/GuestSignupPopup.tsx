@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
     X,
     Package,
@@ -15,10 +16,10 @@ const DISMISS_KEY = "guest-signup-dismissed-until";
 const DISMISS_DURATION = 7 * 24 * 60 * 60 * 1000;
 
 export default function GuestSignupPopup() {
+    const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
     const [mobile, setMobile] = useState("");
     const [marketingConsent, setMarketingConsent] = useState(false);
-    const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const dialogRef = useRef<HTMLDivElement>(null);
     const mobileInputRef = useRef<HTMLInputElement>(null);
@@ -95,7 +96,7 @@ export default function GuestSignupPopup() {
         };
     }, [isOpen, closePopup]);
 
-    const handleGetOtp = async (e: React.FormEvent<HTMLFormElement>) => {
+    const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
 
@@ -104,15 +105,8 @@ export default function GuestSignupPopup() {
             return;
         }
 
-        setLoading(true);
-
-        try {
-            setError("Connect your OTP API to enable verification.");
-        } catch {
-            setError("Unable to send OTP. Please try again.");
-        } finally {
-            setLoading(false);
-        }
+        closePopup();
+        router.push(`/user/login?mobile=${encodeURIComponent(mobile)}`);
     };
 
     if (!isOpen) return null;
@@ -197,7 +191,7 @@ export default function GuestSignupPopup() {
                             Sign up with your mobile number for offers and order updates.
                         </p>
 
-                        <form onSubmit={handleGetOtp}>
+                        <form onSubmit={handleLogin}>
                             <label htmlFor="guest-signup-mobile" className="mb-2 block text-sm font-semibold text-brand-navy">
                                 Mobile number
                             </label>
@@ -246,10 +240,9 @@ export default function GuestSignupPopup() {
 
                             <button
                                 type="submit"
-                                disabled={loading}
                                 className="mt-5 flex h-12 w-full items-center justify-center rounded-lg bg-brand-navy text-sm font-bold text-white transition hover:bg-[#14284d] disabled:opacity-60"
                             >
-                                {loading ? "PLEASE WAIT..." : "GET OTP"}
+                                LOG IN
                             </button>
                         </form>
 

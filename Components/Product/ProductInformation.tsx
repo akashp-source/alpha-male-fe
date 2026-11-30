@@ -37,7 +37,8 @@ export default function ProductInformation({ information, licenceNumber }: Produ
                             src={image}
                             alt={caption || "What's inside the pack"}
                             loading="lazy"
-                            className="max-h-[420px] max-w-full object-contain"
+                            // Box hugs the photo (no fixed size), so the rounded corners are the photo's.
+                            className="h-auto max-h-[420px] w-auto max-w-full rounded-2xl"
                         />
                         {caption && (
                             <p className="w-full text-center font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-navy-muted">
@@ -52,20 +53,22 @@ export default function ProductInformation({ information, licenceNumber }: Produ
                     <p className="mb-3 font-body text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-navy">
                         Inside the pack
                     </p>
-                    <h2 className="font-heading text-3xl leading-tight text-brand-navy sm:text-4xl">
+                    <h2 className="font-heading text-2xl leading-tight text-brand-navy sm:text-4xl">
                         Product information
                     </h2>
 
-                    <dl className="mt-6 border-t border-olympus">
+                    {/* Table look: rounded box with a soft shadow, a divider between
+                        rows and a tinted label column. (Old: plain lines between rows.) */}
+                    <dl className="mt-6 divide-y divide-olympus overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(33,46,73,0.10)] ring-1 ring-olympus">
                         {allRows.map((row, index) => (
                             <div
                                 key={`${row.label}-${index}`}
-                                className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b border-olympus py-3"
+                                className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
                             >
-                                <dt className="font-body text-xs font-semibold text-brand-navy sm:text-sm">
+                                <dt className="border-r border-olympus bg-pale-gray/70 px-4 py-3 font-body text-xs font-semibold text-brand-navy sm:px-5 sm:py-3.5 sm:text-sm">
                                     {row.label}
                                 </dt>
-                                <dd className="font-body text-xs leading-relaxed text-brand-navy-muted sm:text-sm">
+                                <dd className="px-4 py-3 font-body text-xs leading-relaxed text-brand-navy-muted sm:px-5 sm:py-3.5 sm:text-sm">
                                     {row.value}
                                 </dd>
                             </div>

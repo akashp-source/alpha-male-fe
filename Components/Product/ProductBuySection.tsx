@@ -41,7 +41,9 @@ function readStrengthOrder(productId: string, optionIds: string[]): string[] | n
 // import DeliveryCheck from "./DeliveryCheck";
 import { PackSuggestionsBox, PackUpgradeDialog } from "./PackSuggestions";
 import RichDescription from "./RichDescription";
+import MarqueeText from "@/Components/MarqueeText";
 import FrequentlyBoughtAddOns, { fbtItemMrp, frequentlyBoughtAddOns } from "./FrequentlyBoughtAddOns";
+import AddOnSlider from "./AddOnSlider";
 import { useStoreCategories } from "@/lib/categories";
 import {
     Loader2,
@@ -144,11 +146,18 @@ export default function ProductBuySection({
     const categoryName =
         storeCategories.find((item) => item.slug === String(product.category ?? "").toLowerCase())?.name ??
         String(product.category ?? "").replace(/-/g, " ");
-    const [quantity, setQuantity] = useState(1);
+    const [quantity, setQuantity] = useState(() => {
+        const recommendedOffer = product.comboOffers?.find(
+            (offer) => offer.badge?.trim().toLowerCase() === "recommended",
+        );
+        return recommendedOffer && recommendedOffer.quantity <= product.stock
+            ? recommendedOffer.quantity
+            : 1;
+    });
     const [pending, setPending] = useState<"cart" | "buy" | null>(null);
     const [cartError, setCartError] = useState("");
     // Add-on tick-box next to the buy buttons (set up in admin).
-    const [addOnSelected, setAddOnSelected] = useState(false);
+    const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
     const [addOnNotice, setAddOnNotice] = useState("");
     // "Frequently bought together" tick boxes by the buy buttons (unticked to start).
     const [fbtSelectedIds, setFbtSelectedIds] = useState<string[]>([]);
@@ -177,37 +186,37 @@ export default function ProductBuySection({
 
     const totalPrice = pricing.total;
 
-    // Add-on (upsell): shown only when the backend returned one that is
-    // active and in stock. It is charged at its own price at checkout.
-    const addOn =
-        product.upsellProduct &&
-            product.upsellProduct._id &&
-            Number.isFinite(product.upsellProduct.price) &&
-            product.upsellProduct.stock > 0
-            ? product.upsellProduct
-            : null;
-    const addOnActive = Boolean(addOn && addOnSelected);
-    const addOnTitle = addOn ? addOn.title?.trim() || `Add ${addOn.name}` : "";
-    const addOnHasMrp = Boolean(
-        addOn?.compareAtPrice && addOn.compareAtPrice > addOn.price
+    // Add-ons (upsell): the ones the backend returned that are active and in
+    // stock, in the admin's order. Each is charged at its own price at checkout.
+    // Older backends only send one (`upsellProduct`).
+    const addOns = useMemo(
+        () =>
+            (product.upsellProducts?.length ? product.upsellProducts : product.upsellProduct ? [product.upsellProduct] : [])
+                .filter((item) => item?._id && Number.isFinite(item.price) && item.stock > 0),
+        [product.upsellProducts, product.upsellProduct],
     );
-    // Frequently bought together (from past orders), minus the admin add-on.
+    const selectedAddOns = addOns.filter((item) => selectedAddOnIds.includes(item._id));
+    // Ticked ones stay in place; the others slide below them.
+    const unselectedAddOns = addOns.filter((item) => !selectedAddOnIds.includes(item._id));
+    const addOnMrpOf = (item: (typeof addOns)[number]) =>
+        item.compareAtPrice && item.compareAtPrice > item.price ? item.compareAtPrice : item.price;
+    const toggleAddOn = (id: string, checked: boolean) => {
+        setSelectedAddOnIds((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
+        setAddOnNotice("");
+    };
+    // Frequently bought together (from past orders), minus the admin add-ons.
     const fbtItems = useMemo(
-        () => frequentlyBoughtAddOns(product, addOn ? [addOn._id] : []),
-        [product, addOn],
+        () => frequentlyBoughtAddOns(product, addOns.map((item) => item._id)),
+        [product, addOns],
     );
     const fbtSelected = fbtItems.filter((item) => fbtSelectedIds.includes(item._id));
     const fbtTotal = fbtSelected.reduce((sum, item) => sum + item.price, 0);
     const fbtMrp = fbtSelected.reduce((sum, item) => sum + fbtItemMrp(item), 0);
 
     // What the price box shows: main product (+ add-on and FBT items when ticked).
-    const displayTotal = totalPrice + (addOnActive && addOn ? addOn.price : 0) + fbtTotal;
-    const addOnMrp =
-        (addOnActive && addOn
-            ? addOnHasMrp && addOn.compareAtPrice
-                ? addOn.compareAtPrice
-                : addOn.price
-            : 0) + fbtMrp;
+    const displayTotal =
+        totalPrice + selectedAddOns.reduce((sum, item) => sum + item.price, 0) + fbtTotal;
+    const addOnMrp = selectedAddOns.reduce((sum, item) => sum + addOnMrpOf(item), 0) + fbtMrp;
 
     // Savings are measured against the 1-qty strike-through price (MRP)
     // when there is one, so combos show the full discount off MRP.
@@ -338,30 +347,6 @@ export default function ProductBuySection({
         return () => observer.disconnect();
     }, []);
 
-    // The main "Quantity" selector: while it's off screen (e.g. the buttons are
-    // stuck to the bottom of the screen above it), the stuck buttons get their
-    // own quantity selector; once it's on screen that one is hidden again.
-    const quantityRowRef = useRef<HTMLDivElement>(null);
-    const [quantityRowVisible, setQuantityRowVisible] = useState(true);
-
-    useEffect(() => {
-        const target = quantityRowRef.current;
-        if (!target) {
-            // No main selector on this product: always show the one by the buttons.
-            setQuantityRowVisible(false);
-            return;
-        }
-        if (typeof IntersectionObserver === "undefined") return;
-        // Counts as visible only when fully shown above the stuck buttons
-        // (~80px at the bottom of the screen), not hidden behind them.
-        const observer = new IntersectionObserver(
-            ([entry]) => setQuantityRowVisible(entry.isIntersecting && entry.intersectionRatio >= 0.99),
-            { rootMargin: "0px 0px -84px 0px", threshold: [0, 0.99, 1] },
-        );
-        observer.observe(target);
-        return () => observer.disconnect();
-    }, []);
-
     // Lift the floating WhatsApp button above the buy buttons on this page:
     // they're pinned to the bottom of the screen in both stages (real buttons
     // stuck in their column, then the full bar), so it would cover them.
@@ -391,7 +376,7 @@ export default function ProductBuySection({
     const addSelectedAddOn = async () => {
         // Admin add-on first, then the ticked frequently-bought-together items.
         const extras = [
-            ...(addOnActive && addOn ? [{ _id: addOn._id, name: addOn.name }] : []),
+            ...selectedAddOns.map((item) => ({ _id: item._id, name: item.name })),
             ...fbtSelected,
         ];
         const failed: string[] = [];
@@ -574,15 +559,15 @@ export default function ProductBuySection({
             <div className="pdp-container py-4 sm:py-5 lg:py-4">
 
                 {/* Breadcrumb */}
-                <nav className="mb-3 flex min-w-0 flex-wrap items-center gap-2 font-body text-xs text-brand-navy-muted sm:mb-4 sm:text-sm">
+                <nav className="mb-2 flex min-w-0 flex-wrap items-center gap-1.5 font-body text-[11px] text-brand-navy-muted sm:mb-3 sm:text-xs">
                     <Link
-                        href="/"
+                        href="/home"
                         className="transition hover:text-brand-navy"
                     >
                         Home
                     </Link>
 
-                    <ChevronRight size={13} />
+                    <ChevronRight size={11} />
 
                     <Link
                         href="/products"
@@ -591,7 +576,7 @@ export default function ProductBuySection({
                         Shop
                     </Link>
 
-                    <ChevronRight size={13} />
+                    <ChevronRight size={11} />
 
                     <span className="min-w-0 break-words font-medium text-brand-navy">
                         {product.name}
@@ -624,6 +609,35 @@ export default function ProductBuySection({
                         <h1 className="break-words font-heading text-[25px] font-semibold uppercase leading-[1.2] tracking-wide sm:text-3xl lg:text-[30px]">
                             {product.name}
                         </h1>
+
+                        {/* Price (MRP) right under the title */}
+                        <div className="mt-2">
+                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                                <span className="font-body text-[26px] font-bold tracking-tight" aria-live="polite">
+                                    {formatPrice(displayTotal)}
+                                </span>
+                                {displaySavings > 0 && (
+                                    <>
+                                        <s className="font-body text-sm text-brand-navy-muted">
+                                            <span className="sr-only">MRP </span>
+                                            {formatPrice(displayMrp)}
+                                        </s>
+                                        <span className="font-body text-sm font-semibold text-success-green">
+                                            {displayPercentOff}% off
+                                        </span>
+                                    </>
+                                )}
+                            </div>
+
+                            <p className="mt-1 font-body text-xs text-brand-navy-muted">
+                                MRP inclusive of all taxes
+                                {perUnitText(totalPrice, quantity) && ` · ${perUnitText(totalPrice, quantity)}`}
+                            </p>
+
+                            <p className="mt-1 font-body text-xs font-semibold text-success-green">
+                                Pay online: {formatPrice(onlineTotal)} after extra {ONLINE_PAYMENT_DISCOUNT_PERCENT}% off
+                            </p>
+                        </div>
 
                         {/* Description: bullet lines ("- ", "• ", "* ") render as points */}
                         <RichDescription
@@ -678,9 +692,11 @@ export default function ProductBuySection({
                                     {strengthOptions.map((option) => {
                                         const body = (
                                             <>
-                                                <span className="block font-heading text-sm font-semibold uppercase tracking-wide max-sm:text-[11px] max-sm:leading-snug max-sm:tracking-normal">
-                                                    {option.name}
-                                                </span>
+                                                {/* One line; slides like a marquee when the name is too long for the card (phones) */}
+                                                <MarqueeText
+                                                    text={option.name}
+                                                    className="font-heading text-sm font-semibold uppercase tracking-wide max-sm:text-[10px] max-sm:leading-snug max-sm:tracking-normal"
+                                                />
                                                 <span className={`mt-0.5 block font-body text-xs max-sm:text-[10px] ${option.current ? "text-olympus" : "text-brand-navy-muted"}`}>
                                                     {option.label ? `${option.label} · ` : ""}from {formatPrice(option.price)}
                                                     {!option.inStock && " · Out of stock"}
@@ -692,7 +708,7 @@ export default function ProductBuySection({
                                             <div
                                                 key={option._id}
                                                 aria-current="true"
-                                                className="rounded-lg border border-brand-navy bg-brand-navy px-3 py-2 text-white max-sm:px-2.5 max-sm:py-1.5"
+                                                className="min-w-0 rounded-lg border border-brand-navy bg-brand-navy px-3 py-2 text-white max-sm:px-2.5 max-sm:py-1.5"
                                             >
                                                 {body}
                                             </div>
@@ -701,7 +717,7 @@ export default function ProductBuySection({
                                                 key={option._id}
                                                 href={`/products/${option.slug || option._id}`}
                                                 onClick={() => rememberStrengthOrder(option._id)}
-                                                className="rounded-lg border border-olympus bg-white px-3 py-2 text-brand-navy transition hover:border-brand-navy max-sm:px-2.5 max-sm:py-1.5"
+                                                className="min-w-0 rounded-lg border border-olympus bg-white px-3 py-2 text-brand-navy transition hover:border-brand-navy max-sm:px-2.5 max-sm:py-1.5"
                                             >
                                                 {body}
                                             </Link>
@@ -823,65 +839,6 @@ export default function ProductBuySection({
                                 )}
                             </div>
 
-                            {/* Any other quantity */}
-                            <div ref={quantityRowRef} className="mt-3 flex flex-wrap items-center gap-3">
-                                <span className="font-body text-xs text-brand-navy-muted">Quantity</span>
-                                <div className="flex h-9 items-center rounded-lg border border-olympus bg-white">
-                                    <button
-                                        type="button"
-                                        onClick={() => updateQuantity(quantity - 1)}
-                                        disabled={quantity <= 1 || outOfStock}
-                                        aria-label="Decrease quantity"
-                                        className="flex h-full w-9 items-center justify-center disabled:opacity-30"
-                                    >
-                                        <Minus size={13} />
-                                    </button>
-                                    <span className="min-w-7 text-center font-body text-sm font-medium">
-                                        {quantity}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={() => updateQuantity(quantity + 1)}
-                                        disabled={quantity >= product.stock}
-                                        aria-label="Increase quantity"
-                                        className="flex h-full w-9 items-center justify-center disabled:opacity-30"
-                                    >
-                                        <Plus size={13} />
-                                    </button>
-                                </div>
-                                {outOfStock && (
-                                    <span className="font-body text-xs text-red-600">Out of stock</span>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Price */}
-                        <div className="mt-3 rounded-lg border border-olympus bg-white p-3">
-                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                                <span className="font-body text-[26px] font-bold tracking-tight" aria-live="polite">
-                                    {formatPrice(displayTotal)}
-                                </span>
-                                {displaySavings > 0 && (
-                                    <>
-                                        <s className="font-body text-sm text-brand-navy-muted">
-                                            <span className="sr-only">MRP </span>
-                                            {formatPrice(displayMrp)}
-                                        </s>
-                                        <span className="font-body text-sm font-semibold text-success-green">
-                                            {displayPercentOff}% off
-                                        </span>
-                                    </>
-                                )}
-                            </div>
-
-                            <p className="mt-1 font-body text-xs text-brand-navy-muted">
-                                MRP inclusive of all taxes
-                                {perUnitText(totalPrice, quantity) && ` · ${perUnitText(totalPrice, quantity)}`}
-                            </p>
-
-                            <p className="mt-1 font-body text-xs font-semibold text-success-green">
-                                Pay online: {formatPrice(onlineTotal)} after extra {ONLINE_PAYMENT_DISCOUNT_PERCENT}% off
-                            </p>
                         </div>
 
                         {/* Pack sizes: cheaper mix / better-value pack for this quantity */}
@@ -895,62 +852,76 @@ export default function ProductBuySection({
                             />
                         )}
 
-                        {/* Add-on (upsell): tick to add it to the cart with this product */}
-                        {addOn && !outOfStock && (
-                            <label
-                                className={`mt-2 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-3 transition sm:gap-4 sm:p-3.5 ${addOnActive
-                                    ? "border-brand-navy bg-white"
-                                    : "border-olympus bg-white hover:border-brand-navy/50"
-                                    }`}
-                            >
-                                <input
-                                    type="checkbox"
-                                    checked={addOnSelected}
-                                    onChange={(event) => {
-                                        setAddOnSelected(event.target.checked);
-                                        setAddOnNotice("");
-                                    }}
-                                    disabled={pending !== null}
-                                    className="h-5 w-5 shrink-0 cursor-pointer rounded accent-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2"
-                                />
-
-                                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pale-gray">
-                                    {addOn.image ? (
-                                        // eslint-disable-next-line @next/next/no-img-element
-                                        <img
-                                            src={addOn.image}
-                                            alt=""
-                                            loading="lazy"
-                                            className="h-full w-full object-contain p-1"
+                        {/* Add-ons (upsell): tick to add them to the cart with this product.
+                            Ticked ones stay put; the others slide below, every 4 seconds. */}
+                        {addOns.length > 0 && !outOfStock && (() => {
+                            const card = (item: (typeof addOns)[number]) => {
+                                const checked = selectedAddOnIds.includes(item._id);
+                                const hasMrp = Boolean(item.compareAtPrice && item.compareAtPrice > item.price);
+                                return (
+                                    <label
+                                        key={item._id}
+                                        className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-3 transition sm:gap-4 sm:p-3.5 ${checked
+                                            ? "border-brand-navy bg-white"
+                                            : "border-olympus bg-white hover:border-brand-navy/50"
+                                            }`}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={checked}
+                                            onChange={(event) => toggleAddOn(item._id, event.target.checked)}
+                                            disabled={pending !== null}
+                                            className="h-5 w-5 shrink-0 cursor-pointer rounded accent-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2"
                                         />
-                                    ) : (
-                                        <Package size={22} aria-hidden="true" className="text-brand-navy-muted" />
-                                    )}
-                                </span>
 
-                                <span className="min-w-0 flex-1">
-                                    <span className="block font-body text-sm font-bold leading-snug text-brand-navy">
-                                        {addOnTitle}
-                                        {" · "}
-                                        {formatPrice(addOn.price)}
-                                        {addOnHasMrp && addOn.compareAtPrice && (
-                                            <>
-                                                {" "}
-                                                <s className="font-medium text-brand-navy-muted">
-                                                    <span className="sr-only">was </span>
-                                                    {formatPrice(addOn.compareAtPrice)}
-                                                </s>
-                                            </>
-                                        )}
-                                    </span>
-                                    {addOn.description?.trim() && (
-                                        <span className="mt-0.5 block font-body text-sm leading-snug text-brand-navy-muted">
-                                            {addOn.description}
+                                        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pale-gray">
+                                            {item.image ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img
+                                                    src={item.image}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    className="h-full w-full object-contain p-1"
+                                                />
+                                            ) : (
+                                                <Package size={22} aria-hidden="true" className="text-brand-navy-muted" />
+                                            )}
                                         </span>
+
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block font-body text-sm font-bold leading-snug text-brand-navy">
+                                                {item.title?.trim() || `Add ${item.name}`}
+                                                {" · "}
+                                                {formatPrice(item.price)}
+                                                {hasMrp && item.compareAtPrice && (
+                                                    <>
+                                                        {" "}
+                                                        <s className="font-medium text-brand-navy-muted">
+                                                            <span className="sr-only">was </span>
+                                                            {formatPrice(item.compareAtPrice)}
+                                                        </s>
+                                                    </>
+                                                )}
+                                            </span>
+                                            {item.description?.trim() && (
+                                                <span className="mt-0.5 block font-body text-sm leading-snug text-brand-navy-muted">
+                                                    {item.description}
+                                                </span>
+                                            )}
+                                        </span>
+                                    </label>
+                                );
+                            };
+                            return (
+                                <div className="mt-2 space-y-2">
+                                    {selectedAddOns.map(card)}
+                                    {unselectedAddOns.length > 0 && (
+                                        // New key when the set changes (one ticked/unticked): restart from the first card.
+                                        <AddOnSlider key={unselectedAddOns.map((item) => item._id).join(",")} slides={unselectedAddOns.map(card)} />
                                     )}
-                                </span>
-                            </label>
-                        )}
+                                </div>
+                            );
+                        })()}
 
                         {/* Frequently bought together: tick to add with this product */}
                         {!outOfStock && (
@@ -972,17 +943,15 @@ export default function ProductBuySection({
                             reached; white background so the content behind is hidden. */}
                         <div
                             ref={buyButtonsRef}
-                            className={`sticky bottom-0 z-20 -mx-1 mt-3 grid ${quantityRowVisible ? "grid-cols-2" : "grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]"} gap-2 bg-white px-1 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_16px_-12px_rgba(33,46,73,0.25)] sm:gap-3`}
+                            className="sticky bottom-0 z-20 -mx-1 mt-3 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2 bg-white px-1 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_16px_-12px_rgba(33,46,73,0.25)] sm:gap-3"
                         >
-                            {/* Quantity: only while the main selector is off screen */}
-                            {!quantityRowVisible && (
-                                <StickyQuantityStepper
-                                    quantity={quantity}
-                                    max={product.stock}
-                                    disabled={outOfStock || pending !== null}
-                                    onChange={updateQuantity}
-                                />
-                            )}
+                            {/* Quantity selector, always beside the buttons (as in the sticky bar) */}
+                            <StickyQuantityStepper
+                                quantity={quantity}
+                                max={product.stock}
+                                disabled={outOfStock || pending !== null}
+                                onChange={updateQuantity}
+                            />
 
                             <button
                                 type="button"
@@ -995,7 +964,7 @@ export default function ProductBuySection({
                                 ) : (
                                     <ShoppingBag size={16} className="max-sm:hidden" />
                                 )}
-                                {pending === "cart" ? "Adding..." : "Add to cart"}
+                                {pending === "cart" ? "Adding..." : outOfStock ? "Out of stock" : "Add to cart"}
                             </button>
 
                             <button

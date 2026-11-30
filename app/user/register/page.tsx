@@ -69,7 +69,7 @@ export default function RegisterPage() {
             {/* LEFT: REGISTER FORM */}
             <section className="relative flex min-h-screen flex-col bg-white px-6 pb-10 pt-[155px] sm:px-12 lg:px-16 lg:py-8 xl:px-24">
                 {/* Logo - desktop */}
-                <Link href="/" className="hidden w-fit items-center gap-2 lg:flex">
+                <Link href="/home" className="hidden w-fit items-center gap-2 lg:flex">
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-navy text-white">
                         <ShieldCheck size={19} />
                     </div>
@@ -324,7 +324,7 @@ export default function RegisterPage() {
                     </div>
 
                     <Link
-                        href="/"
+                        href="/home"
                         className="flex h-11 w-full items-center justify-center rounded-lg border border-[#9aa5b5] text-xs font-semibold text-brand-navy transition hover:border-brand-navy hover:bg-[#f7f8fa]"
                     >
                         Continue as guest

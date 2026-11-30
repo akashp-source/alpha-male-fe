@@ -93,7 +93,7 @@ export default function TermsAndConditionsPage() {
                 {/* Back to Home */}
                 <div className="mb-12">
                     <Link
-                        href="/"
+                        href="/home"
                         className="group inline-flex items-center gap-2 rounded-full border border-[#354158] px-5 py-2.5 text-sm text-palladium transition-all duration-300 hover:border-olympus hover:bg-[#19243B] hover:text-white"
                     >
                         <span className="transition-transform duration-300 group-hover:-translate-x-1">

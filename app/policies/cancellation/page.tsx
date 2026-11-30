@@ -59,7 +59,7 @@ export default function CancellationPolicyPage() {
                 {/* Back to Home */}
                 <div className="mb-12">
                     <Link
-                        href="/"
+                        href="/home"
                         className="group inline-flex items-center gap-2 rounded-full border border-[#354158] px-5 py-2.5 text-sm text-palladium transition-all duration-300 hover:border-olympus hover:bg-[#19243B] hover:text-white"
                     >
                         <span className="transition-transform duration-300 group-hover:-translate-x-1">
@@ -239,7 +239,7 @@ export default function CancellationPolicyPage() {
                     </p>
 
                     <Link
-                        href="/"
+                        href="/home"
                         className="mt-5 inline-block text-xs text-[#929BAE] underline underline-offset-4 transition hover:text-white"
                     >
                         ← Back to Home

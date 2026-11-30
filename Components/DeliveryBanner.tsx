@@ -64,7 +64,7 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
                         className="h-[72px] w-[72px] object-contain lg:h-[96px] lg:w-[96px]"
                     />
 
-                    <h2 className="mt-5 font-heading text-3xl uppercase leading-tight tracking-[0.06em] text-white sm:text-4xl lg:text-5xl">
+                    <h2 className="mt-5 font-heading text-2xl uppercase leading-tight tracking-[0.06em] text-white sm:text-4xl lg:text-5xl">
                         Discreet delivery
                     </h2>
                     <span aria-hidden="true" className="mt-4 block h-px w-40 bg-palladium/60 lg:w-72" />

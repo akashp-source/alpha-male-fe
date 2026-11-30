@@ -65,16 +65,16 @@ export default function ProductFAQsV2({ faqs = [], productName = "", tagline = "
                         <p className="mb-3 font-body text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-navy">
                             Good to know
                         </p>
-                        <h2 className="font-heading text-3xl leading-tight text-brand-navy sm:text-4xl">
+                        <h2 className="font-heading text-2xl leading-tight text-brand-navy sm:text-3xl">
                             Your Questions, Answered
                         </h2>
                         {/* Old fixed text (same on every product):
                         <p>Feel Closer. Stay Protected.</p>
                         <p>Everything you need to know about {productName}, including product details, usage guidance, and discreet delivery information.</p> */}
                         {tagline.trim() && (
-                            <p className="mt-3 whitespace-pre-line font-body text-sm font-medium sm:text-base">{tagline.trim()}</p>
+                            <p className="mt-3 whitespace-pre-line font-body text-xs font-medium sm:text-sm">{tagline.trim()}</p>
                         )}
-                        <p className="mx-auto mt-2 max-w-2xl whitespace-pre-line font-body text-sm leading-relaxed text-brand-navy-muted sm:text-base">
+                        <p className="mx-auto mt-2 max-w-2xl whitespace-pre-line font-body text-xs leading-relaxed text-brand-navy-muted sm:text-sm">
                             {intro.trim() ? withBold(intro.trim()) :
                                 `Everything you need to know about ${productName.trim() || "this product"}, including product details, usage guidance, and discreet delivery information.`}
                         </p>
@@ -99,7 +99,7 @@ export default function ProductFAQsV2({ faqs = [], productName = "", tagline = "
                                             setActiveTab(category);
                                             setOpenIndex(null);
                                         }}
-                                        className={`shrink-0 rounded-full border px-5 py-2.5 font-body text-sm font-semibold transition sm:px-7 ${selected
+                                        className={`shrink-0 rounded-full border px-4 py-2 font-body text-xs font-semibold transition sm:px-6 sm:text-[13px] ${selected
                                             ? "border-brand-navy bg-brand-navy text-white"
                                             : "border-olympus bg-white text-brand-navy hover:border-brand-navy"
                                             }`}
@@ -126,7 +126,7 @@ export default function ProductFAQsV2({ faqs = [], productName = "", tagline = "
                                             aria-expanded={isOpen}
                                             aria-controls={panelId}
                                             onClick={() => setOpenIndex(isOpen ? null : index)}
-                                            className="flex w-full items-center justify-between gap-4 py-4 text-left font-body text-sm font-semibold text-brand-navy sm:text-base"
+                                            className="flex w-full items-center justify-between gap-4 py-3.5 text-left font-body text-[13px] font-semibold text-brand-navy sm:text-sm"
                                         >
                                             {faq.question}
                                             {isOpen ? (
@@ -145,7 +145,7 @@ export default function ProductFAQsV2({ faqs = [], productName = "", tagline = "
                                         className={`grid transition-all duration-300 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                                     >
                                         <div className="overflow-hidden">
-                                            <p className="pb-5 font-body text-sm leading-relaxed text-brand-navy-muted">
+                                            <p className="pb-4 font-body text-xs leading-relaxed text-brand-navy-muted sm:text-[13px]">
                                                 {faq.answer}
                                             </p>
                                         </div>

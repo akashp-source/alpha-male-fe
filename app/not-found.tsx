@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function NotFound() {
     return (
         <main className="flex min-h-screen flex-1 flex-col items-center justify-center bg-brand-navy px-6 py-16 text-center font-body text-white">
-            <Link href="/" aria-label="Alpha Male home">
+            <Link href="/home" aria-label="Alpha Male home">
                 <Image
                     src="https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/7dea7f70-17ce-4059-ae58-1e7da21d2220.webp"
                     alt="Alpha Male"
@@ -31,7 +31,7 @@ export default function NotFound() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                    href="/"
+                    href="/home"
                     className="inline-flex h-12 items-center justify-center rounded-lg bg-white px-8 text-sm font-semibold text-brand-navy transition hover:bg-pale-gray"
                 >
                     Back to Home

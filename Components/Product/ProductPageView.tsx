@@ -25,6 +25,7 @@ import DeliveryBanner from "@/Components/DeliveryBanner";
 import OurStandard from "@/Components/OurStandard";
 import ProductStoryBanners from "@/Components/Product/ProductStoryBanners";
 import ProductYouMayAlsoLike from "@/Components/Product/ProductYouMayAlsoLike";
+import { OralStripReveal, SwipeAwayProductWrapper } from "@/Components/Product/ProductRevealExperiences";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function ProductPageView({ product }: { product: any }) {
@@ -40,6 +41,17 @@ export default function ProductPageView({ product }: { product: any }) {
             {/* Product details and purchase section */}
 
             <ProductBuySection key={product._id} product={product} />
+
+            {/* {isOralStrip(product.category) && (
+                <OralStripReveal
+                    productName={product.name}
+                    tagline={product.taglines?.[0]?.title || product.taglines?.[0]?.description}
+                />
+            )}
+            <SwipeAwayProductWrapper
+                productName={product.name}
+                features={product.keyPoints?.length ? product.keyPoints : product.highlights}
+            /> */}
 
 
 
@@ -165,14 +177,18 @@ export default function ProductPageView({ product }: { product: any }) {
                 faqs={product.faqs}
                 productName={product.name}
             /> */}
-            <ProductFAQsV2 faqs={product.faqs} productName={product.name} tagline={product.faqTagline} intro={product.faqIntro} />
+            {/* FAQs moved to the bottom, just above the footer (see below) */}
 
-            {/* "You may also like", last on the page, in the product's page theme */}
-            <ProductYouMayAlsoLike product={product} />
+            {/* "You may also like", in the product's page theme */}
+            {/* <ProductYouMayAlsoLike product={product} /> */}
 
             {/* "Our standard" badges (replaces the navy trust bar) */}
             {/* <OurStandard /> */}
             <OurStandard marquee />
+
+            {/* FAQs: last section, just above the footer (keeps the extra bottom
+                space for the sticky buy bar via pdp-last-section) */}
+            <ProductFAQsV2 faqs={product.faqs} productName={product.name} tagline={product.faqTagline} intro={product.faqIntro} />
 
         </main>
     );

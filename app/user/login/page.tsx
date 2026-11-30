@@ -32,6 +32,12 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
+    // The homepage offer popup sends visitors here with their entered mobile.
+    useEffect(() => {
+        const mobile = new URLSearchParams(window.location.search).get("mobile") ?? "";
+        if (/^[6-9]\d{9}$/.test(mobile)) setEmail(mobile);
+    }, []);
+
     // Redirect already authenticated users
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -112,7 +118,7 @@ export default function LoginPage() {
             {/* LEFT: LOGIN SECTION */}
             <section className="flex min-h-screen flex-col bg-white px-6 py-7 sm:px-12 lg:px-16 xl:px-24">
                 {/* Logo */}
-                {/* <Link href="/" className="flex w-fit items-center gap-2">
+                {/* <Link href="/home" className="flex w-fit items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-navy text-white">
                         <ShieldCheck size={19} />
                     </div>
@@ -349,7 +355,7 @@ export default function LoginPage() {
 
                     {/* Guest */}
                     {/* <Link
-                        href="/"
+                        href="/home"
                         className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#9aa5b5] text-xs font-semibold text-brand-navy transition hover:border-brand-navy hover:bg-[#f7f8fa]"
                     >
                         <ShoppingCart size={14} />

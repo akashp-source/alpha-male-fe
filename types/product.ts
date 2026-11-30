@@ -156,6 +156,11 @@ export interface Product {
         eyebrow: string;
         title: string;
         subtitle: string;
+        /**
+         * Points under the subtitle, shown side by side. icon = lucide name
+         * (e.g. "circle-check"), "" = small circle. Plain strings = older saves.
+         */
+        points?: ({ text: string; icon: string; description?: string } | string)[];
     } | null;
 
     // Product page theme (admin → Page theme): background '' (white) | light |
@@ -174,6 +179,10 @@ export interface Product {
     // intro | features | showcase | cards; theme: light | pale | navy | blush | product.
     storyBanners?: {
         layout: string;
+        /** false = turned off in admin (kept in the DB, not shown). Missing = shown. */
+        isVisible?: boolean;
+        /** true = a slide in the story carousel (2+ needed). Missing = stacked banner. */
+        inCarousel?: boolean;
         theme: string;
         number: string;
         eyebrow: string;
@@ -205,7 +214,12 @@ export interface Product {
 
     // Add-on tick-box next to the buy buttons (GET /product/info/:id).
     // null when the product has no add-on or it is inactive / out of stock.
+    // Newer backends: the first of upsellProducts.
     upsellProduct?: ProductUpsell | null;
+
+    // All add-ons (active, in stock), in the admin's order. Missing on older
+    // backends (then upsellProduct is the only one).
+    upsellProducts?: ProductUpsell[];
 
     createdAt: string;
     updatedAt: string;
