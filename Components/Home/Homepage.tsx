@@ -13,6 +13,7 @@ import BestSellers from "./BestSellers";
 import FeaturedConceptC from "./FeaturedConceptC";
 import BrowseByCategory, { type BrowseCategory } from "./BrowseByCategory";
 import ShopCategoryRow, { type CategoryRowItem } from "./ShopCategoryRow";
+import TrustMarquee from "./TrustMarquee";
 import FAQ from "../Faqs";
 import TrustSection from "./TrustSection";
 // import FooterPage from "../Footer"; (replaced by FooterV2 in app/layout.tsx)
@@ -212,6 +213,8 @@ export default function HomePage() {
             <Suspense fallback={<div aria-hidden="true" className="h-[102px] w-full bg-white sm:h-[146px]" />}>
                 <ShopCategoryRowSection />
             </Suspense>
+            {/* Thin sliding strip of store promises, above the hero */}
+            <TrustMarquee />
             {/* Hero from admin (falls back to the built-in banner); navy space while it loads */}
             <Suspense fallback={<div aria-hidden="true" className="h-[480px] w-full bg-brand-navy sm:h-[560px]" />}>
                 <HeroSection />

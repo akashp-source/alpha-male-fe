@@ -314,3 +314,122 @@ html[data-cart-open] .whatsapp-float,
 html[data-lightbox-open] .whatsapp-float {
   display: none;
 }
+
+/* ------------------------------------------------------------------
+   Navbar hover / focus (Components/Home/NavBar.tsx, NavbarSearch.tsx).
+   Only transform, opacity, colour and shadow animate (plus the pill's
+   width), so nothing in the nav moves or resizes at rest. Lift / scale /
+   shine only on devices that really hover; keyboard focus gets the same.
+   ------------------------------------------------------------------ */
+
+/* Shared pill behind the desktop links (positioned by NavBar). Its white text
+   copy moves the opposite way with the same timing, so it stays lined up with
+   the links and the colour travels with the pill. */
+.nav-pill {
+  transition:
+    transform 0.38s cubic-bezier(.3, 1.25, .5, 1),
+    width 0.38s cubic-bezier(.3, 1.25, .5, 1),
+    opacity 0.2s ease;
+}
+.nav-pill-text { transition: transform 0.38s cubic-bezier(.3, 1.25, .5, 1); }
+
+/* Search, account and sign-out buttons */
+.nav-icon-btn {
+  transition:
+    transform 0.25s cubic-bezier(.2, .8, .3, 1),
+    border-color 0.25s cubic-bezier(.2, .8, .3, 1),
+    background-color 0.25s cubic-bezier(.2, .8, .3, 1),
+    box-shadow 0.25s cubic-bezier(.2, .8, .3, 1);
+}
+.nav-icon-btn .nav-icon { transition: transform 0.35s cubic-bezier(.2, .8, .3, 1); }
+.nav-icon-btn .nav-icon-signout { transition: transform 0.3s cubic-bezier(.2, .8, .3, 1); }
+
+/* Cart */
+.nav-cart {
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.nav-cart::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  /* Back to the start instantly, so each hover is one pass. */
+  transition: none;
+}
+.nav-cart-icon { transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1); }
+.nav-cart-badge { transition: transform 0.35s cubic-bezier(.3, 1.8, .5, 1); }
+
+/* Logo */
+.nav-logo-img { transition: transform 0.35s cubic-bezier(.2, .8, .3, 1); }
+
+/* Colour changes: hover (real hover only) and keyboard focus */
+@media (hover: hover) {
+  .nav-icon-btn:hover {
+    transform: translateY(-3px);
+    border-color: #1f2b4d;
+    background-color: #f3f5fa;
+    box-shadow: 0 10px 18px -12px rgba(31, 43, 77, .6);
+  }
+  .nav-icon-btn:hover .nav-icon-search { transform: rotate(-14deg) scale(1.1); }
+  .nav-icon-btn:hover .nav-icon-account { transform: translateY(-2px); }
+  .nav-icon-btn:hover .nav-icon-signout { transform: translateX(4px); }
+
+  .nav-cart:hover {
+    transform: translateY(-3px);
+    background-color: #263463;
+    box-shadow: 0 14px 24px -12px rgba(31, 43, 77, .75);
+  }
+  .nav-cart:hover::after { left: 130%; transition: left 0.6s ease; }
+  .nav-cart:hover .nav-cart-icon { transform: rotate(-10deg) translateX(-2px); }
+  .nav-cart:hover .nav-cart-badge { transform: scale(1.18); }
+
+  .nav-logo:hover .nav-logo-img { transform: scale(1.04); }
+}
+
+.nav-icon-btn:focus-visible {
+  transform: translateY(-3px);
+  border-color: #1f2b4d;
+  background-color: #f3f5fa;
+  box-shadow: 0 10px 18px -12px rgba(31, 43, 77, .6);
+}
+.nav-icon-btn:focus-visible .nav-icon-search { transform: rotate(-14deg) scale(1.1); }
+.nav-icon-btn:focus-visible .nav-icon-account { transform: translateY(-2px); }
+.nav-icon-btn:focus-visible .nav-icon-signout { transform: translateX(4px); }
+
+.nav-cart:focus-visible {
+  transform: translateY(-3px);
+  background-color: #263463;
+  box-shadow: 0 14px 24px -12px rgba(31, 43, 77, .75);
+}
+.nav-cart:focus-visible::after { left: 130%; transition: left 0.6s ease; }
+.nav-cart:focus-visible .nav-cart-icon { transform: rotate(-10deg) translateX(-2px); }
+.nav-cart:focus-visible .nav-cart-badge { transform: scale(1.18); }
+
+.nav-logo:focus-visible .nav-logo-img { transform: scale(1.04); }
+
+/* Reduced motion: colours only, no lift / scale / shine; the pill jumps. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill { transition: opacity 0.2s ease; }
+  .nav-pill-text { transition: none; }
+  .nav-icon-btn,
+  .nav-icon-btn:hover,
+  .nav-icon-btn:focus-visible,
+  .nav-cart,
+  .nav-cart:hover,
+  .nav-cart:focus-visible,
+  .nav-icon-btn .nav-icon,
+  .nav-cart .nav-cart-icon,
+  .nav-cart .nav-cart-badge,
+  .nav-logo .nav-logo-img {
+    transform: none !important;
+  }
+  .nav-cart::after { display: none; }
+}
