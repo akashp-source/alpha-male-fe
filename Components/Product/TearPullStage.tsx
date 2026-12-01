@@ -236,7 +236,7 @@ export default function TearPullStage({ packetImage, tearImage, revealImage, alt
                         type="button"
                         onPointerDown={(event) => event.stopPropagation()}
                         onClick={startAgain}
-                        className={`absolute right-3 top-3 z-50 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-body text-[11px] font-semibold shadow-md sm:text-xs ${dark ? "bg-white text-brand-navy" : "bg-white text-brand-navy ring-1 ring-black/5"}`}
+                        className={`absolute right-2 top-2 z-50 inline-flex items-center gap-1 rounded-full px-2 py-1 font-body text-[10px] font-semibold sm:right-3 sm:top-3 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px] shadow-md sm:text-xs ${dark ? "bg-white text-brand-navy" : "bg-white text-brand-navy ring-1 ring-black/5"}`}
                     >
                         <RotateCcw size={13} aria-hidden="true" />
                         Seal it again
@@ -249,7 +249,8 @@ export default function TearPullStage({ packetImage, tearImage, revealImage, alt
             <div className="mt-3 flex justify-center sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-3 sm:z-50 sm:mt-0">
                 <span
                     aria-hidden="true"
-                    className={`pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-body text-[11px] font-semibold shadow-md transition-opacity sm:text-xs ${dragging ? "opacity-0" : "opacity-100"} ${dark ? "bg-white text-brand-navy" : "bg-white text-brand-navy ring-1 ring-black/5"}`}
+                    // Phones (narrow column): the hint may wrap to two lines.
+                    className={`pointer-events-none inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-center font-body text-[10px] font-semibold sm:whitespace-nowrap sm:text-[11px] shadow-md transition-opacity sm:text-xs ${dragging ? "opacity-0" : "opacity-100"} ${dark ? "bg-white text-brand-navy" : "bg-white text-brand-navy ring-1 ring-black/5"}`}
                 >
                     <HintIcon size={13} />
                     {hintText}
