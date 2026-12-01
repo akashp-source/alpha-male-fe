@@ -209,7 +209,7 @@ export default function Navbar() {
                 </Link>
 
                 {/* Desktop Navigation */}
-                <nav className="hidden items-center gap-5 justify-self-center lg:flex xl:gap-9">
+                <nav className="hidden items-center gap-1 justify-self-center lg:flex xl:gap-3">
                     {navLinks.map((link) => {
                         const active =
                             link.href === "/"
@@ -221,16 +221,14 @@ export default function Navbar() {
                             <Link
                                 key={link.name}
                                 href={link.href}
-                                className={`relative py-2 font-body text-[17px] font-medium transition-colors ${active
-                                    ? "text-brand-navy"
-                                    : "text-[#687080] hover:text-brand-navy"
+                                // Hover: a navy pill (white text) slides up from the bottom and
+                                // replaces the link, growing a little. Current page = that pill.
+                                className={`relative isolate overflow-hidden rounded-full px-4 py-2 font-body text-[17px] font-medium transition-[color,transform] duration-300 ease-out before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-brand-navy before:transition-transform before:duration-300 before:ease-out hover:scale-105 hover:text-white hover:before:translate-y-0 focus-visible:text-white focus-visible:outline-none focus-visible:before:translate-y-0 motion-reduce:transition-none motion-reduce:before:transition-none ${active
+                                    ? "text-white before:translate-y-0"
+                                    : "text-[#687080] before:translate-y-full"
                                     }`}
                             >
                                 {link.name}
-
-                                {active && (
-                                    <span className="absolute bottom-0 left-0 h-[2px] w-full bg-brand-navy" />
-                                )}
                             </Link>
                         );
                     })}
