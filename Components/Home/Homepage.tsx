@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import Navbar from "./NavBar";
 import HeroBanner from "./Banner";
+import HeroSlider, { type HeroBannerData } from "./HeroSlider";
 import type { Product } from "@/types/product";
 import AllProductsSection from "./AllProductsSection";
 import BestSellers from "./BestSellers";
@@ -104,6 +105,25 @@ async function getHomeComparisons(): Promise<HomeComparison[]> {
     }
 }
 
+/** Hero banner changes in admin show on the homepage within this many seconds. */
+const HERO_REVALIDATE_SECONDS = 60;
+
+// Live homepage hero banners from admin (Website → Hero banners), in the
+// admin's order. [] = none live, or the request failed: the built-in banner
+// shows instead. (An older backend sends only `banner`.)
+async function getHeroBanners(): Promise<HeroBannerData[]> {
+    try {
+        const response = await fetch(`${API_URL}/hero-banners/active`, { next: { revalidate: HERO_REVALIDATE_SECONDS } });
+        if (!response.ok) throw new Error(`API Error: ${response.status}`);
+        const data = await response.json();
+        const list: HeroBannerData[] = Array.isArray(data?.banners) ? data.banners : data?.banner ? [data.banner] : [];
+        return list.filter((banner) => Array.isArray(banner?.images) && banner.images.some((image) => image?.url));
+    } catch (error) {
+        console.error("Hero banner error:", error);
+        return [];
+    }
+}
+
 // "Browse by category" cards (active categories, in the admin's order).
 async function getCategories(): Promise<BrowseCategory[]> {
     try {
@@ -123,6 +143,11 @@ async function getCategories(): Promise<BrowseCategory[]> {
 // (all 5 requests) blocking: before, only the layout's footer showed until
 // every request finished.
 // -----------------------------------------
+
+async function HeroSection() {
+    const banners = await getHeroBanners();
+    return banners.length ? <HeroSlider banners={banners} /> : <HeroBanner />;
+}
 
 async function BestSellersSection() {
     return <BestSellers products={await getBestSellers()} />;
@@ -176,7 +201,10 @@ export default function HomePage() {
     return (
         <>
             <Navbar />
-            <HeroBanner />
+            {/* Hero from admin (falls back to the built-in banner); navy space while it loads */}
+            <Suspense fallback={<div aria-hidden="true" className="h-[480px] w-full bg-brand-navy sm:h-[560px]" />}>
+                <HeroSection />
+            </Suspense>
             <Suspense fallback={<SectionPlaceholder className="h-[520px] sm:h-[600px]" />}>
                 <BestSellersSection />
             </Suspense>

@@ -5,6 +5,7 @@ import StoryBannerCarousel from "@/Components/Product/StoryBannerCarousel";
 import PullRevealStage from "@/Components/Product/PullRevealStage";
 import TearPullStage from "@/Components/Product/TearPullStage";
 import SprayStage from "@/Components/Product/SprayStage";
+import SqueezeStage from "@/Components/Product/SqueezeStage";
 
 // Loaded only when a header point has an icon (keeps lucide's icon list off
 // pages that don't use one). Don't import anything else from that file here.
@@ -889,6 +890,43 @@ function SprayBanner({ banner }: { banner: StoryBanner }) {
 }
 
 /**
+ * Tear, squeeze, discover (lube sachet): heading, then the sachet card (left)
+ * and up to 4 highlight cards (right). The first tap tears the sachet open;
+ * each squeeze after that drops gel into a pool and reveals the next card.
+ */
+function SqueezeBanner({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const accent = ACCENTS[banner.accent as keyof typeof ACCENTS] ? accentOf(banner) : null;
+    const points = (banner.items ?? [])
+        .filter((item) => item?.title?.trim())
+        .map((item) => ({ label: item.label?.trim(), title: item.title.trim(), text: item.text?.trim() }));
+    // Heading sits above the points (right column); centred on phones.
+    const heading = (
+        <div className="max-sm:text-center">
+            {banner.eyebrow && <p className={`${eyebrowClass} ${accent?.text ?? ""}`}>{banner.eyebrow}</p>}
+            <h2 className="mt-2 font-heading text-2xl leading-tight sm:mt-3 sm:text-3xl lg:text-4xl">{banner.title}</h2>
+            {banner.body && <p className={`mt-2 whitespace-pre-line font-body text-xs leading-relaxed sm:text-sm ${theme.muted}`}>{banner.body}</p>}
+        </div>
+    );
+    return (
+        <div className="pdp-container">
+            <SqueezeStage
+                image={banner.image}
+                tornImage={banner.revealImage ?? ""}
+                stripImage={banner.tearImage ?? ""}
+                alt={banner.imageAlt || ""}
+                hint={banner.imageBadge}
+                points={points}
+                dark={isDark(banner.theme)}
+                mutedClass={theme.muted}
+                accentBg={accent?.bg}
+                heading={heading}
+            />
+        </div>
+    );
+}
+
+/**
  * Phones only, for carousel slides: one compact card for every layout, so
  * all slides are the same size and fit the screen. Photo on the left (fixed
  * shape, cropped to fill), label + title + short text on the right (long
@@ -976,6 +1014,7 @@ const LAYOUT = {
     ingredients: IngredientsBanner,
     spotlight: SpotlightBanner,
     spray: SprayBanner,
+    squeeze: SqueezeBanner,
 } as const;
 
 /** Product-page story banners, stacked, with an optional heading above them. */
