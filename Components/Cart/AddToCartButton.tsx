@@ -54,7 +54,8 @@ export default function AddToCartButton({
                 type="button"
                 onClick={handleAddToCart}
                 disabled={loading}
-                className={`${className} items-center justify-between flex`}
+                // Horizontal alignment / gap come from `className` (callers centre the icon + text).
+                className={`${className} items-center flex`}
             >
                 {loading ? (
                     <>
