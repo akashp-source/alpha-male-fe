@@ -3,7 +3,7 @@
 // Shared by the homepage featured-product concepts (Components/Home/FeaturedConcept*):
 // product page-theme colours and auto-play with pause / reduced-motion support.
 
-import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from "react";
 
 import type { FeaturedProduct } from "@/lib/featured-products";
 
@@ -105,11 +105,21 @@ export function useAutoplay({ enabled, delay, step, resetKey }: { enabled: boole
         return () => window.clearTimeout(timer);
     }, [enabled, hovered, stopped, onScreen, pageVisible, delay, resetKey]);
 
+    // Pauses only while a real mouse is over it, or while it has keyboard focus.
+    // Clicking an arrow / name (focus from a click) or tapping on a phone (which
+    // fakes a mouse hover that never ends) used to stop it for good; now the
+    // timer just restarts after a manual change (resetKey).
     const pauseProps = {
         ref: setSection,
-        onMouseEnter: () => setHovered(true),
-        onMouseLeave: () => setHovered(false),
-        onFocus: () => setHovered(true),
+        onPointerEnter: (event: PointerEvent<HTMLElement>) => {
+            if (event.pointerType === "mouse") setHovered(true);
+        },
+        onPointerLeave: (event: PointerEvent<HTMLElement>) => {
+            if (event.pointerType === "mouse") setHovered(false);
+        },
+        onFocus: (event: FocusEvent<HTMLElement>) => {
+            if ((event.target as HTMLElement).matches?.(":focus-visible")) setHovered(true);
+        },
         onBlur: (event: FocusEvent<HTMLElement>) => {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(false);
         },

@@ -83,7 +83,7 @@ export default function FeaturedConceptC({ products }: { products: FeaturedProdu
                 {products.length > 1 && <button type="button" onClick={() => move(1)} aria-label="Next featured product" className={`${arrow} right-0 sm:right-3`}><ChevronRight size={20} /></button>}
             </div>
             <div key={`text-${current._id}`} aria-live={stopped ? "polite" : "off"} className={moved ? "featured-fade-up" : ""}>
-                <p className={`mt-5 font-body text-[10px] font-semibold uppercase tracking-[0.24em] ${labelClass}`}>{current.taglines?.[0]?.title || "Featured product"}</p><h3 className="mt-1 text-2xl tracking-[0.12em] sm:text-4xl sm:tracking-[0.16em]">{current.name}</h3>
+                <p className={`mt-5 font-body text-[10px] font-semibold uppercase tracking-[0.24em] ${labelClass}`}>{current.taglines?.[0]?.title || "Featured product"}</p>{/* Same font as "Our Featured Products" (Cinzel; h3s default to Montserrat) */}<h3 className="mt-1 font-heading text-2xl font-semibold sm:text-4xl">{current.name}</h3>
             </div>
             <Link href={productHref(current)} className={`mt-5 inline-flex items-center gap-2 rounded-md border px-5 py-2.5 font-body text-sm font-semibold transition ${dark ? "border-white/40 text-white hover:bg-white hover:text-brand-navy" : "border-brand-navy/40 text-brand-navy hover:bg-brand-navy hover:text-white"}`}>Explore product <ArrowRight size={16} /></Link>
             {/* Phones: one swipeable row of names; larger screens: wrapped and centred. */}

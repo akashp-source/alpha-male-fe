@@ -39,6 +39,59 @@ export default function Navbar() {
     const [searchOpen, setSearchOpen] = useState(false);
     const scrollStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    // Desktop links: one shared navy pill that sits behind the current page's
+    // link and slides under the hovered / focused one. Positions are measured
+    // from the links themselves (no fixed widths).
+    const activeLink = navLinks.findIndex((link) =>
+        link.href === "/" ? pathname === "/" : pathname === link.href || pathname.startsWith(`${link.href}/`),
+    );
+    const pillRef = useRef<HTMLSpanElement>(null);
+    // White copy of the links inside the pill, moved the opposite way so it stays
+    // lined up with the real links: the text is white exactly where the pill is,
+    // so the colour travels with the pill from one word to the next.
+    const pillTextRef = useRef<HTMLSpanElement>(null);
+    const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+    const pillTarget = useRef(activeLink);
+
+    /** Moves the pill under link `index` (-1 = hide it). Appearing from hidden: no slide. */
+    const placePill = useCallback((index: number) => {
+        pillTarget.current = index;
+        const pill = pillRef.current;
+        const text = pillTextRef.current;
+        const link = index >= 0 ? linkRefs.current[index] : null;
+        if (!pill || !text) return;
+        if (!link) {
+            pill.style.opacity = "0";
+            return;
+        }
+        const hidden = pill.style.opacity !== "1";
+        if (hidden) {
+            pill.style.transition = "none";
+            text.style.transition = "none";
+        }
+        pill.style.width = `${link.offsetWidth}px`;
+        pill.style.transform = `translateX(${link.offsetLeft}px)`;
+        text.style.transform = `translateX(${-link.offsetLeft}px)`;
+        pill.style.opacity = "1";
+        if (hidden) {
+            void pill.offsetWidth; // apply the jump before turning the slide back on
+            pill.style.transition = "";
+            text.style.transition = "";
+        }
+    }, []);
+
+    // Rest on the current page's link; re-measure on resize and once fonts load.
+    useEffect(() => {
+        placePill(activeLink);
+        const remeasure = () => placePill(pillTarget.current);
+        window.addEventListener("resize", remeasure);
+        document.fonts?.ready.then(remeasure).catch(() => undefined);
+        return () => window.removeEventListener("resize", remeasure);
+    }, [activeLink, placePill]);
+
+    const pillTo = (index: number) => placePill(index);
+    const pillHome = () => placePill(activeLink);
+
     // Hide the navbar while the page is scrolling; bring it back 1s after scrolling stops.
     useEffect(() => {
         const SHOW_AFTER_MS = 1000;
@@ -178,14 +231,14 @@ export default function Navbar() {
             <div className="mx-auto grid h-[54px] w-full max-w-[1800px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-10 md:h-[64px]">
 
                 {/* Logo */}
-                <Link href="/home" className="flex min-w-0 shrink items-center gap-1.5 justify-self-start sm:gap-2 md:shrink-0 md:gap-3">
+                <Link href="/home" className="nav-logo flex min-w-0 shrink items-center gap-1.5 justify-self-start sm:gap-2 md:shrink-0 md:gap-3">
                     <Image
                         src="/images/logo2.webp"
                         alt="Alpha Male"
                         width={52}
                         height={52}
                         priority
-                        className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11 md:h-12 md:w-12"
+                        className="nav-logo-img h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11 md:h-12 md:w-12"
                     />
 
                     {/* Wordmark + tagline (DRIVE • STAMINA • ENERGY), centred under it like the logo artwork */}
@@ -208,29 +261,41 @@ export default function Navbar() {
                     </span>
                 </Link>
 
-                {/* Desktop Navigation */}
-                <nav className="hidden items-center gap-5 justify-self-center lg:flex xl:gap-9">
-                    {navLinks.map((link) => {
-                        const active =
-                            link.href === "/"
-                                ? pathname === "/"
-                                : pathname === link.href ||
-                                pathname.startsWith(`${link.href}/`);
+                {/* Desktop Navigation: shared sliding pill behind the links */}
+                <nav
+                    className="relative isolate hidden items-center gap-1 justify-self-center lg:flex xl:gap-3"
+                    onMouseLeave={pillHome}
+                    onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pillHome();
+                    }}
+                >
+                    <span ref={pillRef} aria-hidden="true" className="nav-pill pointer-events-none absolute left-0 top-0 z-10 h-full overflow-hidden rounded-full bg-[#1f2b4d] opacity-0">
+                        {/* On top of the links (clicks go through): navy pill + the same row of words in white, lined up with the real ones */}
+                        <span ref={pillTextRef} className="nav-pill-text absolute left-0 top-0 flex h-full items-center gap-1 whitespace-nowrap xl:gap-3">
+                            {navLinks.map((link) => (
+                                <span key={link.name} className="rounded-full px-4 py-2 font-body text-[17px] font-medium text-white">
+                                    {link.name}
+                                </span>
+                            ))}
+                        </span>
+                    </span>
+                    {navLinks.map((link, index) => {
+                        const active = index === activeLink;
 
                         return (
                             <Link
                                 key={link.name}
+                                ref={(el) => {
+                                    linkRefs.current[index] = el;
+                                }}
                                 href={link.href}
-                                className={`relative py-2 font-body text-[17px] font-medium transition-colors ${active
-                                    ? "text-brand-navy"
-                                    : "text-[#687080] hover:text-brand-navy"
-                                    }`}
+                                aria-current={active ? "page" : undefined}
+                                onMouseEnter={() => pillTo(index)}
+                                onFocus={() => pillTo(index)}
+                                // Grey; where the pill covers it, its white copy shows on top.
+                                className="rounded-full px-4 py-2 font-body text-[17px] font-medium text-[#687080]"
                             >
                                 {link.name}
-
-                                {active && (
-                                    <span className="absolute bottom-0 left-0 h-[2px] w-full bg-brand-navy" />
-                                )}
                             </Link>
                         );
                     })}
@@ -255,17 +320,17 @@ export default function Navbar() {
                                 href="/user/profile"
                                 aria-label="My account"
                                 title="My account"
-                                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy transition hover:bg-[#f5f7fa] md:h-[46px] md:w-[46px]"
+                                className="nav-icon-btn flex h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:h-[46px] md:w-[46px]"
                             >
-                                <UserRound size={22} strokeWidth={1.8} />
+                                <UserRound size={22} strokeWidth={1.8} className="nav-icon nav-icon-account" />
                             </Link>
 
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="hidden items-center gap-2 rounded-full border border-[#e0e5ed] px-4 py-2.5 text-sm font-semibold text-brand-navy transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:flex"
+                                className="nav-icon-btn nav-signout hidden items-center gap-2 rounded-full border border-[#e0e5ed] px-4 py-2.5 text-sm font-semibold text-brand-navy sm:flex"
                             >
-                                <LogOut size={17} />
+                                <LogOut size={17} className="nav-icon nav-icon-signout" />
                                 Sign out
                             </button>
                         </div>
@@ -274,9 +339,9 @@ export default function Navbar() {
                             href="/user/login"
                             aria-label="Sign in"
                             title="Sign in"
-                            className="hidden h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy transition hover:bg-[#f5f7fa] md:flex md:h-[46px] md:w-[46px]"
+                            className="nav-icon-btn hidden h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:flex md:h-[46px] md:w-[46px]"
                         >
-                            <UserRound size={22} strokeWidth={1.8} />
+                            <UserRound size={22} strokeWidth={1.8} className="nav-icon nav-icon-account" />
                         </Link>
                     )}
 
@@ -290,15 +355,15 @@ export default function Navbar() {
                         aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
                         aria-haspopup="dialog"
                         aria-expanded={isCartOpen}
-                        className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-brand-navy px-2.5 text-white transition hover:bg-[#14284d] sm:h-11 sm:gap-2 sm:px-3 md:h-[46px] md:gap-3 md:px-6"
+                        className="nav-cart relative flex h-10 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-brand-navy px-2.5 text-white sm:h-11 sm:gap-2 sm:px-3 md:h-[46px] md:gap-3 md:px-6"
                     >
-                        <ShoppingCart size={21} strokeWidth={1.8} aria-hidden="true" />
+                        <ShoppingCart size={21} strokeWidth={1.8} aria-hidden="true" className="nav-cart-icon" />
 
                         <span aria-hidden="true" className="hidden font-body text-sm font-semibold md:inline md:text-base">
                             Cart
                         </span>
 
-                        <span aria-hidden="true" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-brand-navy md:h-6 md:min-w-6 md:px-1.5 md:text-xs">
+                        <span aria-hidden="true" className="nav-cart-badge flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-brand-navy md:h-6 md:min-w-6 md:px-1.5 md:text-xs">
                             {cartCount}
                         </span>
                     </button>

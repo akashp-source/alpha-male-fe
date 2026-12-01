@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import ShopProducts from "@/Components/Shop/ShopProducts";
+import ShopProducts, { BEST_SELLERS } from "@/Components/Shop/ShopProducts";
 import Navbar from "@/Components/Home/NavBar";
 
 type CartItem = {
@@ -63,6 +63,8 @@ function ShopWithSearch({ onAddToCart }: { onAddToCart: (product: any) => void }
     const search = (params.get("search") ?? "").trim().slice(0, 100);
     const rawCategory = (params.get("category") ?? "").trim().toLowerCase();
     // Only a slug ("oral-strips"); anything else is ignored.
-    const category = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawCategory) && rawCategory.length <= 100 ? rawCategory : "";
+    const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawCategory) && rawCategory.length <= 100 ? rawCategory : "";
+    // ?bestSellers=1 (homepage category row) opens the "Best sellers" chip.
+    const category = params.get("bestSellers") === "1" ? BEST_SELLERS : slug;
     return <ShopProducts key={`${search}|${category}`} initialSearch={search} initialCategory={category} onAddToCart={onAddToCart} />;
 }

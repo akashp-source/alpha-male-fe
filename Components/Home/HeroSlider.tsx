@@ -191,7 +191,6 @@ export default function HeroSlider({ banners }: { banners: HeroBannerData[] }) {
                                 <div className="order-2 lg:order-1">
                                     {slide.eyebrow && (
                                         <p className="flex items-center gap-3 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-olympus sm:text-xs">
-                                            <span aria-hidden="true" className="h-px w-7 bg-current" />
                                             {slide.eyebrow}
                                         </p>
                                     )}
@@ -258,7 +257,7 @@ export default function HeroSlider({ banners }: { banners: HeroBannerData[] }) {
                                     {stopped ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
                                 </button>
                             )}
-                            <button type="button" onClick={() => go(active + 1)} aria-label="Next slide" className={`${control} border-white bg-white text-brand-navy hover:bg-olympus`}>
+                            <button type="button" onClick={() => go(active + 1)} aria-label="Next slide" className={control}>
                                 <ChevronRight size={18} aria-hidden="true" />
                             </button>
                         </div>

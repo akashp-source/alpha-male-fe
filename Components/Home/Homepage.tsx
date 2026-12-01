@@ -12,10 +12,12 @@ import BestSellers from "./BestSellers";
 // import FeaturedConceptB from "./FeaturedConceptB"; // Spotlight concept, not used.
 import FeaturedConceptC from "./FeaturedConceptC";
 import BrowseByCategory, { type BrowseCategory } from "./BrowseByCategory";
+import ShopCategoryRow, { type CategoryRowItem } from "./ShopCategoryRow";
+import TrustMarquee from "./TrustMarquee";
 import FAQ from "../Faqs";
 import TrustSection from "./TrustSection";
 // import FooterPage from "../Footer"; (replaced by FooterV2 in app/layout.tsx)
-import ImageComparison from "./ImageComparison";
+import HomeComparisons from "./HomeComparisons";
 import BrandValues from "./BrandValues";
 import DeliveryBanner from "../DeliveryBanner";
 import OurStandard from "../OurStandard";
@@ -137,6 +139,23 @@ async function getCategories(): Promise<BrowseCategory[]> {
     }
 }
 
+// Round category icons above the hero (same as /shop), plus the "All products" /
+// "Best sellers" icons. Same request as getCategories (Next.js shares it).
+async function getShopCategoryRow(): Promise<{ categories: CategoryRowItem[]; shopIcons: { allProducts?: string; bestSellers?: string } }> {
+    try {
+        const response = await fetch(`${API_URL}/categories`, productFetchOptions);
+        if (!response.ok) throw new Error(`API Error: ${response.status}`);
+        const data = await response.json();
+        return {
+            categories: Array.isArray(data.categories) ? data.categories : [],
+            shopIcons: data.shopIcons && typeof data.shopIcons === "object" ? data.shopIcons : {},
+        };
+    } catch (error) {
+        console.error("Category row error:", error);
+        return { categories: [], shopIcons: {} };
+    }
+}
+
 // -----------------------------------------
 // Data sections. Each loads on its own inside <Suspense>, so the navbar,
 // hero and the static sections show straight away instead of the whole page
@@ -147,6 +166,11 @@ async function getCategories(): Promise<BrowseCategory[]> {
 async function HeroSection() {
     const banners = await getHeroBanners();
     return banners.length ? <HeroSlider banners={banners} /> : <HeroBanner />;
+}
+
+async function ShopCategoryRowSection() {
+    const { categories, shopIcons } = await getShopCategoryRow();
+    return <ShopCategoryRow categories={categories} shopIcons={shopIcons} />;
 }
 
 async function BestSellersSection() {
@@ -172,24 +196,8 @@ async function FeaturedSection() {
 }
 
 async function ComparisonsSection() {
-    const comparisons = await getHomeComparisons();
-    return (
-        <>
-            {comparisons.map((comparison) => (
-                <ImageComparison
-                    key={comparison._id}
-                    leftImage={comparison.left.image}
-                    rightImage={comparison.right.image}
-                    leftLabel={comparison.left.label}
-                    rightLabel={comparison.right.label}
-                    leftHref={comparison.left.href}
-                    rightHref={comparison.right.href}
-                    title={comparison.title}
-                    description={comparison.description || undefined}
-                />
-            ))}
-        </>
-    );
+    // One at a time, with a button to the next one (no longer stacked).
+    return <HomeComparisons comparisons={await getHomeComparisons()} />;
 }
 
 /** Space a section takes while it loads, so the page doesn't jump when it arrives. */
@@ -201,6 +209,12 @@ export default function HomePage() {
     return (
         <>
             <Navbar />
+            {/* Shop by category icons (as on /shop), above the hero */}
+            <Suspense fallback={<div aria-hidden="true" className="h-[102px] w-full bg-white sm:h-[146px]" />}>
+                <ShopCategoryRowSection />
+            </Suspense>
+            {/* Thin sliding strip of store promises, above the hero */}
+            <TrustMarquee />
             {/* Hero from admin (falls back to the built-in banner); navy space while it loads */}
             <Suspense fallback={<div aria-hidden="true" className="h-[480px] w-full bg-brand-navy sm:h-[560px]" />}>
                 <HeroSection />

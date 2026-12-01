@@ -20,6 +20,10 @@ function pageLoaderFor(product: Product) {
         // Square 400x400 file: shown smaller so it stays sharp.
         return { src: "/images/loader/spray-loader.webp", width: 400, height: 400, className: "w-[min(70vw,400px)]" };
     }
+    // Lube: square 400x400 file, sized like the spray loader.
+    if (category === "lube" || slug.includes("lube")) {
+        return { src: "/images/loader/lube-loader.webp", width: 400, height: 400, className: "w-[min(70vw,400px)]" };
+    }
     if (/^alpha-male-(bold|boss)-/.test(slug)) return { src: "/images/loader/bold-boss.webp" };
     if (/^alpha-male-(legend|icon)-/.test(slug)) return { src: "/images/loader/legend-icon.webp" };
     return null;

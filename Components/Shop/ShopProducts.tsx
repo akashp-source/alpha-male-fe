@@ -47,7 +47,7 @@ type Props = {
 // Price filter options removed with the Filters panel.
 
 /** Value of the "Best sellers" chip (":" can't appear in a category slug). */
-const BEST_SELLERS = ":best-sellers";
+export const BEST_SELLERS = ":best-sellers";
 
 const money = (value: number) =>
     `₹${value.toLocaleString("en-IN")}`;
@@ -353,7 +353,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                 { value: "", label: "All products", image: shopIcons.allProducts },
                                 { value: BEST_SELLERS, label: "Best sellers", image: shopIcons.bestSellers },
                                 ...categoryChips,
-                            ].map((item) => {
+                            ].map((item, index) => {
                                 const selected = category === item.value;
                                 return (
                                     <button
@@ -361,7 +361,9 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                         type="button"
                                         aria-pressed={selected}
                                         onClick={() => changeFilter(() => setCategory(item.value))}
-                                        className="group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center outline-none sm:w-24"
+                                        // Pops up from below, one after another (70ms apart).
+                                        style={{ animationDelay: `${index * 70}ms` }}
+                                        className="category-pop group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center outline-none sm:w-24"
                                     >
                                         <span
                                             className={`relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-2 ring-offset-2 ring-offset-pale-gray transition group-hover:shadow-md group-focus-visible:ring-brand-navy sm:h-20 sm:w-20 ${selected ? "ring-brand-navy" : "ring-transparent group-hover:ring-brand-navy/30"}`}

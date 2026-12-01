@@ -4,6 +4,7 @@
 import { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ImageComparisonProps {
     leftImage: string;
@@ -14,6 +15,16 @@ interface ImageComparisonProps {
     rightHref: string;
     title?: string;
     description?: string;
+    /** Several comparisons: one shows at a time, with buttons to switch (see HomeComparisons). */
+    switcher?: {
+        index: number;
+        total: number;
+        /** e.g. "Alpha Icon vs Alpha legend" (the next comparison). */
+        nextLabel: string;
+        onNext: () => void;
+        onPrev: () => void;
+        onSelect: (index: number) => void;
+    };
 }
 
 export default function ImageComparison({
@@ -25,6 +36,7 @@ export default function ImageComparison({
     rightHref,
     title = "Experience the Difference",
     description = "Discover the Alpha Male collection and find the product that suits your routine.",
+    switcher,
 }: ImageComparisonProps) {
     const [position, setPosition] = useState(50);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -45,8 +57,8 @@ export default function ImageComparison({
     const handlePointerDown = (
         e: React.PointerEvent<HTMLDivElement>
     ) => {
-        // Don't start dragging when clicking product links
-        if ((e.target as HTMLElement).closest("a")) return;
+        // Don't start dragging when clicking product links or the switch buttons
+        if ((e.target as HTMLElement).closest("a, button")) return;
 
         isDragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -76,8 +88,11 @@ export default function ImageComparison({
 
             <div className="mx-auto max-w-[1200px]">
 
-                {/* Heading */}
-                <div className="mb-7 text-center sm:mb-10">
+                {/* Heading + "next comparison" button (top right, beside the title on
+                    tablets / desktop; under the text on phones) */}
+                <div className="relative mb-7 sm:mb-10">
+                {/* Heading (fades in when the comparison changes) */}
+                <div className={`text-center md:px-56 ${switcher ? "featured-fade-up" : ""}`}>
                     {/* Label in a light teal pill. Right padding is less than the left to
                         offset the letter spacing after the last letter, so the text looks centred. */}
                     <p className="mb-3 inline-block rounded-full bg-success-green/10 py-1.5 pl-4 pr-[calc(1rem-0.35em)] font-body text-[10px] font-bold uppercase tracking-[0.35em] text-success-green ring-1 ring-success-green/20 sm:mb-4 sm:py-2 sm:pl-5 sm:pr-[calc(1.25rem-0.35em)] sm:text-xs">
@@ -91,6 +106,24 @@ export default function ImageComparison({
                     <p className="mx-auto mt-3 max-w-xl font-body text-xs leading-6 text-brand-navy-muted sm:text-base sm:leading-7">
                         {description}
                     </p>
+                </div>
+
+                {switcher && switcher.total > 1 && (
+                    <div className="mt-4 flex justify-center md:absolute md:right-0 md:top-1/2 md:mt-0 md:-translate-y-1/2">
+                        <button
+                            type="button"
+                            onClick={switcher.onNext}
+                            aria-label={`Next comparison: ${switcher.nextLabel}`}
+                            className="group inline-flex items-center gap-2 rounded-full bg-brand-navy py-2.5 pl-4 pr-3 font-body text-[10px] font-semibold uppercase tracking-wider text-white shadow-[0_10px_24px_rgba(33,46,73,0.25)] transition hover:scale-105 hover:bg-[#14284d] active:scale-95 sm:py-3 sm:pl-5 sm:pr-3.5 sm:text-xs"
+                        >
+                            <span className="max-w-[15rem] truncate md:max-w-[12rem] lg:max-w-[14rem]">
+                                <span className="font-normal opacity-70">Next: </span>
+                                {switcher.nextLabel}
+                            </span>
+                            <ChevronRight size={16} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                        </button>
+                    </div>
+                )}
                 </div>
 
                 {/* Comparison Container */}
@@ -195,6 +228,28 @@ export default function ImageComparison({
                     <span className="mr-2">↔</span>
                     Drag anywhere to compare
                 </p>
+
+                {/* Which comparison: previous / dots / next */}
+                {switcher && switcher.total > 1 && (
+                    <div className="mt-4 flex items-center justify-center gap-3">
+                        <button type="button" onClick={switcher.onPrev} aria-label="Previous comparison" className="flex h-8 w-8 items-center justify-center rounded-full border border-brand-navy/20 text-brand-navy transition hover:bg-brand-navy hover:text-white">
+                            <ChevronLeft size={16} aria-hidden="true" />
+                        </button>
+                        {Array.from({ length: switcher.total }, (_, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                onClick={() => switcher.onSelect(i)}
+                                aria-label={`Comparison ${i + 1} of ${switcher.total}`}
+                                aria-current={i === switcher.index ? "true" : undefined}
+                                className={`h-2 rounded-full transition-all duration-300 ${i === switcher.index ? "w-6 bg-brand-navy" : "w-2 bg-brand-navy/25 hover:bg-brand-navy/50"}`}
+                            />
+                        ))}
+                        <button type="button" onClick={switcher.onNext} aria-label="Next comparison" className="flex h-8 w-8 items-center justify-center rounded-full border border-brand-navy/20 text-brand-navy transition hover:bg-brand-navy hover:text-white">
+                            <ChevronRight size={16} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
 
             </div>
         </section>
