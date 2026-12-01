@@ -252,7 +252,9 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                                     </Link>
                                     <div className="flex flex-1 flex-col p-2.5 sm:p-5">
                                         <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.12em] text-brand-navy-muted sm:text-xs sm:tracking-[0.16em]">{categoryName(product.category)}</p>
-                                        <Link href={productHref(product)} className="line-clamp-2 text-xs font-bold leading-4 hover:underline sm:font-heading sm:text-base sm:leading-6">{product.name}</Link>
+                                        {/* Always 2 lines tall (min-h = 2 x line height), so one-line names
+                                            take the same space as two-line ones and prices line up. */}
+                                        <Link href={productHref(product)} className="line-clamp-2 min-h-8 text-xs font-bold leading-4 hover:underline sm:min-h-12 sm:font-heading sm:text-base sm:leading-6">{product.name}</Link>
                                         <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-2 sm:gap-2"><strong className="text-sm sm:text-xl">{money(product.price)}</strong></div>
                                         <div className="mt-auto grid grid-cols-1 gap-1.5 pt-3 sm:gap-2 sm:pt-4">
                                             {/* View button removed (the image and name open the product):
