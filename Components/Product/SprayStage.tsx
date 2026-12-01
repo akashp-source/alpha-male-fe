@@ -240,13 +240,18 @@ export default function SprayStage({ image, pressedImage = "", alt = "", hint = 
                     })}
                 </ol>
 
-                {/* Spraying is done by tapping the bottle; only Reset here. */}
-                {revealed > 0 && (
+                {/* Spraying is done by tapping the bottle; only Reset here. Its space is
+                    always kept (hidden until the first spray), so the columns never change
+                    height and the bottle doesn't shift when it appears. */}
+                {total > 0 && (
                     <div className="mt-4 flex flex-wrap items-center gap-2.5 max-lg:justify-center">
                         <button
                             type="button"
                             onClick={reset}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 font-body text-sm font-semibold transition active:scale-95 ${dark ? "text-white ring-1 ring-white/40 hover:bg-white/10" : "bg-white text-brand-navy ring-1 ring-brand-navy/40 hover:bg-pale-gray"}`}
+                            disabled={revealed === 0}
+                            aria-hidden={revealed === 0}
+                            tabIndex={revealed === 0 ? -1 : undefined}
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 font-body text-sm font-semibold transition active:scale-95 ${revealed === 0 ? "invisible" : "visible"} ${dark ? "text-white ring-1 ring-white/40 hover:bg-white/10" : "bg-white text-brand-navy ring-1 ring-brand-navy/40 hover:bg-pale-gray"}`}
                         >
                             <RotateCcw size={14} aria-hidden="true" />
                             Reset

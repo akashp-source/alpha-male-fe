@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import AutoScrollRow from "./AutoScrollRow";
+
+/** Phones: each card in the auto-scrolling row (the next one peeks in). */
+const phoneCard = "max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start";
+
 const values = [
     {
         number: "01",
@@ -50,9 +55,10 @@ export default function BrandValues() {
                     </p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+                {/* Phones: one swipeable row that moves on every 3 seconds. Tablets/desktop: the grid. */}
+                <AutoScrollRow label="Why Alpha Male" className="sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 lg:gap-4">
                     {values.map((value) => (
-                        <article key={value.number} className="group relative min-h-[170px] rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-[#f5f7fa] p-5 shadow-[0_6px_20px_rgba(33,46,73,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbd4e0] hover:shadow-[0_14px_34px_rgba(33,46,73,0.09)] sm:min-h-[190px] sm:p-6">
+                        <article key={value.number} className={`${phoneCard} group relative min-h-[170px] rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-[#f5f7fa] p-5 shadow-[0_6px_20px_rgba(33,46,73,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbd4e0] hover:shadow-[0_14px_34px_rgba(33,46,73,0.09)] sm:min-h-[190px] sm:p-6`}>
                             <span className="absolute right-5 top-4 font-heading text-xl font-bold text-slate-200 sm:right-6 sm:top-5 sm:text-2xl">{value.number}</span>
                             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-pale-gray">
                                 <Image src={value.image} alt="" width={23} height={23} unoptimized className="h-6 w-6 object-contain" />
@@ -66,7 +72,7 @@ export default function BrandValues() {
                         Stacked on phone/tablet; side by side on desktop so this card is no
                         taller than cards 04-05 next to it (a tall card left them half empty).
                         info-products.png is info.png without its built-in badge column. */}
-                    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-brand-navy shadow-[0_6px_20px_rgba(33,46,73,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(33,46,73,0.18)] lg:flex-row">
+                    <article className={`${phoneCard} group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-brand-navy shadow-[0_6px_20px_rgba(33,46,73,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(33,46,73,0.18)] lg:flex-row`}>
                         <div className="relative h-44 shrink-0 overflow-hidden bg-[linear-gradient(180deg,#f3e2d6_0%,#ecdcd1_100%)] sm:h-48 lg:h-auto lg:w-[42%]">
                             <Image
                                 src="https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/964a0a2c-57c8-4d12-9c51-25644f5f9f0a.webp"
@@ -84,7 +90,7 @@ export default function BrandValues() {
                             </Link>
                         </div>
                     </article>
-                </div>
+                </AutoScrollRow>
             </div>
         </section>
     );

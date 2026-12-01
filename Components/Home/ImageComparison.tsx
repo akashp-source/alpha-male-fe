@@ -78,7 +78,9 @@ export default function ImageComparison({
 
                 {/* Heading */}
                 <div className="mb-7 text-center sm:mb-10">
-                    <p className="mb-3 font-body text-[10px] font-bold uppercase tracking-[0.35em] text-success-green sm:text-xs">
+                    {/* Label in a light teal pill. Right padding is less than the left to
+                        offset the letter spacing after the last letter, so the text looks centred. */}
+                    <p className="mb-3 inline-block rounded-full bg-success-green/10 py-1.5 pl-4 pr-[calc(1rem-0.35em)] font-body text-[10px] font-bold uppercase tracking-[0.35em] text-success-green ring-1 ring-success-green/20 sm:mb-4 sm:py-2 sm:pl-5 sm:pr-[calc(1.25rem-0.35em)] sm:text-xs">
                         DISCOVER THE COLLECTION
                     </p>
 

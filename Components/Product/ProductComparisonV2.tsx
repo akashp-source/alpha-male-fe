@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { canOptimizeImage } from "@/lib/image-hosts";
 import type { Product } from "@/types/product";
@@ -15,6 +15,8 @@ const FLIP_EVERY_MS = 4000;
 const PHONE_SLIDE_EVERY_MS = 4000;
 /** Phones: after a swipe, wait this long before sliding by itself again. */
 const PHONE_RESUME_AFTER_MS = 6000;
+/** Desktop: after an arrow / dot click, wait this long before flipping by itself again. */
+const DESKTOP_RESUME_AFTER_MS = 8000;
 /** Desktop flip: one row's turn, and the delay between rows (top to bottom). */
 const FLIP_MS = 450;
 const FLIP_STAGGER_MS = 70;
@@ -178,15 +180,22 @@ export default function ProductComparisonV2({ comparison }: ProductComparisonV2P
     const [hovered, setHovered] = useState(false);
     const desktopRef = useRef<HTMLDivElement>(null);
     const firstRender = useRef(true);
+    const desktopResumeAt = useRef(0);
 
     useEffect(() => {
         if (!paged || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const timer = window.setInterval(() => {
-            if (hovered || document.hidden) return;
+            if (hovered || document.hidden || Date.now() < desktopResumeAt.current) return;
             setPage((current) => (current + 1) % pages.length);
         }, FLIP_EVERY_MS);
         return () => window.clearInterval(timer);
     }, [paged, hovered, pages.length]);
+
+    /** Arrow / dot click: show that page and hold the auto flip for a while. */
+    const goToPage = (next: number) => {
+        desktopResumeAt.current = Date.now() + DESKTOP_RESUME_AFTER_MS;
+        setPage(((next % pages.length) + pages.length) % pages.length);
+    };
 
     // Flip each row in, top to bottom, after the page changes (not on first load).
     useEffect(() => {
@@ -262,6 +271,8 @@ export default function ProductComparisonV2({ comparison }: ProductComparisonV2P
     // change height on a shorter last page (empty slots keep page 1's size).
     const slots = paged ? PAGE_SIZE : rows.length;
     const shown = paged ? pages[page] : rows;
+    const arrowButton =
+        "flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-navy ring-1 ring-olympus shadow-[0_4px_12px_rgba(33,46,73,0.10)] transition hover:bg-pale-gray focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy";
 
     return (
         <section className="pdp-section w-full bg-white text-brand-navy">
@@ -342,7 +353,32 @@ export default function ProductComparisonV2({ comparison }: ProductComparisonV2P
                         <ProductImage src={comparison.otherImage} alt={otherLabel} className="w-36" imageClassName="max-h-28 object-cover opacity-90" />
                     </div>
                 </div>
-                {paged && <PageDots count={pages.length} active={page} className="mt-6 hidden lg:flex" />}
+                {/* Desktop: previous / next arrows and clickable dots (the rows also flip by themselves) */}
+                {paged && (
+                    <div className="mt-6 hidden items-center justify-center gap-4 lg:flex">
+                        <button type="button" aria-label="Previous comparison points" onClick={() => goToPage(page - 1)} className={arrowButton}>
+                            <ChevronLeft size={18} aria-hidden="true" />
+                        </button>
+                        <div className="flex items-center gap-1.5">
+                            {pages.map((_, index) => (
+                                <button
+                                    key={index}
+                                    type="button"
+                                    aria-label={`Show comparison points ${index + 1} of ${pages.length}`}
+                                    aria-current={index === page}
+                                    onClick={() => goToPage(index)}
+                                    // Bigger click area than the dot itself.
+                                    className="flex h-6 items-center px-0.5"
+                                >
+                                    <span className={`block h-1.5 rounded-full transition-all duration-300 ${index === page ? "w-5 bg-brand-navy" : "w-1.5 bg-olympus hover:bg-medium-gray"}`} />
+                                </button>
+                            ))}
+                        </div>
+                        <button type="button" aria-label="Next comparison points" onClick={() => goToPage(page + 1)} className={arrowButton}>
+                            <ChevronRight size={18} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
 
                 {/* Phones/tablets: two fixed columns (ours left, theirs right).
                     Column heads with image + name, then one card per feature with
