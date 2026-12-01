@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import StoryBannerCarousel from "@/Components/Product/StoryBannerCarousel";
 import PullRevealStage from "@/Components/Product/PullRevealStage";
 import TearPullStage from "@/Components/Product/TearPullStage";
+import SprayStage from "@/Components/Product/SprayStage";
 
 // Loaded only when a header point has an icon (keeps lucide's icon list off
 // pages that don't use one). Don't import anything else from that file here.
@@ -852,6 +853,107 @@ function SpotlightBanner({ banner }: { banner: StoryBanner }) {
     );
 }
 
+/**
+ * Tap to spray: heading, then the bottle (left) and up to 4 numbered points
+ * (right; below on phones). Each spray presses the nozzle, sends a mist to
+ * the next point and highlights it.
+ */
+function SprayBanner({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const points = (banner.items ?? [])
+        .filter((item) => item?.title?.trim())
+        .map((item) => ({ title: item.title.trim(), text: item.text?.trim() }));
+    return (
+        <div className="pdp-container">
+            <SectionHeading banner={banner} />
+            <div className="mt-6 sm:mt-8">
+                <SprayStage
+                    image={banner.image}
+                    pressedImage={banner.revealImage ?? ""}
+                    alt={banner.imageAlt || ""}
+                    hint={banner.imageBadge}
+                    points={points}
+                    dark={isDark(banner.theme)}
+                    mutedClass={theme.muted}
+                />
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Phones only, for carousel slides: one compact card for every layout, so
+ * all slides are the same size and fit the screen. Photo on the left (fixed
+ * shape, cropped to fill), label + title + short text on the right (long
+ * text is cut off with "…"). Tablets/desktop use the banner's own layout.
+ */
+function CompactSlide({ banner }: { banner: StoryBanner }) {
+    const theme = themeOf(banner);
+    const accent = accentOf(banner);
+    const dark = isDark(banner.theme);
+    // Steps / cards / benefit banners: show their items (up to 4) as a small row
+    // under the text, e.g. all 3 how-to-use steps with their photo or icon.
+    const steps = ["steps", "cards", "benefits"].includes(banner.layout)
+        ? (banner.items ?? []).filter((item) => item?.title?.trim() || item?.image || item?.icon?.trim()).slice(0, 4)
+        : [];
+    // Banner photo; with a steps row, the steps' own photos are used there instead.
+    const photo =
+        banner.mobileImage?.trim() ||
+        banner.image?.trim() ||
+        banner.slides?.find((slide) => slide.image)?.image ||
+        (steps.length ? "" : banner.items?.find((item) => item.image)?.image) ||
+        "";
+    return (
+        <div className="pdp-container">
+        <div className="flex items-center gap-4">
+            {photo && (
+                <div
+                    className={`relative aspect-[4/5] w-[40%] shrink-0 overflow-hidden rounded-2xl ${isDark(banner.theme) ? "ring-1 ring-white/10" : "bg-pale-gray shadow-[0_10px_24px_rgba(33,46,73,0.14)]"}`}
+                >
+                    <Image
+                        unoptimized={!canOptimizeImage(photo)}
+                        src={photo}
+                        alt={banner.imageAlt || ""}
+                        fill
+                        sizes="40vw"
+                        className="object-cover"
+                    />
+                </div>
+            )}
+            <div className="min-w-0 flex-1">
+                {banner.eyebrow && <p className={`${eyebrowClass} line-clamp-1 ${accent.text}`}>{banner.eyebrow}</p>}
+                {/* Title: line breaks typed in admin become spaces here. */}
+                <h2 className="mt-1.5 line-clamp-3 font-heading text-lg leading-tight">{banner.title.replace(/\s*\n\s*/g, " ")}</h2>
+                {banner.body && <p className={`mt-2 line-clamp-4 font-body text-xs leading-relaxed ${theme.muted}`}>{banner.body}</p>}
+            </div>
+        </div>
+        {steps.length > 0 && (
+            <ol className="mt-5 grid gap-2.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+                {steps.map((item, index) => (
+                    <li key={index} className="flex min-w-0 flex-col items-center text-center">
+                        <span
+                            className={`relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full ${item.image
+                                ? dark ? "shadow-[0_6px_16px_rgba(0,0,0,0.4)]" : "shadow-[0_6px_16px_rgba(33,46,73,0.18)]"
+                                : dark ? "bg-white text-brand-navy" : "bg-brand-navy text-white"
+                                }`}
+                        >
+                            {item.image ? (
+                                <Image unoptimized={!canOptimizeImage(item.image)} src={item.image} alt="" fill sizes="56px" className="scale-[1.26] object-cover" />
+                            ) : item.icon?.trim() ? (
+                                <StoryPointIcon name={item.icon.trim()} size={20} circleClassName="bg-current" />
+                            ) : (
+                                <span className="font-heading text-sm font-semibold">{index + 1}</span>
+                            )}
+                        </span>
+                        {item.title && <span className="mt-2 line-clamp-2 font-body text-[11px] font-semibold leading-snug">{item.title}</span>}
+                    </li>
+                ))}
+            </ol>
+        )}
+        </div>
+    );
+}
+
 const LAYOUT = {
     feature: FeatureBanner,
     steps: StepsBanner,
@@ -866,6 +968,7 @@ const LAYOUT = {
     stats: StatsBanner,
     ingredients: IngredientsBanner,
     spotlight: SpotlightBanner,
+    spray: SprayBanner,
 } as const;
 
 /** Product-page story banners, stacked, with an optional heading above them. */
@@ -961,17 +1064,30 @@ export default function ProductStoryBanners({ header, banners = [], pageTheme = 
                             </div>
         );
 
-    const renderSection = (banner: StoryBanner, index: number) => {
+    const renderSection = (banner: StoryBanner, index: number, slide = false) => {
         const Layout = LAYOUT[banner.layout as keyof typeof LAYOUT] ?? FeatureBanner;
         const theme = themeOf(banner);
         return (
             <section
                 key={index}
                 aria-label={banner.title}
-                className={`w-full overflow-hidden py-10 ${theme.section} sm:py-16`}
+                // Carousel slides on phones: less padding, and room at the bottom for the dots.
+                className={`w-full overflow-hidden ${slide ? "pt-7 pb-14" : "py-10"} ${theme.section} sm:py-16`}
             >
                 {index === 0 && hasHeader && !headerInOwnBand && renderHeader(banner, theme)}
-                <Layout banner={banner} />
+                {slide ? (
+                    <>
+                        {/* Phones: the same compact card for every slide */}
+                        <div className="sm:hidden">
+                            <CompactSlide banner={banner} />
+                        </div>
+                        <div className="max-sm:hidden">
+                            <Layout banner={banner} />
+                        </div>
+                    </>
+                ) : (
+                    <Layout banner={banner} />
+                )}
             </section>
         );
     };
@@ -995,7 +1111,7 @@ export default function ProductStoryBanners({ header, banners = [], pageTheme = 
                     <StoryBannerCarousel
                         key={`carousel-${index}`}
                         label={header?.title?.trim() || "Highlights"}
-                        slides={carouselIndexes.map((slideIndex) => renderSection(list[slideIndex], slideIndex))}
+                        slides={carouselIndexes.map((slideIndex) => renderSection(list[slideIndex], slideIndex, true))}
                     />
                 );
             })}

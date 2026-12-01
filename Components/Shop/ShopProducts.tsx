@@ -559,7 +559,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
 
                                                     <AddToCartButton
                                                         productId={product._id}
-                                                        className="w-full min-h-10 rounded-xl bg-brand-navy 
+                                                        className="w-full min-h-10 justify-center gap-2 rounded-xl bg-brand-navy
         px-3 py-2 text-sm font-semibold text-white
         whitespace-nowrap transition hover:bg-[#14284d]
         disabled:cursor-not-allowed disabled:opacity-50"
