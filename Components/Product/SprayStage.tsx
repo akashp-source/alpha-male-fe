@@ -142,14 +142,14 @@ export default function SprayStage({ image, pressedImage = "", alt = "", hint = 
     const pill = dark ? "bg-white text-brand-navy" : "bg-white text-brand-navy ring-1 ring-black/5";
 
     return (
-        <div ref={rootRef} className="relative grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+        <div ref={rootRef} className="relative grid grid-cols-[42%_1fr] items-center gap-3 sm:grid-cols-[0.9fr_1.1fr] sm:gap-8 lg:gap-12">
             {/* Bottle card: tapping it sprays */}
             <button
                 type="button"
                 onClick={spray}
                 aria-label={`${hint || "Tap the bottle"} to spray${alt ? ` (${alt})` : ""}`}
                 // Smaller card (capped height) so the section fits on one screen.
-                className={`relative mx-auto flex aspect-[4/5] w-full max-w-[17rem] cursor-pointer sm:max-w-xs items-center justify-center overflow-hidden rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dark
+                className={`relative mx-auto flex aspect-[4/5] w-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl sm:max-w-xs sm:rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dark
                     ? "bg-white/[0.06] ring-1 ring-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.35)] focus-visible:ring-white"
                     : "bg-white/60 ring-1 ring-brand-navy/[0.06] shadow-[0_22px_50px_rgba(33,46,73,0.16)] focus-visible:ring-brand-navy"
                     }`}
@@ -195,7 +195,7 @@ export default function SprayStage({ image, pressedImage = "", alt = "", hint = 
                 <span aria-hidden="true" className="absolute bottom-[17%] left-1/2 h-3 w-[34%] -translate-x-1/2 rounded-full bg-brand-navy/20 blur-md" />
                 {/* Hint, until the first spray */}
                 {revealed === 0 && (
-                    <span aria-hidden="true" className={`absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-body text-[11px] font-semibold shadow-md sm:text-xs ${pill}`}>
+                    <span aria-hidden="true" className={`absolute bottom-2.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-body text-[10px] sm:bottom-4 sm:gap-1.5 sm:px-3 sm:py-1.5 font-semibold shadow-md sm:text-xs ${pill}`}>
                         <Pointer size={13} />
                         {hint || "Tap the bottle"}
                     </span>
@@ -205,7 +205,7 @@ export default function SprayStage({ image, pressedImage = "", alt = "", hint = 
             {/* Points + buttons */}
             <div>
                 {/* Visual list (screen readers get the plain list below) */}
-                <ol className="space-y-3" aria-hidden="true">
+                <ol className="space-y-2 sm:space-y-3" aria-hidden="true">
                     {points.map((point, index) => {
                         const shown = index < revealed;
                         return (
@@ -214,7 +214,7 @@ export default function SprayStage({ image, pressedImage = "", alt = "", hint = 
                                 ref={(el) => {
                                     cardRefs.current[index] = el;
                                 }}
-                                className={`flex items-center gap-3.5 rounded-2xl px-4 py-3.5 transition-[opacity,transform,box-shadow,background-color] duration-300 ease-out sm:px-5 ${shown
+                                className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 sm:gap-3.5 sm:rounded-2xl sm:py-3.5 transition-[opacity,transform,box-shadow,background-color] duration-300 ease-out sm:px-5 ${shown
                                     ? dark
                                         ? "bg-white/10 opacity-100 ring-1 ring-white/15"
                                         : "bg-white opacity-100 shadow-[0_12px_30px_rgba(33,46,73,0.12)] ring-1 ring-brand-navy/[0.06]"
@@ -224,7 +224,7 @@ export default function SprayStage({ image, pressedImage = "", alt = "", hint = 
                                     } ${pop === index ? "scale-[1.03]" : "scale-100"}`}
                             >
                                 <span
-                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-heading text-xs font-semibold transition-colors duration-300 ${shown
+                                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-heading text-[10px] font-semibold sm:h-9 sm:w-9 sm:text-xs transition-colors duration-300 ${shown
                                         ? dark ? "bg-white text-brand-navy" : "bg-brand-navy text-white"
                                         : dark ? "bg-white/10 text-white/60" : "bg-brand-navy/10 text-brand-navy/50"
                                         }`}
@@ -232,8 +232,8 @@ export default function SprayStage({ image, pressedImage = "", alt = "", hint = 
                                     {twoDigits(index + 1)}
                                 </span>
                                 <span className="min-w-0">
-                                    <span className="block font-body text-sm font-semibold leading-snug sm:text-[15px]">{point.title}</span>
-                                    {point.text && <span className={`mt-0.5 block font-body text-xs leading-snug ${mutedClass}`}>{point.text}</span>}
+                                    <span className="block font-body text-xs font-semibold leading-snug sm:text-[15px]">{point.title}</span>
+                                    {point.text && <span className={`mt-0.5 line-clamp-2 block font-body text-[10px] leading-snug sm:line-clamp-none sm:text-xs ${mutedClass}`}>{point.text}</span>}
                                 </span>
                             </li>
                         );

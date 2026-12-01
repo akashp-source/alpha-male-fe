@@ -600,36 +600,43 @@ function RevealBanner({ banner }: { banner: StoryBanner }) {
     const pointReveal = tearStyle
         ? "opacity-20 translate-y-1.5 transition-[opacity,translate] duration-500 ease-out group-has-[[data-pulled=true]]:translate-y-0 group-has-[[data-pulled=true]]:opacity-100 motion-reduce:transition-none"
         : "";
+    const hasStage = Boolean(banner.image || banner.revealImage);
+    const sideBySide = hasStage && points.length > 0;
     return (
-        <div className="group pdp-container grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14">
-            <div className="max-lg:text-center">
+        // Phones/tablets: heading on top, then the points (one column, left) beside
+        // the picture (right), so the banner fits the screen. Desktop: heading +
+        // points on the left, the picture on the right.
+        <div
+            className={`group pdp-container grid items-center gap-x-3 gap-y-5 sm:gap-x-6 lg:grid-cols-2 lg:gap-x-14 lg:gap-y-6 ${sideBySide ? "grid-cols-[1fr_48%]" : "grid-cols-1"}`}
+        >
+            <div className={`max-lg:text-center lg:self-end ${sideBySide ? "col-span-2 lg:col-span-1" : ""}`}>
                 {banner.eyebrow && (
                     <p className={`${eyebrowClass} ${accent.text || (dark ? "text-accent-wine-light" : "text-accent-wine")}`}>{banner.eyebrow}</p>
                 )}
                 <h2 className="mt-3 font-heading text-2xl leading-tight sm:text-4xl">{banner.title}</h2>
                 {banner.body && <p className={`mt-3 whitespace-pre-line font-body text-sm leading-relaxed sm:text-base ${theme.muted}`}>{banner.body}</p>}
-                {points.length > 0 && (
-                    <ul className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2.5 text-left lg:mx-0">
-                        {points.map((item, index) => (
-                            <li
-                                key={index}
-                                className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 ${chip} ${pointReveal}`}
-                                style={tearStyle ? { transitionDelay: `${index * 90}ms` } : undefined}
-                            >
-                                <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${dot}`}>
-                                    <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="block font-body text-[13px] font-semibold leading-snug">{item.title}</span>
-                                    {item.text && <span className={`mt-0.5 block font-body text-[11px] leading-snug ${theme.muted}`}>{item.text}</span>}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
             </div>
-            {(banner.image || banner.revealImage) && (
-                <div>
+            {points.length > 0 && (
+                <ul className="grid grid-cols-1 gap-2 text-left sm:gap-2.5 lg:col-start-1 lg:max-w-md lg:grid-cols-2 lg:self-start">
+                    {points.map((item, index) => (
+                        <li
+                            key={index}
+                            className={`flex items-start gap-2 rounded-xl px-2.5 py-2 sm:gap-2.5 sm:px-3 sm:py-2.5 ${chip} ${pointReveal}`}
+                            style={tearStyle ? { transitionDelay: `${index * 90}ms` } : undefined}
+                        >
+                            <span aria-hidden="true" className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full sm:h-5 sm:w-5 ${dot}`}>
+                                <svg viewBox="0 0 24 24" className="h-2.5 w-2.5 sm:h-3 sm:w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block font-body text-xs font-semibold leading-snug sm:text-[13px]">{item.title}</span>
+                                {item.text && <span className={`mt-0.5 block font-body text-[10px] leading-snug sm:text-[11px] ${theme.muted}`}>{item.text}</span>}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {hasStage && (
+                <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
                     {/* With a tear strip: tear the packet open first, then pull out (e.g. condoms). */}
                     {banner.tearImage?.trim() ? (
                         <TearPullStage
