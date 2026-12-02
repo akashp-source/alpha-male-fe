@@ -15,6 +15,7 @@ const SHOP_LINKS = [
     { label: "Alpha Bold (S - 25 mg)", href: "/products/alpha-male-bold-s-25mg" },
     { label: "Alpha Boss (S - 50 mg)", href: "/products/alpha-male-boss-s-50mg" },
     { label: "All products", href: "/shop" },
+    { label: "Blog", href: "/blog" },
 ];
 
 const POLICY_LINKS = [
