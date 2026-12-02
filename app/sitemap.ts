@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { getBlogSitemap } from "@/lib/blog-api";
 import { fetchProductCards } from "@/lib/product-api";
 import { productHref } from "@/lib/productUrl";
 import { absoluteUrl } from "@/lib/seo";
@@ -50,12 +51,13 @@ async function getCategorySlugs(): Promise<string[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const [products, categories] = await Promise.all([getProducts(), getCategorySlugs()]);
+    const [products, categories, posts] = await Promise.all([getProducts(), getCategorySlugs(), getBlogSitemap()]);
     const now = new Date();
 
     const pages: MetadataRoute.Sitemap = [
         { url: absoluteUrl("/home"), lastModified: now, changeFrequency: "daily", priority: 1 },
         { url: absoluteUrl("/shop"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
+        { url: absoluteUrl("/blog"), lastModified: now, changeFrequency: "weekly", priority: 0.7 },
         { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },
         { url: absoluteUrl("/contact"), changeFrequency: "yearly", priority: 0.4 },
         { url: absoluteUrl("/help"), changeFrequency: "monthly", priority: 0.4 },
@@ -83,5 +85,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             ...(product.images?.[0] ? { images: [product.images[0]] } : {}),
         }));
 
-    return [...pages, ...categoryPages, ...productPages];
+    const blogPages: MetadataRoute.Sitemap = posts
+        .filter((post) => post?.slug)
+        .map((post) => ({
+            url: absoluteUrl(`/blog/${encodeURIComponent(post.slug)}`),
+            ...(post.updatedAt ? { lastModified: new Date(post.updatedAt) } : {}),
+            changeFrequency: "monthly",
+            priority: 0.6,
+            ...(post.coverImage ? { images: [post.coverImage] } : {}),
+        }));
+
+    return [...pages, ...categoryPages, ...productPages, ...blogPages];
 }
