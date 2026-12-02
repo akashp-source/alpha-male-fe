@@ -107,7 +107,7 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-navy via-brand-navy/85 to-brand-navy/30 lg:bg-gradient-to-r lg:from-brand-navy lg:via-brand-navy/80 lg:to-transparent" />
 
             {/* Floating pill on the photo (top right) */}
-            <div className="pointer-events-none absolute right-4 top-4 z-10 sm:right-8 sm:top-8 lg:right-12 lg:top-12">
+            <div className="pointer-events-none absolute right-4 top-5 z-10 sm:right-8 sm:top-8 lg:right-12 lg:top-10">
                 <span className="promise-float inline-flex items-center gap-2 rounded-full bg-brand-navy/60 py-1.5 pl-1.5 pr-4 font-body text-[10px] font-semibold text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] ring-1 ring-white/20 backdrop-blur-md sm:text-xs">
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-brand-navy sm:h-7 sm:w-7">
                         <ShieldCheck size={14} aria-hidden="true" />
@@ -116,7 +116,7 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
                 </span>
             </div>
 
-            <div className="pdp-container flex min-h-[480px] flex-col justify-end pb-8 pt-20 sm:min-h-[520px] lg:min-h-[500px] lg:justify-center lg:py-14">
+            <div className="pdp-container flex min-h-[400px] flex-col justify-end pb-6 pt-16 sm:min-h-[420px] lg:min-h-[360px] lg:justify-center lg:py-8">
                 <div className="max-w-md">
                     <div className="promise-rise" style={delay(0)}>
                         <Image
@@ -124,21 +124,21 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
                             alt="Alpha Male"
                             width={150}
                             height={150}
-                            className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                            className="h-10 w-10 object-contain sm:h-11 sm:w-11"
                         />
                     </div>
 
-                    <p className="promise-rise mt-3 font-body text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-gold-light sm:text-xs" style={delay(1)}>
+                    <p className="promise-rise mt-2 font-body text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-gold-light sm:text-xs" style={delay(1)}>
                         Our promise
                     </p>
-                    <h2 className="promise-rise mt-2 font-heading text-4xl leading-[1.05] text-white sm:text-5xl" style={delay(2)}>
+                    <h2 className="promise-rise mt-1.5 font-heading text-3xl leading-[1.05] text-white sm:text-4xl" style={delay(2)}>
                         Discreet
                         <br />
                         Delivery
                     </h2>
-                    <span aria-hidden="true" className="promise-rise mt-5 block h-px w-12 bg-accent-gold-light/80" style={delay(3)} />
+                    <span aria-hidden="true" className="promise-rise mt-3 block h-px w-12 bg-accent-gold-light/80" style={delay(3)} />
 
-                    <ul className="mt-5 space-y-2.5">
+                    <ul className="mt-3 space-y-2">
                         {POINTS.map(({ icon: Icon, text }, index) => (
                             <li key={text} className="promise-rise flex items-center gap-3" style={delay(4 + index)}>
                                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
@@ -153,7 +153,7 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
                         <div className="promise-rise" style={delay(4 + POINTS.length)}>
                             <Link
                                 href="/shop"
-                                className="group mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-7 font-body text-xs font-bold uppercase tracking-[0.3em] text-brand-navy shadow-lg transition hover:bg-olympus"
+                                className="group mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-7 font-body text-xs font-bold uppercase tracking-[0.3em] text-brand-navy shadow-lg transition hover:bg-olympus"
                             >
                                 Shop now
                                 <ArrowRight size={15} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
@@ -164,7 +164,7 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
 
                 {/* Counter + progress bars (left), arrows (right) */}
                 {count > 1 && (
-                    <div className="mt-8 flex items-center justify-between gap-4">
+                    <div className="mt-5 flex items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
                             <p className="font-heading text-sm text-white" aria-live="polite">
                                 {pad(active + 1)} <span className="text-xs text-white/50">/ {pad(count)}</span>

@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   FlaskConical,
@@ -25,8 +25,9 @@ type PopupState = {
 
 export default function Home() {
   // The store is live: send "/" to the storefront. The coming-soon page below
-  // is kept; remove this line to show it again.
-  redirect("/home");
+  // is kept; remove this line to show it again. Permanent (308) so search
+  // engines move the homepage's ranking to /home.
+  permanentRedirect("/home");
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);

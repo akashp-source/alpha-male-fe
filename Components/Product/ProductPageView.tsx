@@ -23,6 +23,7 @@ import ProductDetailedDescriptionV2 from "@/Components/Product/ProductDetailedDe
 import ProductRatingsV2 from "@/Components/Product/ProductRatingsV2";
 import DeliveryBanner from "@/Components/DeliveryBanner";
 import OurStandard from "@/Components/OurStandard";
+import VideoTestimonials from "@/Components/VideoTestimonials";
 import ProductStoryBanners from "@/Components/Product/ProductStoryBanners";
 import ProductYouMayAlsoLike from "@/Components/Product/ProductYouMayAlsoLike";
 import { OralStripReveal, SwipeAwayProductWrapper } from "@/Components/Product/ProductRevealExperiences";
@@ -165,6 +166,9 @@ export default function ProductPageView({ product }: { product: any }) {
             /> */}
             {/* Ratings and reviews (renders only if the product has ratings) */}
             <ProductRatingsV2 ratings={product.ratings} />
+
+            {/* This product's video testimonials (hidden when there are none) */}
+            <VideoTestimonials productId={product._id} />
 
             {/* Discreet delivery banner (no Shop button on the product page).
                 White space above keeps it apart from the navy reviews band. */}
