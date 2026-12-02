@@ -484,11 +484,6 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                                 </span>
                                             )}
 
-                                            {!!product.comboOffers?.length && (
-                                                <span className="absolute right-3 top-3 z-10 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-brand-navy md:text-xs">
-                                                    Combo
-                                                </span>
-                                            )}
 
                                             {/* Fixed image area */}
                                             <Link

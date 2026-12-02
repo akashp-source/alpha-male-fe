@@ -232,8 +232,7 @@ export default function HomePage() {
                 <FeaturedSection />
             </Suspense>
             <TrustSection />
-            {/* "Our standard" badges, sliding */}
-            <OurStandard marquee />
+
             {/* Optional blocks: no placeholder (often there are none) */}
             <Suspense fallback={null}>
                 <ComparisonsSection />
@@ -243,6 +242,8 @@ export default function HomePage() {
             <DeliveryBanner showShopButton />
             {/* White gap so the navy banner doesn't run into the dark FAQ */}
             <div aria-hidden="true" className="h-12 w-full bg-white sm:h-16" />
+            {/* "Our standard" badges, sliding */}
+            <OurStandard marquee />
             <FAQ />
             {/* <FooterPage /> replaced by FooterV2 in app/layout.tsx */}
         </>
