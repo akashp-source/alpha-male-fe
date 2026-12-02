@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import BlogArticleView from "@/Components/Blog/BlogArticleView";
 import { PostCard } from "@/Components/Blog/BlogCards";
 import BlogNewsletter from "@/Components/Blog/BlogNewsletter";
-import { categoryLabel } from "@/Components/Blog/blog-shared";
+import { BLOG_THEME_OPTIONS, blogTheme, categoryLabel } from "@/Components/Blog/blog-shared";
 import ReadingProgress from "@/Components/Blog/ReadingProgress";
 import Navbar from "@/Components/Home/NavBar";
 import { getBlogArticle, type BlogArticle } from "@/lib/blog-api";
@@ -12,10 +12,6 @@ import { absoluteUrl, jsonLdString, SITE_LOGO, SITE_NAME } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const PROGRESS = {
-    navy: "linear-gradient(90deg, #212e49, #b0b1b0)",
-    rose: "linear-gradient(90deg, #4e1222, #f3a9ba)",
-};
 
 const description = (post: BlogArticle) => post.seo?.description || post.excerpt || undefined;
 
@@ -98,7 +94,7 @@ export default async function BlogArticlePage({ params }: Props) {
 
     return (
         <>
-            <ReadingProgress color={PROGRESS[post.theme === "rose" ? "rose" : "navy"]} />
+            <ReadingProgress color={(BLOG_THEME_OPTIONS.find((option) => option.value === blogTheme(post.theme)) ?? BLOG_THEME_OPTIONS[0]).progress} />
             <Navbar />
             <main className="w-full">
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(articleJsonLd(post)) }} />

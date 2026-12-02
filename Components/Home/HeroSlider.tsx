@@ -1,8 +1,11 @@
 "use client";
 
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type TouchEvent } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+
+import { canOptimizeImage } from "@/lib/image-hosts";
 
 /** One slide of the live hero banner (admin → Website → Hero banners). */
 export interface HeroSlide {
@@ -30,6 +33,20 @@ export interface HeroBannerData {
     /** Background colour #RRGGBB; "" = default navy gradient. */
     background?: string;
 }
+
+/**
+ * Optimized src/srcSet for a hero image (resized per screen width and cached
+ * long by Vercel), or the original URL for hosts next/image can't optimize.
+ * The <img>'s classes size it, so width/height only set the aspect hint.
+ */
+function heroImage(src: string, sizes: string) {
+    if (!canOptimizeImage(src)) return { src, srcSet: undefined as string | undefined, sizes: undefined as string | undefined };
+    const { props } = getImageProps({ src, alt: "", width: 1600, height: 1000, sizes });
+    return { src: props.src, srcSet: props.srcSet, sizes: props.sizes };
+}
+
+// Image box: full width on phones/tablets, about 760px on desktop.
+const HERO_SIZES = "(max-width: 1023px) 100vw, 760px";
 
 /** Time on each slide before it moves on (the progress bar fills over it). */
 const SLIDE_MS = 3000;
@@ -175,9 +192,12 @@ export default function HeroSlider({ banners }: { banners: HeroBannerData[] }) {
                                 <div className="relative order-1 h-[210px] overflow-hidden rounded-2xl bg-white/5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] sm:h-[320px] lg:order-2 lg:h-[400px]">
                                     {/* Phone image (if uploaded) via <picture>, so only one of the two downloads. */}
                                     <picture>
-                                        {slide.mobileImage !== slide.image && <source media="(max-width: 639px)" srcSet={slide.mobileImage} />}
+                                        {slide.mobileImage !== slide.image && (() => {
+                                            const mobile = heroImage(slide.mobileImage, "100vw");
+                                            return <source media="(max-width: 639px)" srcSet={mobile.srcSet ?? mobile.src} sizes={mobile.sizes} />;
+                                        })()}
                                         <img
-                                            src={slide.image}
+                                            {...heroImage(slide.image, HERO_SIZES)}
                                             alt={slide.alt}
                                             loading={index === 0 ? "eager" : "lazy"}
                                             fetchPriority={index === 0 ? "high" : "auto"}
