@@ -53,7 +53,7 @@ export default function RegisterPage() {
     const busy = useRef(false);
 
     useEffect(() => {
-        router.prefetch("/home");
+        router.prefetch("/");
     }, [router]);
 
     const updateField = (name: keyof typeof form, value: string | boolean) => {
@@ -109,7 +109,7 @@ export default function RegisterPage() {
                 localStorage.setItem("token", data.accessToken);
                 if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
                 window.dispatchEvent(new Event(AUTH_EVENT));
-                router.replace("/home");
+                router.replace("/");
             } else {
                 router.replace("/user/login");
             }

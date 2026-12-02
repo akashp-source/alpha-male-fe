@@ -494,7 +494,7 @@ function Hero({ d, ctx }: BlockProps) {
                 <div>
                     {d.showBreadcrumb !== false && (
                         <nav aria-label="Breadcrumb" style={{ fontSize: 14, color: "rgba(255,255,255,0.65)", marginBottom: 26 }}>
-                            <A href="/home" style={{ color: "inherit", textDecoration: "none" }}>Home</A>
+                            <A href="/" style={{ color: "inherit", textDecoration: "none" }}>Home</A>
                             <span style={{ margin: "0 8px" }}>/</span>
                             <A href="/blog" style={{ color: "inherit", textDecoration: "none" }}>Blog</A>
                             <span style={{ margin: "0 8px" }}>/</span>

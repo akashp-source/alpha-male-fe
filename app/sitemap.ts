@@ -55,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const now = new Date();
 
     const pages: MetadataRoute.Sitemap = [
-        { url: absoluteUrl("/home"), lastModified: now, changeFrequency: "daily", priority: 1 },
+        { url: absoluteUrl("/"), lastModified: now, changeFrequency: "daily", priority: 1 },
         { url: absoluteUrl("/shop"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
         { url: absoluteUrl("/blog"), lastModified: now, changeFrequency: "weekly", priority: 0.7 },
         { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },

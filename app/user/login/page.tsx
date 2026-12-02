@@ -65,7 +65,7 @@ export default function LoginPage() {
 
     // Load the homepage in the background so the jump after login is quick.
     useEffect(() => {
-        router.prefetch("/home");
+        router.prefetch("/");
     }, [router]);
 
     // "Resend code" countdown.
@@ -88,7 +88,7 @@ export default function LoginPage() {
     useEffect(() => {
         // Only a login that hasn't expired (an expired one is cleared).
         if (getValidToken()) {
-            router.replace("/home");
+            router.replace("/");
         }
     }, [router]);
 
@@ -100,7 +100,7 @@ export default function LoginPage() {
         window.dispatchEvent(new Event(AUTH_EVENT));
         redirectingRef.current = true;
         setRedirecting(true);
-        router.replace("/home");
+        router.replace("/");
     };
 
     const startCodeStep = (flow: CodeFlow, data: { challengeToken?: string; sentTo?: string; resendAfter?: number; message?: string }) => {
@@ -221,7 +221,7 @@ export default function LoginPage() {
             {/* LEFT: LOGIN SECTION */}
             <section className="flex min-h-[calc(100svh-68px)] flex-col bg-white px-6 py-4 sm:px-12 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-16 lg:py-4 xl:px-24">
                 {/* Logo */}
-                {/* <Link href="/home" className="flex w-fit items-center gap-2">
+                {/* <Link href="/" className="flex w-fit items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-navy text-white">
                         <ShieldCheck size={19} />
                     </div>
@@ -510,7 +510,7 @@ export default function LoginPage() {
 
                     {/* Guest */}
                     {/* <Link
-                        href="/home"
+                        href="/"
                         className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#9aa5b5] text-xs font-semibold text-brand-navy transition hover:border-brand-navy hover:bg-[#f7f8fa]"
                     >
                         <ShoppingCart size={14} />

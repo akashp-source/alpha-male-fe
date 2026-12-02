@@ -20,7 +20,7 @@ const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 const navLinks = [
-    { name: "Home", href: "/home" },
+    { name: "Home", href: "/" },
     { name: "Shop", href: "/shop" },
     // { name: "Combos", href: "/shop" },
     { name: "About", href: "/about" },
@@ -259,7 +259,7 @@ export default function Navbar() {
             <div className="mx-auto grid h-[54px] w-full max-w-[1800px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-10 md:h-[64px]">
 
                 {/* Logo */}
-                <Link href="/home" className="nav-logo flex min-w-0 shrink items-center gap-1.5 justify-self-start sm:gap-2 md:shrink-0 md:gap-3">
+                <Link href="/" className="nav-logo flex min-w-0 shrink items-center gap-1.5 justify-self-start sm:gap-2 md:shrink-0 md:gap-3">
                     <Image
                         src="/images/logo2.webp"
                         alt="Alpha Male"
@@ -291,7 +291,7 @@ export default function Navbar() {
 
                 {/* Desktop Navigation: shared sliding pill behind the links */}
                 <nav
-                    className="relative isolate hidden items-center gap-1 justify-self-center lg:flex xl:gap-3"
+                    className="relative isolate hidden items-center gap-0.5 justify-self-center lg:flex xl:gap-1.5"
                     onMouseLeave={pillHome}
                     onBlur={(event) => {
                         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pillHome();
@@ -299,9 +299,9 @@ export default function Navbar() {
                 >
                     <span ref={pillRef} aria-hidden="true" className="nav-pill pointer-events-none absolute left-0 top-0 z-10 h-full overflow-hidden rounded-full bg-[#1f2b4d] opacity-0">
                         {/* On top of the links (clicks go through): navy pill + the same row of words in white, lined up with the real ones */}
-                        <span ref={pillTextRef} className="nav-pill-text absolute left-0 top-0 flex h-full items-center gap-1 whitespace-nowrap xl:gap-3">
+                        <span ref={pillTextRef} className="nav-pill-text absolute left-0 top-0 flex h-full items-center gap-0.5 whitespace-nowrap xl:gap-1.5">
                             {navLinks.map((link) => (
-                                <span key={link.name} className="rounded-full px-4 py-2 font-body text-[17px] font-medium text-white">
+                                <span key={link.name} className="rounded-full px-3 py-2 font-body text-[15px] font-medium text-white xl:px-4 xl:text-base">
                                     {link.name}
                                 </span>
                             ))}
@@ -321,7 +321,7 @@ export default function Navbar() {
                                 onMouseEnter={() => pillTo(index)}
                                 onFocus={() => pillTo(index)}
                                 // Grey; where the pill covers it, its white copy shows on top.
-                                className="rounded-full px-4 py-2 font-body text-[17px] font-medium text-[#687080]"
+                                className="rounded-full px-3 py-2 font-body text-[15px] font-medium text-[#687080] xl:px-4 xl:text-base"
                             >
                                 {link.name}
                             </Link>

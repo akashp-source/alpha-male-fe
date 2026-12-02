@@ -104,24 +104,31 @@ export default function BestSellers({ products }: BestSellersProps) {
                     </p>
                 </div>
 
-                {/* Mobile: swipeable, snapping row */}
-                <div className="-mx-3 md:hidden">
-                    <ul className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-3 px-3 pb-3">
+                {/* Mobile: swipeable, snapping row. Without the marquee, the same
+                    list is also the desktop row (centred, wrapping), so each
+                    product is in the page once instead of twice. */}
+                <div className={useMarquee ? "-mx-3 md:hidden" : "-mx-3 md:mx-0"}>
+                    <ul
+                        className={`no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-3 px-3 pb-3 ${useMarquee ? "" : "md:snap-none md:flex-wrap md:justify-center md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:gap-6"}`}
+                    >
                         {products.map((product) => (
-                            <li key={product._id} className="w-[68%] max-w-[260px] shrink-0 snap-start">
+                            <li
+                                key={product._id}
+                                className={`w-[68%] max-w-[260px] shrink-0 snap-start ${useMarquee ? "" : "md:w-[250px] md:max-w-none lg:w-[280px]"}`}
+                            >
                                 <BestSellerCard product={product} />
                             </li>
                         ))}
                     </ul>
                     {products.length > 1 && (
-                        <p className="mt-1 text-center font-body text-xs uppercase tracking-[0.2em] text-brand-navy-muted">
+                        <p className="mt-1 text-center font-body text-xs uppercase tracking-[0.2em] text-brand-navy-muted md:hidden">
                             Swipe to see more →
                         </p>
                     )}
                 </div>
 
-                {/* Desktop */}
-                {useMarquee ? (
+                {/* Desktop marquee (5+ best sellers) */}
+                {useMarquee && (
                     <div className="bestseller-marquee-wrap hidden md:block">
                         <ul
                             className="bestseller-marquee flex w-max"
@@ -142,14 +149,6 @@ export default function BestSellers({ products }: BestSellersProps) {
                             })}
                         </ul>
                     </div>
-                ) : (
-                    <ul className="hidden flex-wrap justify-center gap-5 md:flex lg:gap-6">
-                        {products.map((product) => (
-                            <li key={product._id} className="w-[250px] lg:w-[280px]">
-                                <BestSellerCard product={product} />
-                            </li>
-                        ))}
-                    </ul>
                 )}
             </div>
         </section>

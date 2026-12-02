@@ -98,11 +98,11 @@ export default function TrackPage() {
         <main className="min-h-screen bg-[#f5f6f8]">
             <header className="border-b border-[#e8ebef] bg-white">
                 <div className="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between px-4 sm:px-6">
-                    <Link href="/home" className="flex items-center gap-2 font-heading text-xs font-bold tracking-[0.16em] text-brand-navy sm:text-sm">
+                    <Link href="/" className="flex items-center gap-2 font-heading text-xs font-bold tracking-[0.16em] text-brand-navy sm:text-sm">
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-navy text-white"><Package size={16} /></span>
                         ALPHA MALE
                     </Link>
-                    <Link href="/home" className="inline-flex items-center gap-1.5 text-[11px] text-[#718096] transition hover:text-brand-navy sm:text-xs"><ChevronLeft size={14} />Back to store</Link>
+                    <Link href="/" className="inline-flex items-center gap-1.5 text-[11px] text-[#718096] transition hover:text-brand-navy sm:text-xs"><ChevronLeft size={14} />Back to store</Link>
                 </div>
             </header>
 

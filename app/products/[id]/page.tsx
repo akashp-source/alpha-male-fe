@@ -142,7 +142,7 @@ function productJsonLd(product: Product) {
             {
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                    { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/home") },
+                    { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
                     { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/shop") },
                     ...(product.category
                         ? [{

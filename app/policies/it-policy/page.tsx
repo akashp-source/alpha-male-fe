@@ -33,7 +33,7 @@ export default function ITPolicyPage() {
         <main className="min-h-screen bg-brand-navy text-olympus">
             <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-20">
                 <Link
-                    href="/home"
+                    href="/"
                     className="mb-10 inline-flex text-sm text-[#929BAE] transition hover:text-white"
                 >
                     ← Back to Home
@@ -41,7 +41,7 @@ export default function ITPolicyPage() {
 
                 <header className="mb-10 border-b border-[#354158] pb-8">
                     <div className="mb-4 flex justify-center">
-                        <Link href="/home" aria-label="Alpha Male home">
+                        <Link href="/" aria-label="Alpha Male home">
                             <Image
                                 src="https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/7dea7f70-17ce-4059-ae58-1e7da21d2220.webp"
                                 alt="Alpha Male - Drive, Stamina, Energy"
@@ -245,7 +245,7 @@ export default function ITPolicyPage() {
                     <p className="mt-2">alphamale.co.in · info@alphamale.co.in</p>
                     <p className="mt-4">
                         <Link
-                            href="/home"
+                            href="/"
                             className="underline underline-offset-4 hover:text-white"
                         >
                             Home

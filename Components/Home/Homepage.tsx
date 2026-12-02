@@ -167,11 +167,15 @@ async function getShopCategoryRow(): Promise<{ categories: CategoryRowItem[]; sh
 
 async function HeroSection() {
     const banners = await getHeroBanners();
-    // The built-in banner has its own <h1>; the admin slider has none, so
-    // the page keeps exactly one main heading for search engines.
+    // Exactly one <h1> on the page: the built-in banner and the slider's first
+    // slide (when it has a title) render their own; otherwise add a hidden one.
+    const firstImage = banners[0]?.images?.find((image) => image?.url?.trim());
+    const firstSlideHasTitle = Boolean(firstImage?.title?.trim() || banners[0]?.title?.trim());
     return banners.length ? (
         <>
-            <h1 className="sr-only">Alpha Male: Buy Condoms &amp; Men&apos;s Sexual Wellness Products Online in India</h1>
+            {!firstSlideHasTitle && (
+                <h1 className="sr-only">Alpha Male: Buy Condoms &amp; Men&apos;s Sexual Wellness Products Online in India</h1>
+            )}
             <HeroSlider banners={banners} />
         </>
     ) : (

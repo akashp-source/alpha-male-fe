@@ -23,7 +23,7 @@ export default async function OrderSuccessPage({
         <main className="min-h-screen bg-[#f7f8fa] px-4 py-8 sm:px-6 sm:py-12">
             <div className="mx-auto max-w-2xl">
                 <header className="mb-8 flex items-center justify-between">
-                    <Link href="/home" className="font-heading text-sm font-bold tracking-[0.16em] text-brand-navy sm:text-base">
+                    <Link href="/" className="font-heading text-sm font-bold tracking-[0.16em] text-brand-navy sm:text-base">
                         ALPHA MALE
                     </Link>
                     <Link href="/shop" className="text-xs font-semibold text-brand-navy-muted transition hover:text-brand-navy sm:text-sm">

@@ -93,7 +93,7 @@ export default function TermsAndConditionsPage() {
                 {/* Back to Home */}
                 <div className="mb-12">
                     <Link
-                        href="/home"
+                        href="/"
                         className="group inline-flex items-center gap-2 rounded-full border border-[#354158] px-5 py-2.5 text-sm text-palladium transition-all duration-300 hover:border-olympus hover:bg-[#19243B] hover:text-white"
                     >
                         <span className="transition-transform duration-300 group-hover:-translate-x-1">
@@ -105,7 +105,7 @@ export default function TermsAndConditionsPage() {
                 {/* Header */}
                 <header className="mb-12 text-center sm:mb-16">
                     <div className="mb-4 flex justify-center">
-                        <Link href="/home" aria-label="Alpha Male home">
+                        <Link href="/" aria-label="Alpha Male home">
                             <Image
                                 src="https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/7dea7f70-17ce-4059-ae58-1e7da21d2220.webp"
                                 alt="Alpha Male - Drive, Stamina, Energy"

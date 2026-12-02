@@ -29,10 +29,9 @@ export default function WhatsAppFloat() {
             <Image
                 src="https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/b72bac62-974d-49df-94f4-fa4e41ec070f.webp"
                 alt="WhatsApp"
-                width={128}
-                height={128}
+                width={64}
+                height={64}
                 // Resized/converted by next/image (was the full 1.2 MB PNG on every page).
-                sizes="64px"
                 className="
           h-full w-full
           object-contain
