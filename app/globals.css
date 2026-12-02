@@ -446,10 +446,12 @@ html[data-lightbox-open] .whatsapp-float {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.promise-float { animation: promise-float 3.2s ease-in-out infinite; }
+.promise-float { animation: promise-float 4s ease-in-out infinite; will-change: transform; }
 @keyframes promise-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(-4px, -10px, 0) rotate(-1.5deg); }
+  50% { transform: translate3d(0, -16px, 0) rotate(0deg); }
+  75% { transform: translate3d(4px, -10px, 0) rotate(1.5deg); }
 }
 
 .promise-progress { width: 0; animation: promise-progress linear forwards; }

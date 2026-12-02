@@ -8,6 +8,16 @@ import AttributionCapture from "@/Components/AttributionCapture";
 import WhatsAppFloat from "@/Components/WhatsAppFloat";
 import FooterV2 from "@/Components/FooterV2";
 import GoogleTagManager from "@/Components/GoogleTagManager";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_JSON_LD,
+  SITE_KEYWORDS,
+  SITE_LOGO,
+  SITE_NAME,
+  SITE_URL,
+  jsonLdString,
+} from "@/lib/seo";
 // Cinzel and Montserrat are variable fonts: one file per font covers every
 // weight (listing weights downloaded a separate file for each one).
 const cinzel = Cinzel({
@@ -21,18 +31,33 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.alphamale.co.in"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default:
-      "Buy Condoms & Men's Sexual Wellness Online in India | Alpha Male",
+    default: DEFAULT_TITLE,
     template: "%s | Alpha Male",
   },
-  description:
-    "Shop Alpha Male condoms, lubricants and men's wellness products. Plain-pack, discreet delivery across India.",
+  description: DEFAULT_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: SITE_NAME,
+  category: "Health & Wellness",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
   openGraph: {
-    siteName: "Alpha Male",
+    siteName: SITE_NAME,
     locale: "en_IN",
     type: "website",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [{ url: SITE_LOGO, alt: "Alpha Male – men's sexual wellness" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [SITE_LOGO],
   },
 };
 
@@ -46,10 +71,15 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${cinzel.variable} ${montserrat.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-body">
+        {/* Organization + WebSite structured data (search engines) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(SITE_JSON_LD) }}
+        />
         <ClarityAnalytics />
         {/* Remembers utm_* tags from landing URLs for order attribution */}
         <Suspense fallback={null}>

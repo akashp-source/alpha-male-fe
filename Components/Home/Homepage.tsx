@@ -21,6 +21,8 @@ import HomeComparisons from "./HomeComparisons";
 import BrandValues from "./BrandValues";
 import DeliveryBanner from "../DeliveryBanner";
 import OurStandard from "../OurStandard";
+import VideoTestimonials from "../VideoTestimonials";
+import SeoIntro from "./SeoIntro";
 import { productFetchOptions } from "@/lib/product-cache";
 import { fetchFeaturedProducts, fetchProductCards } from "@/lib/product-api";
 import { toFeaturedProducts, type FeaturedProduct } from "@/lib/featured-products";
@@ -165,7 +167,16 @@ async function getShopCategoryRow(): Promise<{ categories: CategoryRowItem[]; sh
 
 async function HeroSection() {
     const banners = await getHeroBanners();
-    return banners.length ? <HeroSlider banners={banners} /> : <HeroBanner />;
+    // The built-in banner has its own <h1>; the admin slider has none, so
+    // the page keeps exactly one main heading for search engines.
+    return banners.length ? (
+        <>
+            <h1 className="sr-only">Alpha Male: Buy Condoms &amp; Men&apos;s Sexual Wellness Products Online in India</h1>
+            <HeroSlider banners={banners} />
+        </>
+    ) : (
+        <HeroBanner />
+    );
 }
 
 async function ShopCategoryRowSection() {
@@ -232,6 +243,8 @@ export default function HomePage() {
                 <FeaturedSection />
             </Suspense>
             <TrustSection />
+            {/* Customer video testimonials, all products (hidden when there are none) */}
+            <VideoTestimonials showProduct />
 
             {/* Optional blocks: no placeholder (often there are none) */}
             <Suspense fallback={null}>
@@ -244,6 +257,8 @@ export default function HomePage() {
             <div aria-hidden="true" className="h-12 w-full bg-white sm:h-16" />
             {/* "Our standard" badges, sliding */}
             <OurStandard marquee />
+            {/* Short intro about the range (keyword copy + links to category pages) */}
+            <SeoIntro />
             <FAQ />
             {/* <FooterPage /> replaced by FooterV2 in app/layout.tsx */}
         </>
