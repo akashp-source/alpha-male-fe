@@ -39,6 +39,11 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   keywords: SITE_KEYWORDS,
   applicationName: SITE_NAME,
+  // Google Search Console ownership. Keep it after verification, or the site
+  // becomes unverified.
+  verification: {
+    google: "bY5zfMTayI-oqwtZim0SNhK_DBI9ef1KBa6iuxgMA9A",
+  },
   category: "Health & Wellness",
   robots: {
     index: true,
