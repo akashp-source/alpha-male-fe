@@ -58,13 +58,15 @@ export default function ShopCategoryRow({ categories, shopIcons }: ShopCategoryR
                     >
                         <span className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-pale-gray shadow-sm ring-2 ring-transparent ring-offset-2 ring-offset-white transition group-hover:shadow-md group-hover:ring-brand-navy/30 group-focus-visible:ring-brand-navy sm:h-20 sm:w-20">
                             {item.image ? (
+                                // Above the fold: not lazy. Fixed 80px (largest circle) = short srcset.
                                 <Image
                                     src={item.image}
                                     alt=""
-                                    fill
-                                    sizes="80px"
+                                    width={80}
+                                    height={80}
+                                    loading="eager"
                                     unoptimized={!canOptimizeImage(item.image)}
-                                    className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
                                 />
                             ) : item.fallback === "all" ? (
                                 <LayoutGrid aria-hidden="true" size={24} className="text-brand-navy" />

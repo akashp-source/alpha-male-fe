@@ -11,10 +11,10 @@ export const SITE_NAME = "Alpha Male";
 export const SITE_LOGO =
     "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/7dea7f70-17ce-4059-ae58-1e7da21d2220.webp";
 
-export const DEFAULT_TITLE = "Buy Condoms & Men's Sexual Wellness Products Online in India | Alpha Male";
+export const DEFAULT_TITLE = "Buy Condoms & Sexual Wellness Products Online | Alpha Male";
 
 export const DEFAULT_DESCRIPTION =
-    "Shop condoms, lubricants, delay spray, oral strips and men's wellness products from Alpha Male. Genuine sexual wellness products, plain packaging and discreet delivery across India.";
+    "Shop condoms, lubricants, delay spray and oral strips from Alpha Male. Genuine products with discreet delivery across India.";
 
 /**
  * Search terms we want to be found for. Google ignores the keywords meta tag,

@@ -99,13 +99,12 @@ export default function FooterV2() {
                             Alpha Male
                         </p> */}
                         <div className="flex items-center gap-4 sm:block">
-                            <Link href="/home" aria-label="Alpha Male home" className="inline-block shrink-0">
+                            <Link href="/" aria-label="Alpha Male home" className="inline-block shrink-0">
                                 <Image
                                     src="/images/logo-cropped.png"
                                     alt="Alpha Male"
                                     width={120}
                                     height={120}
-                                    sizes="120px"
                                     className="h-16 w-16 object-contain sm:h-28 sm:w-28"
                                 />
                             </Link>
@@ -181,7 +180,6 @@ export default function FooterV2() {
                                         alt=""
                                         width={40}
                                         height={40}
-                                        sizes="20px"
                                         // White tile behind the icon only (the chip stays navy).
                                         className="h-5 w-5 shrink-0 rounded bg-white object-contain p-0.5"
                                     />

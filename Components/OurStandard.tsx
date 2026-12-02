@@ -24,21 +24,25 @@ const STANDARDS: { label: string; image: string }[] = [
     { label: "Logistics Partners", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/a6396e7f-8d7d-45b0-9dcb-bfccf469c752.webp" /* TODO: image URL */ },
 ];
 
-// Marquee: each copy holds the badges this many times (wider than any screen).
-const MARQUEE_REPEAT = 3;
+// Marquee: each copy holds the badges this many times (wider than any screen:
+// 2 rounds of 9 badges is about 2,800-3,400px). Was 3; 2 keeps the same look
+// with a third fewer elements on the page.
+const MARQUEE_REPEAT = 2;
 
 function Badge({ label, image, hidden = false }: { label: string; image: string; hidden?: boolean }) {
     return (
         <li aria-hidden={hidden || undefined} className="flex w-[132px] shrink-0 flex-col items-center text-center sm:w-[150px]">
             <span className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full  shadow-[0_10px_24px_rgba(33,46,73,0.25)] sm:h-28 sm:w-28">
                 {image ? (
+                    // Fixed 112px (the circle's largest size): a short 1x/2x srcset instead
+                    // of every width, which made this section ~130 KB of the homepage HTML.
                     <Image
                         src={image}
                         alt=""
-                        fill
-                        sizes="112px"
+                        width={112}
+                        height={112}
                         unoptimized={!canOptimizeImage(image)}
-                        className="object-cover"
+                        className="absolute inset-0 h-full w-full object-cover"
                     />
                 ) : (
                     // Placeholder ring until an image URL is added.

@@ -7,17 +7,18 @@ import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_KEYWORDS, SITE_LOGO } from "@/
 // and <AgeVerificationPopup /> below (the component is kept).
 // import AgeVerificationPopup from "@/Components/user/AgeVerificationPopup";
 
-// "/" permanently redirects here, so this is the homepage's canonical URL.
+// Served at "/" (next.config.ts rewrites "/" to this page and redirects
+// "/home" to "/"), so "/" is the homepage's canonical URL.
 export const metadata: Metadata = {
     title: { absolute: DEFAULT_TITLE },
     description: DEFAULT_DESCRIPTION,
     keywords: SITE_KEYWORDS,
-    alternates: { canonical: "/home" },
+    alternates: { canonical: "/" },
     openGraph: {
         siteName: "Alpha Male",
         locale: "en_IN",
         type: "website",
-        url: "/home",
+        url: "/",
         title: DEFAULT_TITLE,
         description: DEFAULT_DESCRIPTION,
         images: [{ url: SITE_LOGO, alt: "Alpha Male – men's sexual wellness" }],

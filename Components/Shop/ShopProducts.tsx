@@ -251,7 +251,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                 <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
                     <div>
                         <p className="mb-3 text-sm text-slate-300">
-                            <Link href="/home">Home</Link>
+                            <Link href="/">Home</Link>
                             <span className="mx-2">›</span>
                             Shop
                         </p>

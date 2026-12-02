@@ -561,7 +561,7 @@ export default function ProductBuySection({
                 {/* Breadcrumb */}
                 <nav className="mb-2 flex min-w-0 flex-wrap items-center gap-1.5 font-body text-[11px] text-brand-navy-muted sm:mb-3 sm:text-xs">
                     <Link
-                        href="/home"
+                        href="/"
                         className="transition hover:text-brand-navy"
                     >
                         Home
