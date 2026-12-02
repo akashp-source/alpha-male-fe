@@ -460,9 +460,81 @@ html[data-lightbox-open] .whatsapp-float {
   to { width: 100%; }
 }
 
+/* Points slide in from the left; each icon pops in, then glows in turn. */
+.promise-point { opacity: 0; transform: translateX(-28px); }
+.promise-banner[data-shown="true"] .promise-point {
+  animation: promise-point 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes promise-point {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.promise-banner[data-shown="true"] .promise-icon {
+  animation: promise-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both, promise-glow 3.6s ease-in-out infinite;
+}
+@keyframes promise-pop {
+  from { transform: scale(0.3) rotate(-20deg); }
+  to { transform: scale(1) rotate(0deg); }
+}
+@keyframes promise-glow {
+  0%, 70%, 100% { box-shadow: 0 0 0 0 rgb(33 46 73 / 0); }
+  80% { box-shadow: 0 0 0 6px rgb(33 46 73 / 0.12); }
+}
+
+/* Delivery truck (7 s loop, starts when the banner is on screen): drives in,
+   stops, a parcel drops into it, then it speeds off to the right. */
+.truck-run { transform: translateX(-180px); }
+.promise-banner[data-shown="true"] .truck-run { animation: truck-run 7s infinite; }
+@keyframes truck-run {
+  0% { transform: translateX(-180px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  22%, 58% { transform: translateX(calc(50% - 75px)); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  72%, 100% { transform: translateX(calc(100% + 80px)); }
+}
+.promise-banner[data-shown="true"] .truck-body { animation: truck-body 7s infinite; }
+@keyframes truck-body {
+  0%, 20%, 26%, 44%, 50%, 60%, 100% { transform: translateY(0) rotate(0deg); }
+  23% { transform: translateY(0) rotate(-1.5deg); } /* brakes */
+  47% { transform: translateY(2px) rotate(0deg); } /* parcel lands */
+  58% { transform: translateY(0) rotate(1deg); } /* pulls away */
+}
+.promise-banner[data-shown="true"] .truck-wheel { animation: truck-wheel 7s infinite; }
+@keyframes truck-wheel {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  22%, 58% { transform: rotate(540deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  72%, 100% { transform: rotate(1800deg); }
+}
+.truck-parcel { opacity: 0; }
+.promise-banner[data-shown="true"] .truck-parcel { animation: truck-parcel 7s infinite; }
+@keyframes truck-parcel {
+  0%, 28% { opacity: 0; transform: translateY(-96px) rotate(-12deg); }
+  31% { opacity: 1; transform: translateY(-96px) rotate(-12deg); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+  42% { opacity: 1; transform: translateY(0) rotate(0deg); }
+  45% { opacity: 1; transform: translateY(-8px) rotate(0deg); }
+  48% { opacity: 1; transform: translateY(0) rotate(0deg); }
+  54%, 100% { opacity: 0; transform: translateY(14px) scale(0.5); }
+}
+.truck-speed { opacity: 0; }
+.promise-banner[data-shown="true"] .truck-speed { animation: truck-speed 7s infinite; }
+@keyframes truck-speed {
+  0%, 59%, 74%, 100% { opacity: 0; transform: scaleX(0.4); }
+  63%, 71% { opacity: 1; transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .promise-rise,
   .promise-banner[data-shown="true"] .promise-rise { opacity: 1; transform: none; animation: none; }
   .promise-float { animation: none; }
   .promise-progress { animation: none; width: 100%; }
+  .promise-point,
+  .promise-banner[data-shown="true"] .promise-point { opacity: 1; transform: none; animation: none; }
+  .promise-banner[data-shown="true"] .promise-icon { animation: none; }
+  /* Truck parked in the middle, no parcel or speed lines. */
+  .truck-run,
+  .promise-banner[data-shown="true"] .truck-run { animation: none; transform: translateX(calc(50% - 75px)); }
+  .promise-banner[data-shown="true"] .truck-body,
+  .promise-banner[data-shown="true"] .truck-wheel { animation: none; }
+  .truck-parcel,
+  .truck-speed,
+  .promise-banner[data-shown="true"] .truck-parcel,
+  .promise-banner[data-shown="true"] .truck-speed { animation: none; opacity: 0; }
 }
