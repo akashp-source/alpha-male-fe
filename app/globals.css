@@ -433,3 +433,34 @@ html[data-lightbox-open] .whatsapp-float {
   }
   .nav-cart::after { display: none; }
 }
+
+/* "Our promise · Discreet delivery" banner (Components/DeliveryBanner.tsx).
+   Text lines rise from below one by one once the banner is on screen
+   (data-shown), the pill on the photo floats, the active bar fills. */
+.promise-rise { opacity: 0; transform: translateY(26px); }
+.promise-banner[data-shown="true"] .promise-rise {
+  animation: promise-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes promise-rise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.promise-float { animation: promise-float 3.2s ease-in-out infinite; }
+@keyframes promise-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.promise-progress { width: 0; animation: promise-progress linear forwards; }
+@keyframes promise-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promise-rise,
+  .promise-banner[data-shown="true"] .promise-rise { opacity: 1; transform: none; animation: none; }
+  .promise-float { animation: none; }
+  .promise-progress { animation: none; width: 100%; }
+}

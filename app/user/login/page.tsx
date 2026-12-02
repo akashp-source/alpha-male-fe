@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
     Mail,
@@ -13,9 +14,27 @@ import {
     Package,
     CreditCard,
     ShieldCheck,
+    Smartphone,
+    MessageCircle,
+    Loader2,
 } from "lucide-react";
+import { AUTH_EVENT, getValidToken } from "@/lib/auth";
 
 type LoginMode = "password" | "otp";
+/** Which code is being entered: "log in with OTP", or 2FA after a password. */
+type CodeFlow = "login_phone" | "login_2fa";
+
+const CODE_ENDPOINTS: Record<CodeFlow, { verify: string; resend: string }> = {
+    login_phone: { verify: "/user/otp-login/verify", resend: "/user/otp-login/resend" },
+    login_2fa: { verify: "/user/verify-otp", resend: "/user/resend-otp" },
+};
+
+/** Nest error body -> one readable message. */
+const errorMessage = (data: unknown, fallback: string) => {
+    const message = (data as { message?: unknown })?.message;
+    if (Array.isArray(message)) return message.join(" ");
+    return typeof message === "string" && message ? message : fallback;
+};
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
@@ -29,79 +48,153 @@ export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [otp, setOtp] = useState("");
+    const [phone, setPhone] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    // Code step (after "Send code", or after a password login with 2FA on).
+    const [codeFlow, setCodeFlow] = useState<CodeFlow | null>(null);
+    const [challengeToken, setChallengeToken] = useState("");
+    const [sentTo, setSentTo] = useState("");
+    const [resendIn, setResendIn] = useState(0);
+    const [notice, setNotice] = useState("");
+    // Logged in, homepage opening: keep the loader up (no second click).
+    const [redirecting, setRedirecting] = useState(false);
+    // Blocks a second request while one is running (state updates aren't instant).
+    const busy = useRef(false);
+    const redirectingRef = useRef(false);
+
+    // Load the homepage in the background so the jump after login is quick.
+    useEffect(() => {
+        router.prefetch("/home");
+    }, [router]);
+
+    // "Resend code" countdown.
+    useEffect(() => {
+        if (resendIn <= 0) return;
+        const timer = window.setTimeout(() => setResendIn((value) => value - 1), 1000);
+        return () => window.clearTimeout(timer);
+    }, [resendIn]);
 
     // The homepage offer popup sends visitors here with their entered mobile.
     useEffect(() => {
         const mobile = new URLSearchParams(window.location.search).get("mobile") ?? "";
-        if (/^[6-9]\d{9}$/.test(mobile)) setEmail(mobile);
+        if (/^[6-9]\d{9}$/.test(mobile)) {
+            setEmail(mobile);
+            setPhone(mobile);
+        }
     }, []);
 
     // Redirect already authenticated users
     useEffect(() => {
-        const token = localStorage.getItem("token");
-
-        if (token) {
+        // Only a login that hasn't expired (an expired one is cleared).
+        if (getValidToken()) {
             router.replace("/home");
         }
     }, [router]);
 
-    // Email/password login
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setError("");
+    /** Saves the login like before, tells the navbar, goes home. */
+    const finishLogin = (data: { accessToken?: string; user?: unknown }) => {
+        if (!data.accessToken) throw new Error("No access token received from server.");
+        localStorage.setItem("token", data.accessToken);
+        if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+        window.dispatchEvent(new Event(AUTH_EVENT));
+        redirectingRef.current = true;
+        setRedirecting(true);
+        router.replace("/home");
+    };
 
-        if (mode === "otp") {
-            setError("OTP login is not connected yet.");
-            return;
+    const startCodeStep = (flow: CodeFlow, data: { challengeToken?: string; sentTo?: string; resendAfter?: number; message?: string }) => {
+        if (!data.challengeToken) throw new Error("Could not start the code step. Please try again.");
+        setCodeFlow(flow);
+        setChallengeToken(data.challengeToken);
+        setSentTo(data.sentTo ?? "");
+        setResendIn(data.resendAfter ?? 60);
+        setOtp("");
+        setNotice(data.message ?? "");
+    };
+
+    const leaveCodeStep = () => {
+        setCodeFlow(null);
+        setChallengeToken("");
+        setOtp("");
+        setNotice("");
+        setError("");
+    };
+
+    const post = async (path: string, body: unknown) => {
+        const response = await fetch(`${API_URL}${path}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+        const data = await response.json().catch(() => ({}));
+        return { response, data };
+    };
+
+    const run = async (task: () => Promise<void>) => {
+        if (busy.current || redirecting) return;
+        busy.current = true;
+        setError("");
+        setLoading(true);
+        try {
+            await task();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+        } finally {
+            // After a successful login the loader stays until the homepage opens.
+            if (!redirectingRef.current) {
+                setLoading(false);
+                busy.current = false;
+            }
+        }
+    };
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        // Code step: verify the 6-digit code.
+        if (codeFlow) {
+            return run(async () => {
+                if (!/^\d{6}$/.test(otp)) throw new Error("Enter the 6-digit code.");
+                const { response, data } = await post(CODE_ENDPOINTS[codeFlow].verify, { challengeToken, otp });
+                if (!response.ok) throw new Error(errorMessage(data, "Incorrect code. Please try again."));
+                finishLogin(data);
+            });
         }
 
-        setLoading(true);
-
-        try {
-            const response = await fetch(`${API_URL}/user/login`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    email: email.trim(),
-                    password,
-                }),
+        // Log in with OTP, step 1: send the code on WhatsApp.
+        if (mode === "otp") {
+            return run(async () => {
+                const digits = phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+                if (!/^[6-9]\d{9}$/.test(digits)) throw new Error("Enter a valid 10-digit mobile number.");
+                const { response, data } = await post("/user/otp-login/request", { phone: digits });
+                if (!response.ok) throw new Error(errorMessage(data, "Could not send the code. Please try again."));
+                startCodeStep("login_phone", data);
             });
+        }
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Invalid email or password.");
-            }
-
+        // Email / mobile + password.
+        return run(async () => {
+            const { response, data } = await post("/user/login", { email: email.trim(), password });
+            if (!response.ok) throw new Error(errorMessage(data, "Invalid email or password."));
+            // Two-step login on: a code was sent on WhatsApp.
             if (data.requiresOtp) {
-                setError("OTP verification is required. Please complete verification.");
+                startCodeStep("login_2fa", data);
                 return;
             }
+            finishLogin(data);
+        });
+    };
 
-            if (!data.accessToken) {
-                throw new Error("No access token received from server.");
-            }
-
-            localStorage.setItem("token", data.accessToken);
-
-            if (data.user) {
-                localStorage.setItem("user", JSON.stringify(data.user));
-            }
-
-            router.replace("/home");
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Something went wrong. Please try again."
-            );
-        } finally {
-            setLoading(false);
-        }
+    const resendCode = () => {
+        if (!codeFlow || resendIn > 0) return;
+        run(async () => {
+            const { response, data } = await post(CODE_ENDPOINTS[codeFlow].resend, { challengeToken });
+            if (!response.ok) throw new Error(errorMessage(data, "Could not resend the code."));
+            setResendIn(data.resendAfter ?? 60);
+            setOtp("");
+            setNotice(data.message ?? "A new code was sent.");
+        });
     };
 
     // OAuth placeholders
@@ -114,9 +207,19 @@ export default function LoginPage() {
     };
 
     return (
-        <main className="min-h-screen bg-brand-navy lg:grid lg:grid-cols-2">
+        <main className="min-h-[calc(100svh-68px)] bg-brand-navy lg:grid lg:h-[calc(100svh-68px)] lg:min-h-0 lg:grid-cols-2 lg:overflow-hidden">
+            {(redirecting || (loading && codeFlow)) && (
+                <div role="status" aria-live="polite" className="fixed inset-0 z-[100] flex items-center justify-center bg-white/70 backdrop-blur-sm">
+                    <div className="flex flex-col items-center gap-3 rounded-2xl bg-white px-8 py-6 shadow-[0_20px_50px_rgba(33,46,73,0.18)] ring-1 ring-brand-navy/5">
+                        <Loader2 size={30} className="animate-spin text-brand-navy" aria-hidden="true" />
+                        <p className="font-body text-sm font-semibold text-brand-navy">
+                            {redirecting ? "Logging you in…" : "Verifying your code…"}
+                        </p>
+                    </div>
+                </div>
+            )}
             {/* LEFT: LOGIN SECTION */}
-            <section className="flex min-h-screen flex-col bg-white px-6 py-7 sm:px-12 lg:px-16 xl:px-24">
+            <section className="flex min-h-[calc(100svh-68px)] flex-col bg-white px-6 py-4 sm:px-12 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-16 lg:py-4 xl:px-24">
                 {/* Logo */}
                 {/* <Link href="/home" className="flex w-fit items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-navy text-white">
@@ -128,177 +231,229 @@ export default function LoginPage() {
                     </span>
                 </Link> */}
 
-                <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-12 lg:py-16">
-                    <div className="mb-7">
-                        <span className="font-heading text-[2rem] font-bold tracking-[0.12em] text-brand-navy">
+                <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-4 sm:py-6 lg:py-4">
+                    <div className="mb-5 max-lg:text-center">
+                        {/* Phones: the logo (it already says ALPHA MALE · Drive · Stamina · Energy) */}
+                        <Image
+                            src="/images/logo2.webp"
+                            alt="Alpha Male"
+                            width={1254}
+                            height={1254}
+                            priority
+                            className="mx-auto mb-2 h-20 w-20 object-contain sm:h-24 sm:w-24 lg:hidden"
+                        />
+                        {/* Desktop: wordmark (the logo is in the right panel) */}
+                        <span className="font-heading text-2xl font-bold tracking-[0.12em] text-brand-navy max-lg:hidden">
                             ALPHA MALE
                         </span>
-                        <p className="mb-2 text-[8px] font-semibold uppercase tracking-[0.25em] text-success-green">
+                        <p className="mb-1.5 text-[8px] font-semibold uppercase tracking-[0.25em] text-success-green max-lg:hidden">
                             Drive · Stamina · Energy
                         </p>
 
-                        <h1 className="font-heading text-2xl font-semibold tracking-wide text-brand-navy sm:text-3xl">
+                        <h1 className="font-heading text-xl font-semibold tracking-wide text-brand-navy sm:text-2xl">
                             WELCOME BACK
                         </h1>
 
-                        <p className="mt-2 max-w-xs text-xs leading-5 text-brand-navy-muted">
+                        <p className="mt-1 max-w-xs text-xs leading-5 text-brand-navy-muted max-lg:mx-auto">
                             Log in to track orders, reorder favourites and check out faster.
                         </p>
                     </div>
 
-                    {/* Login mode tabs */}
-                    {/* <div className="mb-6 grid grid-cols-2 rounded-lg bg-pale-gray p-1">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setMode("password");
-                                setError("");
-                            }}
-                            className={`rounded-md py-2.5 text-xs font-semibold transition ${mode === "password"
-                                ? "bg-brand-navy text-white shadow-sm"
-                                : "text-brand-navy"
-                                }`}
-                        >
-                            Password
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setMode("otp");
-                                setError("");
-                            }}
-                            className={`rounded-md py-2.5 text-xs font-semibold transition ${mode === "otp"
-                                ? "bg-brand-navy text-white shadow-sm"
-                                : "text-brand-navy"
-                                }`}
-                        >
-                            OTP
-                        </button>
-                    </div> */}
-
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        {/* Email */}
-                        <div>
-                            <label className="mb-2 block text-[11px] font-semibold text-brand-navy">
-                                Email or mobile number
-                            </label>
-
-                            <div className="flex h-11 items-center gap-3 rounded-lg border border-[#dce2ea] bg-[#f5f7fa] px-3 focus-within:border-success-green">
-                                <Mail size={15} className="shrink-0 text-[#718096]" />
-
-                                <input
-                                    type="text"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="you@example.com"
-                                    required
-                                    autoComplete="username"
-                                    className="w-full bg-transparent text-xs text-brand-navy outline-none placeholder:text-[#9aa5b5]"
-                                />
-                            </div>
+                    {/* Login mode tabs (hidden while entering a code) */}
+                    {!codeFlow && (
+                        <div className="mb-4 grid grid-cols-2 rounded-lg bg-pale-gray p-1" role="tablist" aria-label="Log in with">
+                            {([
+                                { value: "password", label: "Password" },
+                                { value: "otp", label: "WhatsApp OTP" },
+                            ] as const).map((tab) => (
+                                <button
+                                    key={tab.value}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={mode === tab.value}
+                                    onClick={() => {
+                                        setMode(tab.value);
+                                        setError("");
+                                    }}
+                                    className={`rounded-md py-2 text-xs font-semibold transition ${mode === tab.value ? "bg-brand-navy text-white shadow-sm" : "text-brand-navy hover:bg-white/60"}`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
                         </div>
+                    )}
 
-                        {/* Password */}
-                        {mode === "password" && (
+                    <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+                        {codeFlow ? (
+                            /* Code step */
                             <div>
-                                <label className="mb-2 block text-[11px] font-semibold text-brand-navy">
-                                    Password
+                                <div className="mb-4 flex items-start gap-3 rounded-lg bg-success-green/10 px-3 py-3 text-xs text-brand-navy ring-1 ring-success-green/20">
+                                    <MessageCircle size={16} className="mt-0.5 shrink-0 text-success-green" aria-hidden="true" />
+                                    <p>
+                                        {notice || `We sent a 6-digit code on WhatsApp${sentTo ? ` to ${sentTo}` : ""}.`}
+                                        {codeFlow === "login_2fa" && " Two-step login is on for your account."}
+                                    </p>
+                                </div>
+
+                                <label htmlFor="login-code" className="mb-1.5 block text-[11px] font-semibold text-brand-navy">
+                                    6-digit code
                                 </label>
+                                <input
+                                    id="login-code"
+                                    type="text"
+                                    inputMode="numeric"
+                                    autoComplete="one-time-code"
+                                    autoFocus
+                                    maxLength={6}
+                                    value={otp}
+                                    readOnly={loading || redirecting}
+                                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                                    placeholder="••••••"
+                                    className="h-11 w-full rounded-lg border border-[#dce2ea] bg-[#f5f7fa] px-3 text-center text-lg font-semibold tracking-[0.5em] text-brand-navy outline-none focus:border-success-green"
+                                />
 
-                                <div className="flex h-11 items-center gap-3 rounded-lg border border-[#dce2ea] bg-[#f5f7fa] px-3 focus-within:border-success-green">
-                                    <Lock size={15} className="shrink-0 text-[#718096]" />
-
-                                    <input
-                                        type={showPassword ? "text" : "password"}
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
-                                        placeholder="Enter your password"
-                                        required
-                                        autoComplete="current-password"
-                                        className="w-full bg-transparent text-xs text-brand-navy outline-none placeholder:text-[#9aa5b5]"
-                                    />
-
+                                <div className="mt-3 flex items-center justify-between text-[11px]">
+                                    <button type="button" onClick={leaveCodeStep} className="font-semibold text-brand-navy-muted underline underline-offset-2 hover:text-brand-navy">
+                                        {codeFlow === "login_phone" ? "Change number" : "Back"}
+                                    </button>
                                     <button
                                         type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="text-[#718096]"
-                                        aria-label="Toggle password visibility"
+                                        onClick={resendCode}
+                                        disabled={resendIn > 0 || loading}
+                                        className="font-semibold text-success-green underline underline-offset-2 disabled:cursor-not-allowed disabled:text-[#a0a8b5] disabled:no-underline"
                                     >
-                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                        {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
                                     </button>
                                 </div>
                             </div>
-                        )}
-
-                        {/* OTP */}
-                        {mode === "otp" && (
+                        ) : mode === "otp" ? (
+                            /* Log in with OTP: mobile number */
                             <div>
-                                <label className="mb-2 block text-[11px] font-semibold text-brand-navy">
-                                    One-time password
+                                <label htmlFor="login-phone" className="mb-1.5 block text-[11px] font-semibold text-brand-navy">
+                                    Mobile number
                                 </label>
-
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    maxLength={6}
-                                    value={otp}
-                                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                                    placeholder="Enter 6-digit OTP"
-                                    className="h-11 w-full rounded-lg border border-[#dce2ea] bg-[#f5f7fa] px-3 text-xs tracking-[0.3em] text-brand-navy outline-none focus:border-success-green"
-                                />
-                            </div>
-                        )}
-
-                        {/* Remember / Forgot */}
-                        {mode === "password" && (
-                            <div className="flex items-center justify-between gap-3 text-[11px]">
-                                <label className="flex cursor-pointer items-center gap-2 text-brand-navy-muted">
+                                <div className="flex h-10 items-center gap-3 rounded-lg border border-[#dce2ea] bg-[#f5f7fa] px-3 focus-within:border-success-green">
+                                    <Smartphone size={15} className="shrink-0 text-[#718096]" aria-hidden="true" />
+                                    <span className="text-xs font-semibold text-brand-navy">+91</span>
                                     <input
-                                        type="checkbox"
-                                        checked={rememberMe}
-                                        onChange={(e) => setRememberMe(e.target.checked)}
-                                        className="accent-brand-navy"
+                                        id="login-phone"
+                                        type="tel"
+                                        inputMode="numeric"
+                                        autoComplete="tel-national"
+                                        value={phone}
+                                        onChange={(e) => setPhone(e.target.value.replace(/[^\d\s+]/g, "").slice(0, 14))}
+                                        placeholder="98765 43210"
+                                        className="w-full bg-transparent text-xs text-brand-navy outline-none placeholder:text-[#9aa5b5]"
                                     />
-                                    Keep me logged in
-                                </label>
-
-                                <Link
-                                    href="/user/forgot-password"
-                                    className="font-semibold text-success-green underline underline-offset-2"
-                                >
-                                    Forgot password?
-                                </Link>
+                                </div>
+                                <p className="mt-2 text-[11px] text-brand-navy-muted">We&apos;ll send a 6-digit login code on WhatsApp.</p>
                             </div>
+                        ) : (
+                            <>
+                                {/* Email */}
+                                <div>
+                                    <label className="mb-1.5 block text-[11px] font-semibold text-brand-navy">
+                                        Email or mobile number
+                                    </label>
+
+                                    <div className="flex h-10 items-center gap-3 rounded-lg border border-[#dce2ea] bg-[#f5f7fa] px-3 focus-within:border-success-green">
+                                        <Mail size={15} className="shrink-0 text-[#718096]" />
+
+                                        <input
+                                            type="text"
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            placeholder="you@example.com"
+                                            required
+                                            autoComplete="username"
+                                            className="w-full bg-transparent text-xs text-brand-navy outline-none placeholder:text-[#9aa5b5]"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Password */}
+                                <div>
+                                    <label className="mb-1.5 block text-[11px] font-semibold text-brand-navy">
+                                        Password
+                                    </label>
+
+                                    <div className="flex h-10 items-center gap-3 rounded-lg border border-[#dce2ea] bg-[#f5f7fa] px-3 focus-within:border-success-green">
+                                        <Lock size={15} className="shrink-0 text-[#718096]" />
+
+                                        <input
+                                            type={showPassword ? "text" : "password"}
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            placeholder="Enter your password"
+                                            required
+                                            autoComplete="current-password"
+                                            className="w-full bg-transparent text-xs text-brand-navy outline-none placeholder:text-[#9aa5b5]"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            className="text-[#718096]"
+                                            aria-label="Toggle password visibility"
+                                        >
+                                            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Remember / Forgot */}
+                                <div className="flex items-center justify-between gap-3 text-[11px]">
+                                    <label className="flex cursor-pointer items-center gap-2 text-brand-navy-muted">
+                                        <input
+                                            type="checkbox"
+                                            checked={rememberMe}
+                                            onChange={(e) => setRememberMe(e.target.checked)}
+                                            className="accent-brand-navy"
+                                        />
+                                        Keep me logged in
+                                    </label>
+
+                                    <Link
+                                        href="/user/forgot-password"
+                                        className="font-semibold text-success-green underline underline-offset-2"
+                                    >
+                                        Forgot password?
+                                    </Link>
+                                </div>
+                            </>
                         )}
 
                         {/* Error */}
                         {error && (
-                            <div className="rounded-lg border border-red-100 bg-red-50 px-3 py-2.5 text-xs text-red-600">
+                            <div role="alert" className="rounded-lg border border-red-100 bg-red-50 px-3 py-2.5 text-xs text-red-600">
                                 {error}
                             </div>
                         )}
 
-                        {/* Login button */}
+                        {/* Main button */}
                         <button
                             type="submit"
-                            disabled={loading}
-                            className="flex h-12 w-full items-center justify-center rounded-lg bg-brand-navy text-xs font-bold text-white transition hover:bg-[#10284b] disabled:cursor-not-allowed disabled:opacity-60"
+                            disabled={loading || redirecting}
+                            aria-busy={loading || redirecting}
+                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-navy text-xs font-bold text-white transition hover:bg-[#10284b] disabled:cursor-not-allowed disabled:opacity-80"
                         >
-                            {loading
-                                ? "PLEASE WAIT..."
-                                : mode === "password"
-                                    ? "Log In"
-                                    : "Verify & Log In"}
+                            {(loading || redirecting) && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                            {redirecting
+                                ? "Logging you in…"
+                                : loading
+                                ? codeFlow
+                                    ? "Verifying code…"
+                                    : mode === "otp"
+                                        ? "Sending code…"
+                                        : "Please wait…"
+                                : codeFlow
+                                    ? "Verify & Log In"
+                                    : mode === "otp"
+                                        ? "Send code on WhatsApp"
+                                        : "Log In"}
                         </button>
                     </form>
 
-                    {/* Divider */}
-                    <div className="my-5 flex items-center gap-4">
-                        <div className="h-px flex-1 bg-[#e8ebef]" />
-                        <span className="text-[10px] text-[#a0a8b5]">or</span>
-                        <div className="h-px flex-1 bg-[#e8ebef]" />
-                    </div>
 
                     {/* GOOGLE & APPLE SIGN IN */}
                     {/* <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -363,7 +518,7 @@ export default function LoginPage() {
                     </Link> */}
 
                     {/* Register */}
-                    <p className="mt-7 text-center text-[11px] text-[#7b8493]">
+                    <p className="mt-5 text-center text-[11px] text-[#7b8493]">
                         New to Alpha Male?{" "}
                         <Link
                             href="/user/register"
@@ -374,84 +529,60 @@ export default function LoginPage() {
                     </p>
 
                     {/* Privacy */}
-                    <p className="mt-5 flex items-center justify-center gap-2 text-center text-[10px] text-[#9aa2ae]">
+                    <p className="mt-3 flex items-center justify-center gap-2 text-center text-[10px] text-[#9aa2ae]">
                         <Lock size={11} />
                         Your details stay private. We never share your purchase history.
                     </p>
                 </div>
             </section>
 
-            {/* RIGHT: DESKTOP BRAND PANEL */}
-            <section className="relative hidden min-h-screen overflow-hidden bg-brand-navy px-10 py-12 text-white lg:flex lg:items-center lg:justify-center xl:px-20">
-                <div className="absolute -right-32 -top-32 h-[500px] w-[500px] rounded-full border border-white/[0.06]" />
-                <div className="absolute -right-16 -top-16 h-[370px] w-[370px] rounded-full border border-white/[0.06]" />
-                <div className="absolute -bottom-40 -left-24 h-[450px] w-[450px] rounded-full border border-white/[0.04]" />
+            {/* RIGHT: DESKTOP BRAND PANEL (logo) */}
+            <section className="relative hidden h-full overflow-hidden bg-brand-navy px-10 py-6 text-white lg:flex lg:items-center lg:justify-center xl:px-20">
+                {/* Soft rings + glow behind the logo */}
+                <div aria-hidden="true" className="absolute left-1/2 top-[34%] h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.05]" />
+                <div aria-hidden="true" className="absolute left-1/2 top-[34%] h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07]" />
+                <div aria-hidden="true" className="absolute left-1/2 top-[34%] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.06] blur-3xl" />
 
-                <div className="relative z-10 w-full max-w-[480px]">
-                    <div className="rounded-[28px] border border-white/10 bg-white/[0.055] p-8 shadow-2xl backdrop-blur-sm xl:p-10">
-                        <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#b6c5d9]">
-                            Drive · Stamina · Energy
-                        </p>
-
-                        <h2 className="font-heading text-3xl font-semibold leading-tight xl:text-4xl">
-                            YOUR WELLNESS,
-                            <br />
-                            DELIVERED
-                            <br />
-                            DISCREETLY.
-                        </h2>
-
-                        <div className="relative mt-7 flex h-56 items-center justify-center overflow-hidden rounded-2xl bg-[#10264a]">
-                            <div className="absolute h-48 w-48 rounded-full bg-success-green/20 blur-3xl" />
-
-                            <div className="relative flex h-40 w-28 -rotate-6 flex-col items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-[#263b5c] to-[#101d35] shadow-2xl">
-                                <ShieldCheck size={34} className="text-[#d5dce7]" />
-                                <span className="mt-3 font-heading text-[9px] tracking-[0.25em] text-white/70">
-                                    ALPHA MALE
-                                </span>
-                                <span className="mt-1 font-heading text-2xl font-bold tracking-widest text-white">
-                                    BOLD
-                                </span>
-                            </div>
-
-                            <div className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-brand-navy shadow-lg">
-                                <ShieldCheck size={27} />
-                            </div>
-                        </div>
-
-                        <div className="mt-7 grid grid-cols-2 gap-4">
-                            <div>
-                                <Package size={18} className="mb-2 text-[#c2d0df]" />
-                                <p className="text-[11px] font-semibold">Plain packaging</p>
-                            </div>
-
-                            <div>
-                                <CreditCard size={18} className="mb-2 text-[#c2d0df]" />
-                                <p className="text-[11px] font-semibold">Private billing</p>
-                            </div>
-                        </div>
+                <div className="relative z-10 flex w-full max-w-[460px] flex-col items-center text-center">
+                    {/* Logo on a white tile (the logo is navy) */}
+                    <div className="rounded-[26px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/20">
+                        <Image
+                            src="/images/logo2.webp"
+                            alt="Alpha Male: Drive · Stamina · Energy"
+                            width={1254}
+                            height={1254}
+                            priority
+                            className="h-[min(26svh,176px)] w-[min(26svh,176px)] object-contain"
+                        />
                     </div>
 
-                    <p className="mt-8 text-center text-[10px] tracking-[0.2em] text-white/35">
-                        CONFIDENCE STARTS WITH YOU.
+                    <h2 className="mt-6 font-heading text-2xl font-semibold leading-tight xl:text-[1.75rem]">
+                        Your wellness,
+                        <br />
+                        delivered discreetly.
+                    </h2>
+                    <p className="mt-2 max-w-sm font-body text-xs leading-relaxed text-white/65 xl:text-sm">
+                        Track orders, reorder favourites and check out faster.
                     </p>
+
+                    <ul className="mt-6 grid w-full max-w-[400px] grid-cols-3 gap-2.5">
+                        {[
+                            { icon: Package, label: "Plain packaging" },
+                            { icon: CreditCard, label: "Private billing" },
+                            { icon: ShieldCheck, label: "Secure login" },
+                        ].map(({ icon: Icon, label }) => (
+                            <li key={label} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/[0.06] px-2 py-3 ring-1 ring-white/10">
+                                <Icon size={16} className="text-[#c2d0df]" aria-hidden="true" />
+                                <span className="text-[10px] font-semibold">{label}</span>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </section>
 
-            {/* MOBILE BRAND HEADER */}
-            <div className="absolute left-0 top-0 flex w-full flex-col items-center bg-brand-navy pb-12 pt-7 text-white lg:hidden">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-brand-navy">
-                    <ShieldCheck size={30} />
-                </div>
-
-                <span className="mt-2 font-heading text-sm font-bold tracking-[0.15em]">
-                    ALPHA MALE
-                </span>
-
-                <span className="mt-1 text-[9px] tracking-[0.25em] text-[#c2d0df]">
-                    DRIVE · STAMINA · ENERGY
-                </span>
-            </div>
+            {/* (Old phone brand header removed: it sat on top of the page at the
+                top, overlapping the header and cutting off the artwork. The logo
+                is now at the top of the form on phones.) */}
         </main>
     );
 }

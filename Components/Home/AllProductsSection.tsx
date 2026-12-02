@@ -248,7 +248,6 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                                     {/* Image opens the product page (same link as the name; skipped by keyboard / screen readers to avoid a duplicate). */}
                                     <Link href={productHref(product)} tabIndex={-1} aria-hidden="true" className="relative flex aspect-square items-center justify-center bg-pale-gray p-2 sm:p-5">
                                         {product.images?.[0] ? <span className="absolute inset-2 sm:inset-5"><Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 300px" className="rounded-lg object-contain" unoptimized={!canOptimizeImage(product.images[0])} /></span> : <ShoppingBag className="h-9 w-9 text-slate-400 sm:h-12 sm:w-12" />}
-                                        {product.comboOffers?.length > 0 && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-[9px] font-semibold sm:right-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-xs">Combo</span>}
                                     </Link>
                                     <div className="flex flex-1 flex-col p-2.5 sm:p-5">
                                         <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.12em] text-brand-navy-muted sm:text-xs sm:tracking-[0.16em]">{categoryName(product.category)}</p>

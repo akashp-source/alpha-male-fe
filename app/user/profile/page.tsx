@@ -1,5 +1,6 @@
 "use client";
 
+import { clearSession, getValidToken } from "@/lib/auth";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -50,9 +51,9 @@ export default function ProfilePage() {
     // Shown right after the switch changes, so the result and next step are clear.
     const [twoFactorNotice, setTwoFactorNotice] = useState<"on" | "off" | null>(null);
 
+    // Also tells the navbar, so it switches to "Sign in" straight away.
     const logout = useCallback(() => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        clearSession();
         router.replace("/user/login");
     }, [router]);
 
@@ -112,7 +113,8 @@ export default function ProfilePage() {
     };
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
+        // Expired token = signed out (getValidToken clears it).
+        const token = getValidToken();
 
         if (!token) {
             router.replace("/user/login");

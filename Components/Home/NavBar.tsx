@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import CartDrawer from "../Cart/CartDrawer";
 import NavbarSearch from "./NavbarSearch";
+import { clearSession, getValidToken, tokenExpiresAt } from "@/lib/auth";
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
@@ -123,16 +124,30 @@ export default function Navbar() {
     // Never hide while the mobile menu, cart drawer or search is open.
     const navbarHidden = hiddenWhileScrolling && !mobileMenuOpen && !isCartOpen && !searchOpen;
 
-    // Check authentication
+    // Check authentication: only a token that hasn't expired counts (an expired
+    // one is removed), so "Sign out" / profile never show for a dead session.
     const checkAuth = useCallback(() => {
-        const token = localStorage.getItem("token");
-        setIsLoggedIn(!!token);
+        setIsLoggedIn(getValidToken() !== null);
     }, []);
+
+    // Tab left open: sign out in the navbar the moment the token expires.
+    useEffect(() => {
+        if (!isLoggedIn) return;
+        const token = localStorage.getItem("token");
+        const expiresAt = token ? tokenExpiresAt(token) : null;
+        if (expiresAt === null) return;
+        // setTimeout can't wait longer than ~24.8 days; logins last 3.
+        const wait = Math.min(Math.max(expiresAt - Date.now(), 0), 2_000_000_000);
+        const timer = window.setTimeout(() => {
+            clearSession();
+            setIsLoggedIn(false);
+        }, wait);
+        return () => window.clearTimeout(timer);
+    }, [isLoggedIn]);
 
     // Logout
     const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        clearSession();
 
         setIsLoggedIn(false);
         setMobileMenuOpen(false);
@@ -150,9 +165,9 @@ export default function Navbar() {
                 localStorage.setItem("guestId", guestId);
             }
 
-            const token = localStorage.getItem("token");
+            const token = getValidToken();
 
-            const response = await fetch(`${API_URL}/cart`, {
+            let response = await fetch(`${API_URL}/cart`, {
                 method: "GET",
                 headers: {
                     "x-guest-id": guestId,
@@ -162,6 +177,18 @@ export default function Navbar() {
                 },
                 cache: "no-store",
             });
+
+            // Token refused (signed out elsewhere, password changed, ...): sign out
+            // here too and show the guest cart.
+            if (response.status === 401 && token) {
+                clearSession();
+                setIsLoggedIn(false);
+                response = await fetch(`${API_URL}/cart`, {
+                    method: "GET",
+                    headers: { "x-guest-id": guestId },
+                    cache: "no-store",
+                });
+            }
 
             if (!response.ok) {
                 throw new Error("Unable to fetch cart");
