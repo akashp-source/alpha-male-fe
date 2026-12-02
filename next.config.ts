@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   ],
 
   images: {
+    // Optimized images are cached 31 days (S3 sends no Cache-Control, so the
+    // default would be 4 hours). Safe: an uploaded image never changes, a new
+    // upload gets a new URL (random file name).
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: "https",

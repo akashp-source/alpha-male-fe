@@ -17,6 +17,7 @@
 import { Fragment, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
 
 import {
+    blogTheme,
     categoryLabel,
     formatBlogDate,
     readTime,
@@ -30,7 +31,7 @@ import {
 export type { BlogBlock, BlogBlockType, BlogPostView, BlogProduct, BlogTheme } from "./blog-shared";
 
 /* ------------------------------------------------------------------ */
-/* Theme (brand navy; "rose" = Bare's burgundy look)                   */
+/* Themes: brand navy, plus one per product page look (blog-shared.ts) */
 /* ------------------------------------------------------------------ */
 
 const INK = "#212e49";
@@ -77,6 +78,84 @@ export const BLOG_THEMES: Record<BlogTheme, Palette> = {
         heroAccent: "#f3a9ba",
         glow: "rgba(232,120,154,0.55)",
         pageAlt: "#fdf6f7",
+    },
+    // Bold (mist page)
+    mist: {
+        dark: "#26365a",
+        heroBg: "radial-gradient(circle at 75% 35%, #4a5f8c 0%, #26365a 52%, #161f35 100%)",
+        accent: "#26365a",
+        eyebrow: "#3d4f78",
+        soft: "#dfe5ee",
+        softGrad: "linear-gradient(120deg, #eff3f8 0%, #dfe5ee 100%)",
+        softRadial: "radial-gradient(circle at 50% 40%, #ffffff 0%, #eff3f8 60%, #dfe5ee 100%)",
+        heroAccent: "#b9c6dc",
+        glow: "rgba(185,198,220,0.45)",
+        pageAlt: "#f4f7fb",
+    },
+    // Boss (sand page, gold accent)
+    gold: {
+        dark: "#4a3510",
+        heroBg: "radial-gradient(circle at 75% 35%, #8a6a2a 0%, #4a3510 52%, #2b1f09 100%)",
+        accent: "#7a5818",
+        eyebrow: "#7a5818",
+        soft: "#ede3d7",
+        softGrad: "linear-gradient(120deg, #f7f1ea 0%, #ede3d7 100%)",
+        softRadial: "radial-gradient(circle at 50% 40%, #ffffff 0%, #f7f1ea 60%, #ede3d7 100%)",
+        heroAccent: "#e0c08a",
+        glow: "rgba(224,192,138,0.5)",
+        pageAlt: "#faf6f1",
+    },
+    // Legend (petal page, wine accent)
+    wine: {
+        dark: "#4a1520",
+        heroBg: "radial-gradient(circle at 75% 35%, #8a2f43 0%, #4a1520 52%, #2a0b12 100%)",
+        accent: "#7a2333",
+        eyebrow: "#7a2333",
+        soft: "#f4e2de",
+        softGrad: "linear-gradient(120deg, #fbf1ef 0%, #f4e2de 100%)",
+        softRadial: "radial-gradient(circle at 50% 40%, #ffffff 0%, #fbf1ef 60%, #f4e2de 100%)",
+        heroAccent: "#eba3b0",
+        glow: "rgba(235,163,176,0.5)",
+        pageAlt: "#fcf5f3",
+    },
+    // Icon (mint page, emerald accent)
+    emerald: {
+        dark: "#123b26",
+        heroBg: "radial-gradient(circle at 75% 35%, #2a6b48 0%, #123b26 52%, #0a2316 100%)",
+        accent: "#1d5a3a",
+        eyebrow: "#1d5a3a",
+        soft: "#d8e7dd",
+        softGrad: "linear-gradient(120deg, #ecf4ef 0%, #d8e7dd 100%)",
+        softRadial: "radial-gradient(circle at 50% 40%, #ffffff 0%, #ecf4ef 60%, #d8e7dd 100%)",
+        heroAccent: "#8fd1ab",
+        glow: "rgba(143,209,171,0.45)",
+        pageAlt: "#f3f8f5",
+    },
+    // Long Play (teal page, deep teal accent)
+    teal: {
+        dark: "#0a3436",
+        heroBg: "radial-gradient(circle at 75% 35%, #1d6a6c 0%, #0a3436 52%, #052021 100%)",
+        accent: "#0f4c4f",
+        eyebrow: "#0f4c4f",
+        soft: "#c9dfda",
+        softGrad: "linear-gradient(120deg, #d9ebe6 0%, #c9dfda 100%)",
+        softRadial: "radial-gradient(circle at 50% 40%, #ffffff 0%, #d9ebe6 60%, #c9dfda 100%)",
+        heroAccent: "#7fd3cc",
+        glow: "rgba(127,211,204,0.45)",
+        pageAlt: "#f1f7f5",
+    },
+    // Cream page, orange accent
+    orange: {
+        dark: "#5a2408",
+        heroBg: "radial-gradient(circle at 75% 35%, #a0410f 0%, #5a2408 52%, #331404 100%)",
+        accent: "#a0410f",
+        eyebrow: "#a0410f",
+        soft: "#fbf1ea",
+        softGrad: "linear-gradient(120deg, #fdf7f3 0%, #f6dcc8 100%)",
+        softRadial: "radial-gradient(circle at 50% 40%, #ffffff 0%, #fbf1ea 60%, #f6dcc8 100%)",
+        heroAccent: "#f4a261",
+        glow: "rgba(244,162,97,0.45)",
+        pageAlt: "#fdf8f4",
     },
 };
 
@@ -352,7 +431,7 @@ export default function BlogRenderer({
     selectedBlockId,
     onSelectBlock,
 }: BlogRendererProps) {
-    const theme = BLOG_THEMES[post.theme === "rose" ? "rose" : "navy"];
+    const theme = BLOG_THEMES[blogTheme(post.theme)];
     const ctx: Ctx = {
         post,
         theme,

@@ -73,7 +73,9 @@ export default function FeaturedConceptC({ products }: { products: FeaturedProdu
         {/* One layer per theme, cross-faded so the background changes smoothly. */}
         {themes.map((key) => <div key={key || "default"} aria-hidden="true" className={`absolute inset-0 -z-10 transition-opacity duration-700 ${backgroundOf(key)} ${key === theme ? "opacity-100" : "opacity-0"}`} />)}
 
-        <div className="mx-auto max-w-7xl text-center"><p className={`mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.32em] ${dark ? "text-palladium" : "text-brand-navy-muted"}`}>The collection · Concept C</p><h2 className="text-3xl sm:text-4xl">Our Featured Products</h2>
+        <div className="mx-auto max-w-7xl text-center">
+            {/* <p className={`mb-2 font-body text-[10px] font-semibold uppercase tracking-[0.32em] ${dark ? "text-palladium" : "text-brand-navy-muted"}`}>The collection · Concept C</p> */}
+            <h2 className="text-3xl sm:text-4xl">Our Featured Products</h2>
             <div className="relative mx-auto mt-8 flex h-[280px] max-w-5xl items-center justify-center sm:h-[400px]">
                 {products.length > 1 && <button type="button" onClick={() => move(-1)} aria-label="Previous featured product" className={`${arrow} left-0 sm:left-3`}><ChevronLeft size={20} /></button>}
                 {products.length > 2 && <div className={`${sideCard} left-[8%]`}>{products[indexAt(-1)].images?.[0] && <Image src={products[indexAt(-1)].images[0]} alt="" fill sizes="280px" className="object-cover" unoptimized={!canOptimizeImage(products[indexAt(-1)].images[0])} />}</div>}

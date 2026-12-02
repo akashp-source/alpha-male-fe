@@ -34,7 +34,28 @@ export type BlogBlock = {
     data: Record<string, any>;
 };
 
-export type BlogTheme = "navy" | "rose";
+export const BLOG_THEME_VALUES = ["navy", "rose", "mist", "gold", "wine", "emerald", "teal", "orange"] as const;
+export type BlogTheme = (typeof BLOG_THEME_VALUES)[number];
+
+/**
+ * Colour themes (admin dropdown order). Each matches a product page's look,
+ * so an article about a product can use that product's colours.
+ * `progress` = the reading-progress bar at the top of the article.
+ */
+export const BLOG_THEME_OPTIONS: { value: BlogTheme; label: string; progress: string }[] = [
+    { value: "navy", label: "Navy (brand)", progress: "linear-gradient(90deg, #212e49, #b0b1b0)" },
+    { value: "rose", label: "Rose / burgundy (BARE condoms)", progress: "linear-gradient(90deg, #4e1222, #f3a9ba)" },
+    { value: "mist", label: "Mist blue (Bold)", progress: "linear-gradient(90deg, #26365a, #b9c6dc)" },
+    { value: "gold", label: "Sand & gold (Boss)", progress: "linear-gradient(90deg, #4a3510, #e0c08a)" },
+    { value: "wine", label: "Petal & wine (Legend)", progress: "linear-gradient(90deg, #4a1520, #eba3b0)" },
+    { value: "emerald", label: "Mint & emerald (Icon)", progress: "linear-gradient(90deg, #123b26, #8fd1ab)" },
+    { value: "teal", label: "Deep teal (Long Play)", progress: "linear-gradient(90deg, #0a3436, #7fd3cc)" },
+    { value: "orange", label: "Cream & orange", progress: "linear-gradient(90deg, #5a2408, #f4a261)" },
+];
+
+/** A stored theme, or navy for anything unknown. */
+export const blogTheme = (value: unknown): BlogTheme =>
+    (BLOG_THEME_VALUES as readonly string[]).includes(String(value)) ? (value as BlogTheme) : "navy";
 
 export type BlogProduct = {
     _id: string;

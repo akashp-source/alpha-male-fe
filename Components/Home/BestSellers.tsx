@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Flame, ShoppingBag } from "lucide-react";
 
 import type { Product } from "@/types/product";
 import { productHref } from "@/lib/productUrl";
+import { canOptimizeImage } from "@/lib/image-hosts";
 
 type BestSellerProduct = Pick<
     Product,
@@ -37,10 +39,16 @@ function BestSellerCard({
             <div className="relative aspect-square overflow-hidden rounded-xl bg-pale-gray">
                 {image ? (
                     <div className="h-full w-full p-3">
-                        <img
+                        {/* next/image: a card-sized copy (was the full original, up to
+                            ~275 KB) with a long cache lifetime. Same look: the
+                            classes size it, object-contain keeps the shape. */}
+                        <Image
                             src={image}
                             alt={hidden ? "" : product.name}
-                            loading="lazy"
+                            width={560}
+                            height={560}
+                            sizes="(max-width: 767px) 68vw, 280px"
+                            unoptimized={!canOptimizeImage(image)}
                             className="h-full w-full rounded-lg object-contain transition-transform duration-700 ease-out group-hover:scale-110"
                         />
                     </div>
