@@ -7,12 +7,13 @@ import Image from "next/image";
 import { canOptimizeImage } from "@/lib/image-hosts";
 import Link from "next/link";
 import { LayoutGrid, Loader2, Search, ShoppingCart, Star } from "lucide-react";
-import AddToCartButton from "../Cart/AddToCartButton";
+import CardPackBuy from "../Cart/CardPackBuy";
 import { categoryLabel, useStoreCategoryData } from "@/lib/categories";
 import { devAuthHeader, useIsDev } from "@/lib/dev-access";
 import { productHref } from "@/lib/productUrl";
 import ProductSuggestionList from "@/Components/Search/ProductSuggestionList";
 import { useProductSuggestions } from "@/Components/Search/useProductSuggestions";
+import ProductCardName from "@/Components/ProductCardName";
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
@@ -48,9 +49,6 @@ type Props = {
 
 /** Value of the "Best sellers" chip (":" can't appear in a category slug). */
 export const BEST_SELLERS = ":best-sellers";
-
-const money = (value: number) =>
-    `₹${value.toLocaleString("en-IN")}`;
 
 export default function ShopProducts({ onAddToCart, initialSearch = "", initialCategory = "" }: Props) {
     // Dev accounts also see test products (refetches once that's known).
@@ -516,51 +514,13 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
 
                                                 <Link href={productHref(product)}>
                                                     <h3 className="min-h-10 text-xs font-semibold leading-snug text-brand-navy hover:text-success-green md:min-h-12 md:text-sm">
-                                                        {product.name}
+                                                        <ProductCardName name={product.name} />
                                                     </h3>
                                                 </Link>
 
-                                                <div className="mt-3 flex flex-wrap items-center gap-2">
-                                                    <span className="text-base font-extrabold text-brand-navy md:text-lg">
-                                                        {money(product.price)}
-                                                    </span>
-
-                                                    {product.compareAtPrice &&
-                                                        product.compareAtPrice > product.price && (
-                                                            <span className="text-[10px] text-slate-400 line-through md:text-xs">
-                                                                {money(product.compareAtPrice)}
-                                                            </span>
-                                                        )}
-                                                </div>
-
-                                                <div className="mt-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4">
-                                                    <Link
-                                                        href={productHref(product)}
-                                                        className="flex w-full min-h-10 items-center justify-center rounded-xl border border-brand-navy
-        bg-white px-3 py-2 text-sm font-semibold text-brand-navy
-        whitespace-nowrap transition hover:bg-slate-100"
-                                                    >
-                                                        View
-                                                    </Link>
-
-                                                    {/* <button
-                                                        // onClick={() => handleAddToCart(product)}
-                                                        disabled={!product.stock || product.stock <= 0}
-                                                        className="w-full min-h-10 rounded-xl bg-brand-navy 
-        px-3 py-2 text-sm font-semibold text-white
-        whitespace-nowrap transition hover:bg-[#142747]
-        disabled:cursor-not-allowed disabled:opacity-50"
-                                                    >
-                                                        {product.stock > 0 ? "Add to cart 8" : "Out of stock"}
-                                                    </button> */}
-
-                                                    <AddToCartButton
-                                                        productId={product._id}
-                                                        className="w-full min-h-10 justify-center gap-2 rounded-xl bg-brand-navy
-        px-3 py-2 text-sm font-semibold text-white
-        whitespace-nowrap transition hover:bg-[#14284d]
-        disabled:cursor-not-allowed disabled:opacity-50"
-                                                    />
+                                                {/* Pack picker + price of the chosen pack + Add to cart */}
+                                                <div className="mt-3">
+                                                    <CardPackBuy product={product} />
                                                 </div>
                                             </div>
                                         </article>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Product } from "@/types/product";
 import { addToCart } from "@/lib/cart";
+import { defaultPackQuantity } from "@/lib/packs";
 import {
     calculateComboPricing,
     getBulkDiscountMinQuantity,
@@ -146,14 +147,9 @@ export default function ProductBuySection({
     const categoryName =
         storeCategories.find((item) => item.slug === String(product.category ?? "").toLowerCase())?.name ??
         String(product.category ?? "").replace(/-/g, " ");
-    const [quantity, setQuantity] = useState(() => {
-        const recommendedOffer = product.comboOffers?.find(
-            (offer) => offer.badge?.trim().toLowerCase() === "recommended",
-        );
-        return recommendedOffer && recommendedOffer.quantity <= product.stock
-            ? recommendedOffer.quantity
-            : 1;
-    });
+    // Pack selected on load (same as product cards): the combo badged
+    // "Most popular" for condoms, else "Recommended", else the single pack.
+    const [quantity, setQuantity] = useState(() => defaultPackQuantity(product));
     const [pending, setPending] = useState<"cart" | "buy" | null>(null);
     const [cartError, setCartError] = useState("");
     // Add-on tick-box next to the buy buttons (set up in admin).

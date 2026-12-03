@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { /* Check, */ Loader2, /* Plus, */ ShoppingCart } from "lucide-react";
 import type { Product } from "@/types/product";
 import { addToCart } from "@/lib/cart";
+import ProductCardName from "@/Components/ProductCardName";
 
 type RecommendedProduct = Pick<
     Product,
@@ -194,7 +195,7 @@ export default function ProductRecommendationsV2({ product }: { product: Product
                                                     {current && (
                                                         <span className="font-body text-[9px] font-semibold uppercase tracking-[0.18em] text-brand-navy-muted">This item</span>
                                                     )}
-                                                    <span className="line-clamp-2 font-body text-xs font-semibold leading-snug">{item.name}</span>
+                                                    <span className="block font-body text-xs font-semibold leading-snug"><ProductCardName name={item.name} /></span>
                                                     <span className="font-body text-xs text-brand-navy">{formatPrice(item.price)}</span>
                                                 </span>
                                             </label>
@@ -264,8 +265,8 @@ export default function ProductRecommendationsV2({ product }: { product: Product
                                                     {item.category.replace(/-/g, " ")}
                                                 </p>
                                             )}
-                                            <Link href={productHref(item)} className="mt-1 line-clamp-2 min-h-10 font-body text-sm font-semibold leading-snug hover:underline">
-                                                {item.name}
+                                            <Link href={productHref(item)} className="mt-1 block min-h-10 font-body text-sm font-semibold leading-snug hover:underline">
+                                                <ProductCardName name={item.name} />
                                             </Link>
                                             <div className="mt-2 flex items-baseline gap-2">
                                                 <span className="font-body text-sm font-semibold">{formatPrice(item.price)}</span>

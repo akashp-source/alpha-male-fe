@@ -9,6 +9,7 @@ import { Inline } from "@/Components/Product/RichDescription";
 import type { Product } from "@/types/product";
 import { addToCart } from "@/lib/cart";
 import { canOptimizeImage } from "@/lib/image-hosts";
+import ProductCardName from "@/Components/ProductCardName";
 
 type RecommendedProduct = Pick<Product, "_id" | "name" | "price" | "images" | "stock" | "isActive"> & {
     compareAtPrice?: number | null;
@@ -157,8 +158,8 @@ export default function ProductYouMayAlsoLike({ product }: { product: Product })
 
                                 <div className="flex flex-1 flex-col px-1 pt-5">
                                     <div className="flex items-start justify-between gap-3">
-                                        <Link href={productHref(item)} className="line-clamp-2 font-heading text-lg leading-snug hover:underline sm:text-xl">
-                                            {item.name}
+                                        <Link href={productHref(item)} className="block min-w-0 font-heading text-lg leading-snug hover:underline sm:text-xl">
+                                            <ProductCardName name={item.name} />
                                         </Link>
                                         <span className="shrink-0 text-right">
                                             <span className="block font-heading text-lg sm:text-xl">{formatPrice(item.price)}</span>

@@ -10,6 +10,10 @@ type Props = {
     quantity?: number;
     className?: string;
     label?: string;
+    /** -1 for copies that shouldn't be tabbed to (e.g. marquee duplicates). */
+    tabIndex?: number;
+    /** Icon size in px (default 10). */
+    iconSize?: number;
 };
 
 export default function AddToCartButton({
@@ -17,6 +21,8 @@ export default function AddToCartButton({
     quantity = 1,
     className = "",
     label = "Add to cart",
+    tabIndex,
+    iconSize = 10,
 }: Props) {
     const [loading, setLoading] = useState(false);
     const [added, setAdded] = useState(false);
@@ -54,6 +60,7 @@ export default function AddToCartButton({
                 type="button"
                 onClick={handleAddToCart}
                 disabled={loading}
+                tabIndex={tabIndex}
                 // Horizontal alignment / gap come from `className` (callers centre the icon + text).
                 className={`${className} items-center flex`}
             >
@@ -69,7 +76,7 @@ export default function AddToCartButton({
                     </>
                 ) : (
                     <>
-                        <ShoppingCart size={10} />
+                        <ShoppingCart size={iconSize} />
                         {label}
                     </>
                 )}

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Loader2, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types/product";
 import { addToCart } from "@/lib/cart";
+import ProductCardName from "@/Components/ProductCardName";
 
 type RecommendedProduct = Pick<
     Product,
@@ -150,7 +151,7 @@ export default function ProductRecommendations({ product }: { product: Product }
                                             {index === 0 && <span className="absolute left-1 top-1 rounded bg-brand-navy px-1 py-0.5 text-[7px] font-bold uppercase text-white">This item</span>}
                                         </div>
                                         <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
-                                            <span className="line-clamp-2 font-body text-xs font-semibold">{item.name}</span>
+                                            <span className="block font-body text-xs font-semibold"><ProductCardName name={item.name} /></span>
                                             <span className="font-body text-xs font-bold">{formatPrice(item.price)}</span>
                                             <span className="flex items-center gap-1 font-body text-[10px] text-brand-navy-muted">
                                                 <input type="checkbox" checked={isSelected(item._id)} disabled={item._id === product._id} onChange={() => toggleBundleProduct(item._id)} className="accent-success-green" />
@@ -189,7 +190,7 @@ export default function ProductRecommendations({ product }: { product: Product }
                                             {item.images?.[0] && <Image src={item.images[0]} alt={item.name} fill sizes="(max-width: 640px) 190px, 25vw" className="object-contain p-4" />}
                                         </div>
                                         <div className="p-3">
-                                            <p className="line-clamp-2 min-h-9 font-body text-xs font-semibold leading-4">{item.name}</p>
+                                            <p className="block min-h-9 font-body text-xs font-semibold leading-4"><ProductCardName name={item.name} /></p>
                                             <div className="mt-2 flex items-baseline gap-2">
                                                 <span className="font-body text-sm font-bold">{formatPrice(item.price)}</span>
                                                 {item.compareAtPrice && item.compareAtPrice > item.price && <span className="font-body text-[10px] text-brand-navy-muted line-through">{formatPrice(item.compareAtPrice)}</span>}

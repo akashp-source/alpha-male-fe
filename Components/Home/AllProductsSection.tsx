@@ -8,12 +8,13 @@ import { canOptimizeImage } from "@/lib/image-hosts";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/types/product";
-import AddToCartButton from "@/Components/Cart/AddToCartButton";
+import CardPackBuy from "@/Components/Cart/CardPackBuy";
 import { categoryLabel, useStoreCategories } from "@/lib/categories";
 import SortDropdown from "./SortDropdown";
 import { devAuthHeader, useIsDev } from "@/lib/dev-access";
 import { productHref } from "@/lib/productUrl";
 import { fetchProductCards } from "@/lib/product-api";
+import ProductCardName from "@/Components/ProductCardName";
 
 // products/total: first page from the server (default filters).
 type Props = { products: Product[]; total?: number };
@@ -253,12 +254,10 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                                         <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.12em] text-brand-navy-muted sm:text-xs sm:tracking-[0.16em]">{categoryName(product.category)}</p>
                                         {/* Always 2 lines tall (min-h = 2 x line height), so one-line names
                                             take the same space as two-line ones and prices line up. */}
-                                        <Link href={productHref(product)} className="line-clamp-2 min-h-8 text-xs font-bold leading-4 hover:underline sm:min-h-12 sm:font-heading sm:text-base sm:leading-6">{product.name}</Link>
-                                        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-2 sm:gap-2"><strong className="text-sm sm:text-xl">{money(product.price)}</strong></div>
-                                        <div className="mt-auto grid grid-cols-1 gap-1.5 pt-3 sm:gap-2 sm:pt-4">
-                                            {/* View button removed (the image and name open the product):
-                                            <Link href={productHref(product)} className="flex h-9 items-center justify-center rounded-lg border border-brand-navy text-[11px] font-medium transition hover:bg-slate-50 sm:h-11 sm:rounded-xl sm:text-sm">View</Link> */}
-                                            <AddToCartButton productId={product._id} label="Add" className="h-9 justify-center gap-1 rounded-lg bg-brand-navy px-1 text-[11px] font-medium text-white transition hover:bg-[#14284d] disabled:opacity-60 sm:h-11 sm:gap-2 sm:rounded-xl sm:px-2 sm:text-sm" />
+                                        <Link href={productHref(product)} className="block min-h-8 text-xs font-bold leading-4 hover:underline sm:min-h-12 sm:font-heading sm:text-base sm:leading-6"><ProductCardName name={product.name} /></Link>
+                                        {/* Pack picker + price of the chosen pack + Add to cart (same as /shop) */}
+                                        <div className="mt-auto pt-2 sm:pt-3">
+                                            <CardPackBuy product={product} />
                                         </div>
                                     </div>
                                 </article>;
