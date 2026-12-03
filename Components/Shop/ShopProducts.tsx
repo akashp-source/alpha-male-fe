@@ -352,7 +352,8 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                 { value: BEST_SELLERS, label: "Best sellers", image: shopIcons.bestSellers },
                                 ...categoryChips,
                             ].map((item, index) => {
-                                const selected = category === item.value;
+                                // Combined pages (?category=condoms,lube) highlight each of their categories.
+                                const selected = category === item.value || (item.value !== "" && category.split(",").includes(item.value));
                                 return (
                                     <button
                                         key={item.value || "all"}

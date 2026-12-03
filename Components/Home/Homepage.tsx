@@ -13,6 +13,9 @@ import BestSellers from "./BestSellers";
 import FeaturedConceptC from "./FeaturedConceptC";
 import BrowseByCategory, { type BrowseCategory } from "./BrowseByCategory";
 import ShopCategoryRow, { type CategoryRowItem } from "./ShopCategoryRow";
+import ShopCollections from "./ShopCollections";
+import ProductPicks from "./ProductPicks";
+import LifestyleBanner from "./LifestyleBanner";
 import TrustMarquee from "./TrustMarquee";
 import FAQ from "../Faqs";
 import TrustSection from "./TrustSection";
@@ -128,22 +131,11 @@ async function getHeroBanners(): Promise<HeroBannerData[]> {
     }
 }
 
-// "Browse by category" cards (active categories, in the admin's order).
-async function getCategories(): Promise<BrowseCategory[]> {
-    try {
-        const response = await fetch(`${API_URL}/categories`, productFetchOptions);
-        if (!response.ok) throw new Error(`API Error: ${response.status}`);
-        const data = await response.json();
-        return Array.isArray(data.categories) ? data.categories : [];
-    } catch (error) {
-        console.error("Categories error:", error);
-        return [];
-    }
-}
-
-// Round category icons above the hero (same as /shop), plus the "All products" /
-// "Best sellers" icons. Same request as getCategories (Next.js shares it).
-async function getShopCategoryRow(): Promise<{ categories: CategoryRowItem[]; shopIcons: { allProducts?: string; bestSellers?: string } }> {
+// Active categories and admin artwork shared by the homepage category sections.
+async function getHomeCategories(): Promise<{
+    categories: (BrowseCategory & CategoryRowItem)[];
+    shopIcons: { allProducts?: string; bestSellers?: string };
+}> {
     try {
         const response = await fetch(`${API_URL}/categories`, productFetchOptions);
         if (!response.ok) throw new Error(`API Error: ${response.status}`);
@@ -153,7 +145,7 @@ async function getShopCategoryRow(): Promise<{ categories: CategoryRowItem[]; sh
             shopIcons: data.shopIcons && typeof data.shopIcons === "object" ? data.shopIcons : {},
         };
     } catch (error) {
-        console.error("Category row error:", error);
+        console.error("Categories error:", error);
         return { categories: [], shopIcons: {} };
     }
 }
@@ -184,7 +176,7 @@ async function HeroSection() {
 }
 
 async function ShopCategoryRowSection() {
-    const { categories, shopIcons } = await getShopCategoryRow();
+    const { categories, shopIcons } = await getHomeCategories();
     return <ShopCategoryRow categories={categories} shopIcons={shopIcons} />;
 }
 
@@ -193,7 +185,20 @@ async function BestSellersSection() {
 }
 
 async function BrowseByCategorySection() {
-    return <BrowseByCategory categories={await getCategories()} />;
+    const { categories } = await getHomeCategories();
+    return <BrowseByCategory categories={categories} />;
+}
+
+async function ShopCollectionsSection() {
+    const { categories, shopIcons } = await getHomeCategories();
+    let bestSellerImage = typeof shopIcons.bestSellers === "string" ? shopIcons.bestSellers.trim() : "";
+
+    if (!bestSellerImage) {
+        const bestSellers = await getBestSellers();
+        bestSellerImage = bestSellers.find((product) => product.images?.[0]?.trim())?.images[0]?.trim() ?? "";
+    }
+
+    return <ShopCollections categories={categories} bestSellerImage={bestSellerImage} />;
 }
 
 async function AllProductsBlock() {
@@ -234,15 +239,19 @@ export default function HomePage() {
             <Suspense fallback={<div aria-hidden="true" className="h-[480px] w-full bg-brand-navy sm:h-[560px]" />}>
                 <HeroSection />
             </Suspense>
-            <Suspense fallback={<SectionPlaceholder className="h-[520px] sm:h-[600px]" />}>
-                <BestSellersSection />
-            </Suspense>
             <Suspense fallback={<SectionPlaceholder className="h-[360px]" />}>
                 <BrowseByCategorySection />
             </Suspense>
             <Suspense fallback={<SectionPlaceholder className="h-[900px]" />}>
                 <AllProductsBlock />
             </Suspense>
+            <Suspense fallback={null}>
+                <ShopCollectionsSection />
+            </Suspense>
+            <Suspense fallback={null}>
+                <ProductPicks />
+            </Suspense>
+            <LifestyleBanner />
             <Suspense fallback={<SectionPlaceholder className="h-[560px]" />}>
                 <FeaturedSection />
             </Suspense>
@@ -257,13 +266,15 @@ export default function HomePage() {
             <BrandValues />
             {/* Discreet delivery banner (sliding packaging photos) */}
             <DeliveryBanner showShopButton />
-            {/* White gap so the navy banner doesn't run into the dark FAQ */}
+            {/* White gap after the delivery banner */}
             <div aria-hidden="true" className="h-12 w-full bg-white sm:h-16" />
-            {/* "Our standard" badges, sliding */}
-            <OurStandard marquee />
             {/* Short intro about the range (keyword copy + links to category pages) */}
             <SeoIntro />
+            <Suspense fallback={<SectionPlaceholder className="h-[520px] sm:h-[600px]" />}>
+                <BestSellersSection />
+            </Suspense>
             <FAQ />
+            <OurStandard marquee />
             {/* <FooterPage /> replaced by FooterV2 in app/layout.tsx */}
         </>
     );

@@ -1,3 +1,6 @@
+import type { Product } from "@/types/product";
+import { productFetchOptions } from "@/lib/product-cache";
+
 /**
  * Slim product lists for the homepage, with a safe fallback.
  *
@@ -28,4 +31,24 @@ export function fetchProductCards(apiUrl: string, query: string, init?: RequestI
 /** GET /product/featured, falling back to GET /product/hero on an older backend. */
 export function fetchFeaturedProducts(apiUrl: string, init?: RequestInit) {
     return fetchSlimOrFull(`${apiUrl}/product/featured`, `${apiUrl}/product/hero`, init);
+}
+
+/** The public product details endpoint accepts both catalog slugs and legacy IDs. */
+export async function getProduct(idOrSlug: string): Promise<Product | null> {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
+
+    try {
+        const response = await fetch(`${apiUrl}/product/info/${encodeURIComponent(idOrSlug)}`, {
+            method: "GET",
+            ...productFetchOptions,
+        });
+
+        if (response.status === 400 || response.status === 404) return null;
+        if (!response.ok) throw new Error("Failed to fetch product");
+
+        return await response.json();
+    } catch (error) {
+        console.error("Product API Error:", error);
+        throw error;
+    }
 }

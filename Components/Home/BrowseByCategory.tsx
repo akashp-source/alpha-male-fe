@@ -32,7 +32,7 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
  * product) and fills missing fields, so bad or partial API data never breaks
  * the homepage.
  */
-function usableCategories(categories: unknown): BrowseCategory[] {
+export function usableCategories(categories: unknown): BrowseCategory[] {
     if (!Array.isArray(categories)) return [];
     return categories.flatMap((raw) => {
         if (!raw || typeof raw !== "object") return [];

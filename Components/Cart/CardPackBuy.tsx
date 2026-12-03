@@ -33,8 +33,9 @@ export default function CardPackBuy({ product, layout = "stack", tabIndex }: Pro
     const outOfStock = product.stock <= 0;
 
     const picker = options.length > 1 && (
-        <div className="flex items-center gap-1.5" role="group" aria-label="Choose pack">
-            <span className="mr-0.5 font-body text-xs font-semibold text-brand-navy-muted">Pack</span>
+        // Wraps onto a second line on narrow cards instead of spilling past the card edge.
+        <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5" role="group" aria-label="Choose pack">
+            <span className="mr-0.5 font-body text-[11px] font-semibold text-brand-navy-muted sm:text-xs">Pack</span>
             {options.map((option) => {
                 const active = option.quantity === selected.quantity;
                 return (
@@ -45,7 +46,7 @@ export default function CardPackBuy({ product, layout = "stack", tabIndex }: Pro
                         aria-pressed={active}
                         aria-label={`Pack of ${option.quantity}, ${money(option.price)}`}
                         onClick={() => setQuantity(option.quantity)}
-                        className={`flex h-7 min-w-7 items-center justify-center rounded-md border px-1.5 font-body text-xs font-bold transition ${
+                        className={`flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md border px-1 font-body text-[11px] font-bold transition sm:h-7 sm:min-w-7 sm:px-1.5 sm:text-xs ${
                             active
                                 ? "border-brand-navy bg-brand-navy text-white"
                                 : "border-brand-navy/25 bg-white text-brand-navy hover:border-brand-navy"

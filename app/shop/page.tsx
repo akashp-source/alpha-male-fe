@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { productFetchOptions } from "@/lib/product-cache";
+import { categorySlugs } from "@/lib/category-slugs";
 import { CATEGORY_SEO, SITE_LOGO } from "@/lib/seo";
 import ShopPageClient from "./ShopPageClient";
 
@@ -10,18 +11,21 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
-/** Category name from GET /categories (cached like other product data), or "". */
-async function categoryName(slug: string) {
+/** Category names from GET /categories (cached like other product data); "" for unknown slugs. */
+async function categoryNames(slugs: string[]) {
     try {
         const response = await fetch(`${API_URL}/categories`, productFetchOptions);
-        if (!response.ok) return "";
+        if (!response.ok) return slugs.map(() => "");
         const data = await response.json();
         const list: { slug?: string; name?: string }[] = Array.isArray(data?.categories) ? data.categories : [];
-        return list.find((category) => category.slug === slug)?.name?.trim() ?? "";
+        return slugs.map((slug) => list.find((category) => category.slug === slug)?.name?.trim() ?? "");
     } catch {
-        return "";
+        return slugs.map(() => "");
     }
 }
+
+/** "oral strips" -> "Oral Strips" (category names are often lower-case). */
+const capitalise = (text: string) => text.replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 /**
  * Title / description per shop view, so /shop?category=condoms ranks for
@@ -32,8 +36,8 @@ async function categoryName(slug: string) {
  */
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
     const params = await searchParams;
-    const rawCategory = first(params.category).trim().toLowerCase();
-    const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawCategory) && rawCategory.length <= 100 ? rawCategory : "";
+    const slugs = categorySlugs(first(params.category));
+    const slug = slugs.length === 1 ? slugs[0] : "";
     const search = first(params.search).trim();
 
     if (search) {
@@ -55,7 +59,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
     if (slug) {
         const known = CATEGORY_SEO[slug];
-        const name = known ? "" : await categoryName(slug);
+        const name = known ? "" : (await categoryNames([slug]))[0];
         // Unknown slug with no matching category: fall back to the shop page.
         if (known || name) {
             const title = known?.title ?? `Buy ${name} Online in India`;
@@ -77,6 +81,20 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
                     description,
                     images: [{ url: SITE_LOGO, alt: "Alpha Male" }],
                 },
+            };
+        }
+    }
+
+    // Combined page, e.g. /shop?category=condoms,lube (homepage range cards).
+    if (slugs.length > 1) {
+        const names = (await categoryNames(slugs)).filter(Boolean).map(capitalise);
+        if (names.length > 1) {
+            const joined = names.join(" & ");
+            const url = `/shop?category=${slugs.map(encodeURIComponent).join(",")}`;
+            return {
+                title: `Buy ${joined} Online in India`,
+                description: `Shop Alpha Male ${joined.toLowerCase()} together. Genuine men's sexual wellness products with plain packaging and discreet delivery across India.`,
+                alternates: { canonical: url },
             };
         }
     }
