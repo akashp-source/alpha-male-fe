@@ -111,12 +111,12 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
     const updatePrice = (value: PriceFilter) => { setPrice(value); setPage(1); };
 
     return (
-        <section className="bg-pale-gray px-4 py-12 text-brand-navy sm:px-6 sm:py-16 lg:px-8">
+        <section className="bg-white px-4 py-12 text-brand-navy sm:px-6 sm:py-16 lg:px-8">
             <div className="mx-auto max-w-[1500px]">
                 <div className="mb-6 text-center sm:mb-10">
                     <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-brand-navy-muted">THE ALPHA COLLECTION</p>
                     <h2 className="font-heading text-2xl font-semibold sm:text-4xl">Shop our products</h2>
-                    <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-slate-600 sm:mt-3 sm:text-sm sm:leading-6">Find the right essentials for your confidence, comfort and wellbeing.</p>
+                    <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-brand-navy-muted sm:mt-3 sm:text-sm sm:leading-6">Find the right essentials for your confidence, comfort and wellbeing.</p>
                 </div>
 
                 {/* Filter area (search) - hidden for now
@@ -190,6 +190,19 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                     */}
 
                     <div className="min-w-0">
+                        <div role="group" aria-label="Filter by category" className="mb-4 flex flex-wrap gap-2 border-b border-olympus pb-4 sm:mb-5 sm:gap-3 sm:pb-5">
+                            {[{ slug: "", name: "All Products" }, ...categories].map(({ slug, name }) => (
+                                <button
+                                    key={slug}
+                                    type="button"
+                                    aria-pressed={category === slug}
+                                    onClick={() => updateCategory(slug)}
+                                    className="min-h-11 cursor-pointer rounded-full border border-brand-navy bg-white px-4 py-2 font-body text-xs font-semibold text-brand-navy transition-colors hover:bg-pale-gray focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white aria-pressed:hover:bg-brand-navy sm:px-6 sm:text-sm"
+                                >
+                                    {categoryLabel(name)}
+                                </button>
+                            ))}
+                        </div>
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
                             <div className="flex items-center gap-2">
                                 {/* Mobile filters button - hidden for now

@@ -62,21 +62,21 @@ export default function FAQ() {
     };
 
     return (
-        <section className="relative w-full overflow-hidden     px-5 py-12 text-olympus sm:px-10 sm:py-24">
+        <section className="relative w-full overflow-hidden bg-mist px-5 py-12 text-brand-navy sm:px-10 sm:py-24">
 
             {/* Decorative Side Borders */}
-            <div className="pointer-events-none absolute inset-y-0 left-4 border-l hidden sm:block border-olympus/[0.07] sm:left-6" />
-            <div className="pointer-events-none absolute inset-y-0 right-4 border-r border-olympus/[0.07] sm:right-6" />
+            <div className="pointer-events-none absolute inset-y-0 left-4 hidden border-l border-brand-navy/10 sm:left-6 sm:block" />
+            <div className="pointer-events-none absolute inset-y-0 right-4 border-r border-brand-navy/10 sm:right-6" />
 
             <div className="relative mx-auto max-w-[730px]">
 
                 {/* Heading */}
                 <div className="mb-6 text-center sm:mb-12">
-                    <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.35em] text-[#929BAE] sm:mb-3 sm:text-xs">
+                    <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.35em] text-brand-navy-muted sm:mb-3 sm:text-xs">
                         GOOD TO KNOW
                     </p>
 
-                    <h2 className="silver-text font-heading text-[clamp(24px,5vw,42px)] font-semibold uppercase leading-tight tracking-[0.04em]">
+                    <h2 className="text-[clamp(24px,5vw,42px)] uppercase leading-tight tracking-[0.04em]">
                         Your Questions
                     </h2>
                 </div>
@@ -94,7 +94,7 @@ export default function FAQ() {
                                 key={faq.question}
                                 className={`overflow-hidden rounded-xl border bg-white transition-all duration-300 ${isOpen
                                     ? "border-brand-navy/40 shadow-sm"
-                                    : "border-[#e8e1d8]"
+                                    : "border-olympus"
                                     }`}
                             >
 

@@ -6,7 +6,6 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
     ShoppingCart,
-    UserRound,
     Menu,
     X,
     LogOut,
@@ -28,6 +27,21 @@ const navLinks = [
     { name: "Help", href: "/help" },
     { name: "Blog", href: "/blog" },
 ];
+
+function AccountIcon() {
+    return (
+        <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden="true" className="nav-icon nav-icon-account">
+            <path
+                d="M13.8 5.7a4.3 4.3 0 1 0-2.4 5.8M2.5 21v-1a5.5 5.5 0 0 1 5.5-5.5h2.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+            />
+            <path d="m20 6.5-7.5 9h4L15 22l8-9.5h-4z" fill="currentColor" />
+        </svg>
+    );
+}
 
 export default function Navbar() {
     const router = useRouter();
@@ -350,7 +364,7 @@ export default function Navbar() {
                                 title="My account"
                                 className="nav-icon-btn flex h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:h-[46px] md:w-[46px]"
                             >
-                                <UserRound size={22} strokeWidth={1.8} className="nav-icon nav-icon-account" />
+                                <AccountIcon />
                             </Link>
 
                             <button
@@ -369,7 +383,7 @@ export default function Navbar() {
                             title="Sign in"
                             className="nav-icon-btn hidden h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:flex md:h-[46px] md:w-[46px]"
                         >
-                            <UserRound size={22} strokeWidth={1.8} className="nav-icon nav-icon-account" />
+                            <AccountIcon />
                         </Link>
                     )}
 

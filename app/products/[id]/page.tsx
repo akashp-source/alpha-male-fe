@@ -8,7 +8,7 @@ import Navbar from "@/Components/Home/NavBar";
 import ProductPageView from "@/Components/Product/ProductPageView";
 import CategoryPageLoader from "@/Components/Product/CategoryPageLoader";
 import { productHref } from "@/lib/productUrl";
-import { productFetchOptions } from "@/lib/product-cache";
+import { getProduct } from "@/lib/product-api";
 import { CATEGORY_SEO, SITE_NAME, SITE_URL, absoluteUrl, jsonLdString } from "@/lib/seo";
 
 /** Short arrival loader per product family (files in public/images/loader). null = none. */
@@ -28,40 +28,6 @@ function pageLoaderFor(product: Product) {
     if (/^alpha-male-(bold|boss)-/.test(slug)) return { src: "/images/loader/bold-boss.webp" };
     if (/^alpha-male-(legend|icon)-/.test(slug)) return { src: "/images/loader/legend-icon.webp" };
     return null;
-}
-
-const API_URL =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
-
-// URL: /products/<slug>. The folder is still named [id] because the segment
-// also accepts the old /products/<id> form, which redirects to the slug URL.
-// GET /product/info/:id accepts either an id or a slug.
-async function getProduct(idOrSlug: string) {
-    try {
-        const response = await fetch(
-            `${API_URL}/product/info/${encodeURIComponent(idOrSlug)}`,
-            // Cached and shared; cleared by /api/revalidate when admin changes a
-            // product (see lib/product-cache.ts).
-            {
-                method: "GET",
-                ...productFetchOptions,
-            }
-        );
-
-        // 400 = not a valid id or slug: treat like a missing product.
-        if (response.status === 404 || response.status === 400) {
-            return null;
-        }
-
-        if (!response.ok) {
-            throw new Error("Failed to fetch product");
-        }
-
-        return await response.json();
-    } catch (error) {
-        console.error("Product API Error:", error);
-        throw error;
-    }
 }
 
 // Turns the (sometimes bulleted, sometimes literal "\n"-separated) product
