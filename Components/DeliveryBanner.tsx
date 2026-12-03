@@ -185,6 +185,10 @@ function BoxVideo() {
     );
 }
 
+/** Light lion logo (reads on the navy truck). */
+const TRUCK_LOGO =
+    "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/7dea7f70-17ce-4059-ae58-1e7da21d2220.webp";
+
 /** HTML/CSS truck on a road: drives in, a parcel drops in, speeds off (decorative). */
 function DeliveryTruck() {
     return (
@@ -208,8 +212,10 @@ function DeliveryTruck() {
                     </div>
 
                     {/* Cargo box */}
-                    <div className="absolute bottom-[16px] left-0 flex h-[56px] w-[100px] items-center justify-center rounded-md bg-brand-navy shadow-[inset_0_-6px_0_rgba(0,0,0,0.15)]">
-                        <span className="font-heading text-[10px] tracking-[0.18em] text-white">ALPHA MALE</span>
+                    <div className="absolute bottom-[16px] left-0 flex h-[56px] w-[100px] flex-col items-center justify-center gap-[2px] rounded-md bg-brand-navy pb-[4px] shadow-[inset_0_-6px_0_rgba(0,0,0,0.15)]">
+                        {/* White lion logo (same as the old navy banner) */}
+                        <Image src={TRUCK_LOGO} alt="" width={48} height={48} className="h-[24px] w-[24px] object-contain" />
+                        <span className="font-heading text-[8px] leading-none tracking-[0.18em] text-white">ALPHA MALE</span>
                     </div>
                     {/* Cab */}
                     <div className="absolute bottom-[16px] left-[102px] h-[40px] w-[44px] rounded-tl-[4px] rounded-tr-[16px] rounded-br-[4px] bg-[#2d3d60]">
