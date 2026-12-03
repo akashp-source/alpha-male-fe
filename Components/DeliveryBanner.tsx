@@ -6,12 +6,13 @@ import Link from "next/link";
 import { ArrowRight, Lock, Package, ReceiptText } from "lucide-react";
 
 /**
- * Animation of Alpha Male boxes being packed (animated WebP, 960×960, loops).
- * To change it, replace this file in public/images/box/ (keep it square).
+ * Video of Alpha Male boxes being packed (MP4/H.264, square, silent, loops).
+ * A real video, not an animated WebP: phones decode it in hardware, so it
+ * plays smoothly. To change it, replace this file in public/images/box/.
  */
-const BOX_ANIMATION = {
-    src: "/images/box/alpha-male-box-packing.webp",
-    alt: "Alpha Male orders packed in plain, sealed boxes",
+const BOX_VIDEO = {
+    src: "/images/box/alpha-male-box-packing.mp4",
+    label: "Alpha Male orders packed in plain, sealed boxes",
 };
 
 const POINTS = [
@@ -84,7 +85,7 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
                                 return (
                                     <li
                                         key={text}
-                                        className="promise-point flex w-fit items-center gap-3 rounded-xl bg-white/60 py-2 pl-2 pr-4 shadow-[0_6px_18px_rgba(33,46,73,0.08)] ring-1 ring-brand-navy/10 backdrop-blur-sm"
+                                        className="promise-point flex w-fit items-center gap-3 rounded-xl bg-white/60 py-2 pl-2 pr-4 shadow-[0_6px_18px_rgba(33,46,73,0.08)] ring-1 ring-brand-navy/10"
                                         style={{ animationDelay: `${start}ms` }}
                                     >
                                         <span
@@ -114,21 +115,73 @@ export default function DeliveryBanner({ showShopButton = false }: DeliveryBanne
                     </div>
 
                     <div className="promise-rise w-full max-w-[240px] sm:max-w-[280px] lg:max-w-[320px]" style={delay(2)}>
-                        <Image
-                            src={BOX_ANIMATION.src}
-                            alt={BOX_ANIMATION.alt}
-                            width={960}
-                            height={960}
-                            // Animated WebP: served as-is so it keeps playing.
-                            unoptimized
-                            className="h-auto w-full rounded-3xl shadow-[0_20px_50px_rgba(33,46,73,0.18)] ring-1 ring-white/70"
-                        />
+                        <BoxVideo />
                     </div>
                 </div>
 
                 <DeliveryTruck />
             </div>
         </section>
+    );
+}
+
+/**
+ * The packing video. Loads only when the banner is near the screen (saves
+ * ~0.8 MB on pages where nobody scrolls that far), plays while visible and
+ * pauses when scrolled away. With "reduce motion" on it doesn't autoplay.
+ */
+function BoxVideo() {
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const [load, setLoad] = useState(false);
+
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Start downloading a little before it scrolls into view.
+        const loader = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setLoad(true);
+                    loader.disconnect();
+                }
+            },
+            { rootMargin: "400px 0px" },
+        );
+        // Play only while on screen.
+        const player = new IntersectionObserver(([entry]) => {
+            if (reduceMotion) return;
+            if (entry.isIntersecting) void video.play().catch(() => {});
+            else video.pause();
+        });
+        loader.observe(video);
+        player.observe(video);
+        return () => {
+            loader.disconnect();
+            player.disconnect();
+        };
+    }, []);
+
+    return (
+        <div className="aspect-square w-full overflow-hidden rounded-3xl bg-mist-light shadow-[0_20px_50px_rgba(33,46,73,0.18)] ring-1 ring-white/70">
+            <video
+                ref={videoRef}
+                src={load ? BOX_VIDEO.src : undefined}
+                aria-label={BOX_VIDEO.label}
+                muted
+                loop
+                playsInline
+                preload="auto"
+                // Picked up by the "play while visible" observer once loaded.
+                onLoadedData={(event) => {
+                    const video = event.currentTarget;
+                    const visible = video.getBoundingClientRect().top < window.innerHeight && video.getBoundingClientRect().bottom > 0;
+                    if (visible && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) void video.play().catch(() => {});
+                }}
+                className="h-full w-full object-cover"
+            />
+        </div>
     );
 }
 
