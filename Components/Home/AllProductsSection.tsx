@@ -21,6 +21,7 @@ type Props = { products: Product[]; total?: number };
 type PriceFilter = "all" | "under500" | "500-1000" | "over1000";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 const PAGE_SIZE = 12;
+const productGridClass = "grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
 const money = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
@@ -111,12 +112,11 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
     const updatePrice = (value: PriceFilter) => { setPrice(value); setPage(1); };
 
     return (
-        <section className="bg-white px-4 py-12 text-brand-navy sm:px-6 sm:py-16 lg:px-8">
-            <div className="mx-auto max-w-[1500px]">
-                <div className="mb-6 text-center sm:mb-10">
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-brand-navy-muted">THE ALPHA COLLECTION</p>
-                    <h2 className="font-heading text-2xl font-semibold sm:text-4xl">Shop our products</h2>
-                    <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-brand-navy-muted sm:mt-3 sm:text-sm sm:leading-6">Find the right essentials for your confidence, comfort and wellbeing.</p>
+        <section className="bg-white px-4 py-8 text-brand-navy sm:px-6 sm:py-12 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+                <div className="mb-4 text-center sm:mb-6">
+                    <h2 className="text-2xl sm:text-4xl">Shop our products</h2>
+                    <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-brand-navy-muted sm:text-sm">Find the right essentials for your confidence, comfort and wellbeing.</p>
                 </div>
 
                 {/* Filter area (search) - hidden for now
@@ -190,20 +190,20 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                     */}
 
                     <div className="min-w-0">
-                        <div role="group" aria-label="Filter by category" className="mb-4 flex flex-wrap gap-2 border-b border-olympus pb-4 sm:mb-5 sm:gap-3 sm:pb-5">
+                        <div role="group" aria-label="Filter by category" className="mb-3 flex flex-wrap gap-2 border-b border-olympus pb-3">
                             {[{ slug: "", name: "All Products" }, ...categories].map(({ slug, name }) => (
                                 <button
                                     key={slug}
                                     type="button"
                                     aria-pressed={category === slug}
                                     onClick={() => updateCategory(slug)}
-                                    className="min-h-11 cursor-pointer rounded-full border border-brand-navy bg-white px-4 py-2 font-body text-xs font-semibold text-brand-navy transition-colors hover:bg-pale-gray focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white aria-pressed:hover:bg-brand-navy sm:px-6 sm:text-sm"
+                                    className="min-h-10 cursor-pointer rounded-full border border-brand-navy bg-white px-3 py-1.5 font-body text-xs font-semibold text-brand-navy transition-colors hover:bg-pale-gray focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy aria-pressed:bg-brand-navy aria-pressed:text-white aria-pressed:hover:bg-brand-navy sm:px-5 sm:text-sm"
                                 >
                                     {categoryLabel(name)}
                                 </button>
                             ))}
                         </div>
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                             <div className="flex items-center gap-2">
                                 {/* Mobile filters button - hidden for now
                                 <button type="button" onClick={() => setMobileFiltersOpen((open) => !open)} className="flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-brand-navy lg:hidden">
@@ -256,20 +256,32 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                             </div>
                         </div>}
                         */}
-                        {error ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-red-600">{error}</div> : loading ? <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{Array.from({ length: 6 }, (_, i) => <div key={i} className="animate-pulse overflow-hidden rounded-2xl bg-white"><div className="aspect-square bg-slate-200" /><div className="space-y-3 p-3 sm:p-5"><div className="h-3 w-1/3 rounded bg-slate-200" /><div className="h-4 w-4/5 rounded bg-slate-200" /></div></div>)}</div> : visibleProducts.length ? <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                        {error ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-red-600">{error}</div> : loading ? (
+                            <div className={productGridClass}>
+                                {Array.from({ length: 6 }, (_, index) => (
+                                    <div key={index} className="animate-pulse overflow-hidden rounded-xl bg-white">
+                                        <div className="aspect-[5/4] bg-pale-gray" />
+                                        <div className="space-y-2 p-2.5 sm:p-3">
+                                            <div className="h-3 w-1/3 rounded bg-pale-gray" />
+                                            <div className="h-4 w-4/5 rounded bg-pale-gray" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : visibleProducts.length ? <div className={productGridClass}>
                             {visibleProducts.map((product) => {
-                                return <article key={product._id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-lg sm:rounded-[22px]">
+                                return <article key={product._id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-olympus bg-white shadow-sm transition-shadow hover:shadow-lg sm:rounded-2xl">
                                     {/* Image opens the product page (same link as the name; skipped by keyboard / screen readers to avoid a duplicate). */}
-                                    <Link href={productHref(product)} tabIndex={-1} aria-hidden="true" className="relative flex aspect-square items-center justify-center bg-pale-gray p-2 sm:p-5">
-                                        {product.images?.[0] ? <span className="absolute inset-2 sm:inset-5"><Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 300px" className="rounded-lg object-contain" unoptimized={!canOptimizeImage(product.images[0])} /></span> : <ShoppingBag className="h-9 w-9 text-slate-400 sm:h-12 sm:w-12" />}
+                                    <Link href={productHref(product)} tabIndex={-1} aria-hidden="true" className="relative flex aspect-[5/4] items-center justify-center bg-pale-gray">
+                                        {product.images?.[0] ? <span className="absolute inset-2 sm:inset-3"><Image src={product.images[0]} alt={product.name} fill sizes="(min-width: 1280px) 250px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="rounded-lg object-contain" unoptimized={!canOptimizeImage(product.images[0])} /></span> : <ShoppingBag className="h-9 w-9 text-brand-navy-muted sm:h-12 sm:w-12" />}
                                     </Link>
-                                    <div className="flex flex-1 flex-col p-2.5 sm:p-5">
+                                    <div className="flex flex-1 flex-col p-2.5 sm:p-3">
                                         <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.12em] text-brand-navy-muted sm:text-xs sm:tracking-[0.16em]">{categoryName(product.category)}</p>
                                         {/* Always 2 lines tall (min-h = 2 x line height), so one-line names
                                             take the same space as two-line ones and prices line up. */}
-                                        <Link href={productHref(product)} className="block min-h-8 text-xs font-bold leading-4 hover:underline sm:min-h-12 sm:font-heading sm:text-base sm:leading-6"><ProductCardName name={product.name} /></Link>
+                                        <Link href={productHref(product)} className="block min-h-8 text-xs font-bold leading-4 hover:underline sm:min-h-10 sm:font-heading sm:text-sm sm:leading-5"><ProductCardName name={product.name} /></Link>
                                         {/* Pack picker + price of the chosen pack + Add to cart (same as /shop) */}
-                                        <div className="mt-auto pt-2 sm:pt-3">
+                                        <div className="mt-auto pt-2">
                                             <CardPackBuy product={product} />
                                         </div>
                                     </div>
@@ -277,7 +289,7 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                             })}
                         </div> : <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center text-sm text-slate-500">No products match these filters.</div>}
                         {!error && total > PAGE_SIZE && <div className="mt-7 flex items-center justify-center gap-3"><button type="button" disabled={page === 1} onClick={() => setPage((current) => current - 1)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-40">Previous</button><span className="text-sm text-slate-600">Page {page} of {Math.ceil(total / PAGE_SIZE)}</span><button type="button" disabled={page >= Math.ceil(total / PAGE_SIZE)} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-40">Next</button></div>}
-                        <div className="mt-6 text-center sm:mt-8"><Link href="/products" className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-navy px-6 text-xs font-semibold text-white transition hover:bg-[#14284d] sm:h-12 sm:px-7 sm:text-sm">Explore all products</Link></div>
+                        <div className="mt-5 text-center sm:mt-6"><Link href="/products" className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-navy px-6 text-xs font-semibold text-white transition hover:bg-brand-navy/90 sm:px-7 sm:text-sm">Explore all products</Link></div>
                     </div>
                 </div>
             </div>
