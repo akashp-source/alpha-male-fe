@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   ],
 
   images: {
+    // TEMPORARY: Vercel's image-optimization quota is used up (402 errors,
+    // broken images), so images are served as-is from S3 / public. Remove
+    // this line once the plan is upgraded or the quota resets.
+    unoptimized: true,
     // Optimized images are cached 31 days (S3 sends no Cache-Control, so the
     // default would be 4 hours). Safe: an uploaded image never changes, a new
     // upload gets a new URL (random file name).

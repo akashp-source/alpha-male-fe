@@ -1,14 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Flame, ShoppingBag } from "lucide-react";
+import { Flame, ShoppingBag } from "lucide-react";
 
 import type { Product } from "@/types/product";
 import { productHref } from "@/lib/productUrl";
 import { canOptimizeImage } from "@/lib/image-hosts";
+import CardPackBuy from "@/Components/Cart/CardPackBuy";
+import ProductCardName from "@/Components/ProductCardName";
 
 type BestSellerProduct = Pick<
     Product,
-    "_id" | "slug" | "name" | "price" | "images" | "category" | "stock"
+    "_id" | "slug" | "name" | "price" | "images" | "category" | "stock" | "compareAtPrice" | "comboOffers"
 >;
 
 interface BestSellersProps {
@@ -17,8 +19,6 @@ interface BestSellersProps {
 
 // Desktop switches from a static row to an auto-scrolling marquee above this.
 const MARQUEE_MIN = 5;
-
-const money = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
 function BestSellerCard({
     product,
@@ -30,12 +30,13 @@ function BestSellerCard({
 }) {
     const image = product.images?.[0];
     return (
-        <Link
-            href={productHref(product)}
+        // Card = link to the product (image + name) plus its own Add button
+        // (a button can't sit inside a link).
+        <div
             aria-hidden={hidden || undefined}
-            tabIndex={hidden ? -1 : undefined}
-            className="group block h-full rounded-2xl border border-[#eee7de] bg-white p-2.5 shadow-[0_8px_30px_rgba(33,27,23,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(33,27,23,0.12)] sm:p-3"
+            className="group flex h-full flex-col rounded-2xl border border-[#eee7de] bg-white p-2.5 shadow-[0_8px_30px_rgba(33,27,23,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(33,27,23,0.12)] sm:p-3"
         >
+          <Link href={productHref(product)} tabIndex={hidden ? -1 : undefined} className="block">
             <div className="relative aspect-square overflow-hidden rounded-xl bg-pale-gray">
                 {image ? (
                     <div className="h-full w-full p-3">
@@ -65,27 +66,18 @@ function BestSellerCard({
 
             </div>
 
-            <div className="px-1 pb-1 pt-3">
-                <h3 className="line-clamp-2 min-h-10 font-body text-sm font-semibold leading-5 text-brand-navy transition-colors group-hover:text-success-green sm:text-base">
-                    {product.name}
+            <div className="px-1 pt-3">
+                <h3 className="block min-h-10 font-body text-sm font-semibold leading-5 text-brand-navy transition-colors group-hover:text-success-green sm:text-base">
+                    <ProductCardName name={product.name} />
                 </h3>
-
-                <div className="mt-2 flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-1.5">
-                        <span className="font-body text-sm font-bold text-brand-navy sm:text-base">
-                            {money(product.price)}
-                        </span>
-                    </div>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pale-gray text-brand-navy transition-colors group-hover:bg-brand-navy group-hover:text-white">
-                        <ArrowUpRight size={15} />
-                    </span>
-                </div>
-
-                {product.stock <= 0 && (
-                    <p className="mt-1.5 font-body text-xs font-semibold text-red-600">Out of stock</p>
-                )}
             </div>
-        </Link>
+          </Link>
+
+            {/* Pack picker + price of the chosen pack + small Add button */}
+            <div className="mt-auto px-1 pb-1 pt-2">
+                <CardPackBuy product={product} layout="inline" tabIndex={hidden ? -1 : undefined} />
+            </div>
+        </div>
     );
 }
 

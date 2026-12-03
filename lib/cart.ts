@@ -1,3 +1,5 @@
+import { flyToCart } from "@/lib/fly-to-cart";
+
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
@@ -48,6 +50,8 @@ export async function addToCart(
 
     // Notify navbar and cart drawer
     window.dispatchEvent(new Event("cart-updated"));
+    // Parcel flies from the button to the navbar cart.
+    flyToCart();
 
     return data;
 }
