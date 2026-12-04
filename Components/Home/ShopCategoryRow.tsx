@@ -1,8 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { LayoutGrid, Star } from "lucide-react";
 
-import { canOptimizeImage } from "@/lib/image-hosts";
+import CategoryTile, { TILE_CLASS } from "@/Components/Shop/CategoryTile";
 import { categoryLabel } from "@/lib/category-label";
 
 /** One category from GET /categories (only the fields this row uses). */
@@ -25,9 +23,8 @@ interface ShopCategoryRowProps {
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 /**
- * Homepage, above the hero: the same round category icons as the /shop page
- * (All products, Best sellers, then each category in the admin's order). Each
- * opens the shop with that filter. Phones: the row scrolls sideways.
+ * Homepage, above the hero: category tiles (Components/Shop/CategoryTile) using the shop's artwork.
+ * Each opens the shop with that filter. Phones: the row scrolls sideways.
  */
 export default function ShopCategoryRow({ categories, shopIcons }: ShopCategoryRowProps) {
     const items = [
@@ -47,40 +44,17 @@ export default function ShopCategoryRow({ categories, shopIcons }: ShopCategoryR
 
     return (
         <nav aria-label="Shop by category" className="w-full bg-white">
-            <div className="no-scrollbar mx-auto flex max-w-[1320px] gap-3 overflow-x-auto px-4 pb-3 pt-4 sm:gap-5 sm:pb-4 sm:pt-5 md:flex-wrap md:justify-center md:overflow-visible md:px-6 lg:px-8">
+            <div className="no-scrollbar mx-auto flex max-w-[1320px] gap-2.5 overflow-x-auto px-4 pb-4 pt-4 sm:gap-4 sm:pb-5 sm:pt-6 md:flex-wrap md:justify-center md:overflow-visible md:px-6 lg:px-8">
                 {items.map((item, index) => (
                     <Link
                         key={item.key}
                         href={item.href}
+                        aria-label={item.label}
                         // Pops up from below, one after another (same as /shop).
                         style={{ animationDelay: `${index * 70}ms` }}
-                        className="category-pop group flex w-[68px] shrink-0 flex-col items-center gap-1.5 text-center outline-none sm:w-24 sm:gap-2"
+                        className={TILE_CLASS}
                     >
-                        <span className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-pale-gray shadow-sm ring-2 ring-transparent ring-offset-2 ring-offset-white transition group-hover:shadow-md group-hover:ring-brand-navy/30 group-focus-visible:ring-brand-navy sm:h-20 sm:w-20">
-                            {item.image ? (
-                                // Above the fold: not lazy. Fixed 80px (largest circle) = short srcset.
-                                <Image
-                                    src={item.image}
-                                    alt=""
-                                    width={80}
-                                    height={80}
-                                    loading="eager"
-                                    unoptimized={!canOptimizeImage(item.image)}
-                                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-                                />
-                            ) : item.fallback === "all" ? (
-                                <LayoutGrid aria-hidden="true" size={24} className="text-brand-navy" />
-                            ) : item.fallback === "best" ? (
-                                <Star aria-hidden="true" size={24} className="fill-accent-amber text-accent-amber-dark" />
-                            ) : (
-                                <span aria-hidden="true" className="font-heading text-xl font-semibold text-brand-navy sm:text-2xl">
-                                    {item.label.charAt(0)}
-                                </span>
-                            )}
-                        </span>
-                        <span className="line-clamp-2 font-body text-[11px] leading-tight text-brand-navy-muted group-hover:text-brand-navy sm:text-sm">
-                            {item.label}
-                        </span>
+                        <CategoryTile label={item.label} image={item.image} fallback={item.fallback} eager />
                     </Link>
                 ))}
             </div>

@@ -229,8 +229,8 @@ export default function HomePage() {
     return (
         <>
             <Navbar />
-            {/* Shop by category icons (as on /shop), above the hero */}
-            <Suspense fallback={<div aria-hidden="true" className="h-[102px] w-full bg-white sm:h-[146px]" />}>
+            {/* Shop by category shortcuts above the hero */}
+            <Suspense fallback={<div aria-hidden="true" className="h-30 w-full bg-white sm:h-40" />}>
                 <ShopCategoryRowSection />
             </Suspense>
             {/* Thin sliding strip of store promises, above the hero */}

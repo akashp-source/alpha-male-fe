@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import AddToCartButton from "@/Components/Cart/AddToCartButton";
-import { defaultPackQuantity, packOptions, type PackProduct } from "@/lib/packs";
+import { packOptions, type PackProduct } from "@/lib/packs";
 
 const money = (value: number) => `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
@@ -18,12 +18,14 @@ type Props = {
 /**
  * Product card buying block: "Pack [1] [2] [3]" picker (when the product has
  * combos), the price of the chosen pack with the saving, and Add to cart for
- * that many packs (the cart applies the combo price). Starts on the same pack
- * the product page pre-selects.
+ * that many packs (the cart applies the combo price). Nothing is selected at
+ * first (the card shows the single-pack price and adds 1 pack); only the
+ * product page pre-selects a pack.
  */
 export default function CardPackBuy({ product, layout = "stack", tabIndex }: Props) {
     const options = packOptions(product);
-    const [quantity, setQuantity] = useState(() => defaultPackQuantity(product));
+    // null = nothing chosen yet: price and Add to cart use the single pack.
+    const [quantity, setQuantity] = useState<number | null>(null);
     const selected = options.find((option) => option.quantity === quantity) ?? options[0];
 
     // Saving vs MRP (or vs buying single packs when there's no MRP).
@@ -33,26 +35,32 @@ export default function CardPackBuy({ product, layout = "stack", tabIndex }: Pro
     const outOfStock = product.stock <= 0;
 
     const picker = options.length > 1 && (
-        // Wraps onto a second line on narrow cards instead of spilling past the card edge.
-        <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5" role="group" aria-label="Choose pack">
-            <span className="mr-0.5 font-body text-[11px] font-semibold text-brand-navy-muted sm:text-xs">Pack</span>
+        // Segmented control: one track, the chosen pack becomes a raised white pill.
+        <div
+            className="grid w-full rounded-xl bg-pale-gray p-0.5"
+            style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+            role="group"
+            aria-label="Choose pack"
+        >
             {options.map((option) => {
-                const active = option.quantity === selected.quantity;
+                const active = option.quantity === quantity;
                 return (
                     <button
                         key={option.quantity}
                         type="button"
                         tabIndex={tabIndex}
                         aria-pressed={active}
-                        aria-label={`Pack of ${option.quantity}, ${money(option.price)}`}
-                        onClick={() => setQuantity(option.quantity)}
-                        className={`flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md border px-1 font-body text-[11px] font-bold transition sm:h-7 sm:min-w-7 sm:px-1.5 sm:text-xs ${
+                        aria-label={`Pack of ${option.quantity}, ${money(option.price)}${option.badge ? `, ${option.badge}` : ""}`}
+                        // Tap the chosen pack again to go back to a single pack.
+                        onClick={() => setQuantity(active ? null : option.quantity)}
+                        className={`flex min-w-0 flex-col items-center justify-center rounded-[10px] py-1 font-body leading-none transition sm:py-1.5 ${
                             active
-                                ? "border-brand-navy bg-brand-navy text-white"
-                                : "border-brand-navy/25 bg-white text-brand-navy hover:border-brand-navy"
+                                ? "bg-white text-brand-navy shadow-[0_2px_8px_rgba(33,46,73,0.18)] ring-1 ring-brand-navy"
+                                : "text-brand-navy-muted hover:bg-white/60 hover:text-brand-navy"
                         }`}
                     >
-                        {option.quantity}
+                        <span className="text-[13px] font-extrabold sm:text-sm">{option.quantity}</span>
+                        <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide sm:text-[10px]">{option.quantity === 1 ? "pack" : "packs"}</span>
                     </button>
                 );
             })}

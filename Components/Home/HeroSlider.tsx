@@ -278,11 +278,12 @@ export default function HeroSlider({ banners }: { banners: HeroBannerData[] }) {
                     <div
                         className={
                             controlsOver
-                                ? "px-5 pb-5 pt-4 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-10 sm:bg-[linear-gradient(to_top,rgba(0,0,0,0.5),transparent)] sm:px-0 sm:pb-3 sm:pt-10 lg:pb-4"
+                                // On the image at every size (no solid bar under it on phones).
+                                ? "pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-[linear-gradient(to_top,rgba(0,0,0,0.5),transparent)] pb-2 pt-8 sm:pb-3 sm:pt-10 lg:pb-4"
                                 : ""
                         }
                     >
-                    <div className={`mx-auto flex max-w-[1450px] items-center gap-4 ${controlsOver ? "sm:pointer-events-auto sm:px-10 lg:px-12 xl:px-16" : "px-5 pb-6 pt-5 sm:px-10 sm:pt-8 lg:px-12 lg:pb-8 xl:px-16"}`}>
+                    <div className={`mx-auto flex max-w-[1450px] items-center gap-4 ${controlsOver ? "pointer-events-auto px-5 sm:px-10 lg:px-12 xl:px-16" : "px-5 pb-6 pt-5 sm:px-10 sm:pt-8 lg:px-12 lg:pb-8 xl:px-16"}`}>
                         <span className="shrink-0 font-body text-xs font-semibold tabular-nums tracking-[0.12em] text-olympus">
                             {pad(active + 1)} / {pad(count)}
                         </span>
@@ -414,7 +415,7 @@ function FullSlide({
             {picture}
             <div aria-hidden="true" className="absolute inset-0 sm:hidden" style={{ background: phoneScrim }} />
             <div aria-hidden="true" className="absolute inset-0 max-sm:hidden" style={{ background: scrim }} />
-            <div className={`absolute inset-0 mx-auto flex max-w-[1450px] flex-col justify-end px-5 pb-6 pt-4 sm:justify-center sm:px-10 sm:py-6 lg:px-12 xl:px-16 ${controlsOver ? "sm:pb-14 lg:pb-16" : ""} ${align}`}>
+            <div className={`absolute inset-0 mx-auto flex max-w-[1450px] flex-col justify-end px-5 pt-4 sm:justify-center sm:px-10 sm:py-6 lg:px-12 xl:px-16 ${controlsOver ? "pb-16 sm:pb-14 lg:pb-16" : "pb-6"} ${align}`}>
                 <div className={`max-w-full sm:max-w-[60%] lg:max-w-[52%] ${dark ? "text-brand-navy" : "text-white"}`}>
                     {slide.eyebrow && (
                         <p className={`font-body text-[10px] font-semibold uppercase tracking-[0.24em] sm:text-xs ${dark ? "text-brand-navy/70" : "text-olympus"}`}>
