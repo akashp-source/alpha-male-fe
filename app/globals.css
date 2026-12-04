@@ -74,6 +74,9 @@
      AA on white and every light theme (6.9:1+); -light is for navy. */
   --color-accent-deepteal: #0f4c4f;
   --color-accent-deepteal-light: #7fd3cc;
+  /* Dark brown (Boss pack). */
+  --color-accent-brown: #3e2a1e;
+  --color-accent-brown-light: #d8bfa6;
 }
 
 /* Heading rule: H1-H2 = Cinzel 600, H3 and below = Montserrat 600.
