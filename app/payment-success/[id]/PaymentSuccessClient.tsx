@@ -4,10 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, CreditCard, Home } from "lucide-react";
+import { sendPendingPurchase } from "@/lib/analytics";
 
 export default function PaymentSuccessClient({ paymentId }: { paymentId: string }) {
     const router = useRouter();
     const [secondsLeft, setSecondsLeft] = useState(5);
+
+    // GA4 purchase for this order (saved at checkout; the backend opens this page only after verifying the payment).
+    useEffect(() => {
+        sendPendingPurchase(paymentId);
+    }, [paymentId]);
 
     useEffect(() => {
         const redirectTimer = window.setTimeout(() => router.replace("/"), 5000);

@@ -2,9 +2,9 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import ShopProducts, { BEST_SELLERS } from "@/Components/Shop/ShopProducts";
+import ShopProducts from "@/Components/Shop/ShopProducts";
 import Navbar from "@/Components/Home/NavBar";
-import { categorySlugs } from "@/lib/category-slugs";
+import { shopFilters, type ShopListing } from "@/lib/shop-listing";
 
 type CartItem = {
     _id: string;
@@ -13,7 +13,8 @@ type CartItem = {
     quantity: number;
 };
 
-export default function ShopPageClient() {
+/** `initialListing`: first page of products loaded on the server (null = load in the browser). */
+export default function ShopPageClient({ initialListing = null }: { initialListing?: ShopListing | null }) {
     const [cart, setCart] = useState<CartItem[]>([]);
 
     const handleAddToCart = (product: any) => {
@@ -49,7 +50,7 @@ export default function ShopPageClient() {
             <Navbar />
             {/* useSearchParams needs a Suspense boundary */}
             <Suspense fallback={null}>
-                <ShopWithSearch onAddToCart={handleAddToCart} />
+                <ShopWithSearch onAddToCart={handleAddToCart} initialListing={initialListing} />
             </Suspense>
         </>
     );
@@ -59,12 +60,18 @@ export default function ShopPageClient() {
 // category"). The key remounts the list when either changes, so it starts
 // fresh at page 1.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function ShopWithSearch({ onAddToCart }: { onAddToCart: (product: any) => void }) {
+function ShopWithSearch({ onAddToCart, initialListing }: { onAddToCart: (product: any) => void; initialListing: ShopListing | null }) {
     const params = useSearchParams();
-    const search = (params.get("search") ?? "").trim().slice(0, 100);
-    // A slug ("oral-strip") or a comma list for combined pages ("condoms,lube").
-    const slug = categorySlugs(params.get("category") ?? "").join(",");
-    // ?bestSellers=1 (homepage category row) opens the "Best sellers" chip.
-    const category = params.get("bestSellers") === "1" ? BEST_SELLERS : slug;
-    return <ShopProducts key={`${search}|${category}`} initialSearch={search} initialCategory={category} onAddToCart={onAddToCart} />;
+    // Same parsing as the server page: ?search=, ?category= (a slug or a
+    // comma list such as "condoms,lube") and ?bestSellers=1.
+    const { search, category } = shopFilters((name) => params.get(name));
+    return (
+        <ShopProducts
+            key={`${search}|${category}`}
+            initialSearch={search}
+            initialCategory={category}
+            initialListing={initialListing}
+            onAddToCart={onAddToCart}
+        />
+    );
 }

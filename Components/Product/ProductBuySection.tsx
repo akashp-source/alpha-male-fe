@@ -566,7 +566,7 @@ export default function ProductBuySection({
                     <ChevronRight size={11} />
 
                     <Link
-                        href="/products"
+                        href="/shop"
                         className="transition hover:text-brand-navy"
                     >
                         Shop

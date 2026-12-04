@@ -5,6 +5,7 @@ import {
     useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from "react";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ import {
 import LocationSelect from "@/Components/Utils/LocationSelect";
 import { ONLINE_PAYMENT_DISCOUNT_PERCENT, onlinePaymentDiscount } from "@/lib/offers";
 import { getStoredAttribution } from "@/lib/campaign";
+import { savePendingPurchase, trackBeginCheckout, trackPurchase, type AnalyticsItem } from "@/lib/analytics";
 
 
 
@@ -100,6 +102,19 @@ function getItemUnitPrice(item: CartItem) {
 /** Line total with combo offers, as the backend charges it. */
 function getItemLineTotal(item: CartItem) {
     return Number(item.lineTotal ?? getItemUnitPrice(item) * item.quantity);
+}
+
+/** Cart lines for GA4 ecommerce events (price = effective unit price). */
+function analyticsItems(items: CartItem[]): AnalyticsItem[] {
+    return items
+        .filter((item) => item.productId?._id)
+        .map((item) => ({
+            item_id: item.productId._id,
+            item_name: item.productId.name,
+            item_category: item.productId.category,
+            price: item.quantity ? getItemLineTotal(item) / item.quantity : getItemUnitPrice(item),
+            quantity: item.quantity,
+        }));
 }
 
 type PaymentMethod = "COD" | "ONLINE";
@@ -241,6 +256,48 @@ export default function CheckoutPage() {
         };
     }, []);
 
+    // -----------------------------------
+    // Save contact details on the cart as they're typed (guests too), before
+    // "Place order", so an abandoned checkout can still be followed up.
+    // Only valid values are sent, about a second after typing stops; the
+    // same details aren't sent twice. Failures are ignored (not shown).
+    // -----------------------------------
+    const lastSavedContact = useRef("");
+    // GA4 begin_checkout is sent once per visit to this page.
+    const checkoutTracked = useRef(false);
+    const contactName = deliveryAddress.fullName.trim() || profile?.name?.trim() || "";
+
+    useEffect(() => {
+        if (loading || !items.length) return;
+
+        const contact: { email?: string; phone?: string; name?: string } = {};
+        const cleanEmail = email.trim();
+        const cleanPhone = customerPhone.replace(/\s/g, "");
+        if (cleanEmail.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) contact.email = cleanEmail;
+        if (/^[6-9]\d{9}$/.test(cleanPhone)) contact.phone = cleanPhone;
+        // A name alone isn't worth saving (can't contact them with it).
+        if (!contact.email && !contact.phone) return;
+        if (contactName && contactName.length <= 100) contact.name = contactName;
+
+        const key = JSON.stringify(contact);
+        if (key === lastSavedContact.current) return;
+
+        const timer = window.setTimeout(() => {
+            lastSavedContact.current = key;
+            fetch(`${API_URL}/cart/contact`, {
+                method: "PATCH",
+                headers: authHeaders(),
+                body: key,
+                // Still sent if the visitor leaves the page right away.
+                keepalive: true,
+            }).catch(() => {
+                lastSavedContact.current = ""; // try again on the next change
+            });
+        }, 900);
+
+        return () => window.clearTimeout(timer);
+    }, [email, customerPhone, contactName, loading, items.length, authHeaders]);
+
     const validateCouponCode = useCallback(
         async (code: string, amount: number) => {
             const response = await fetch(`${API_URL}/coupons/validate`, {
@@ -325,6 +382,14 @@ export default function CheckoutPage() {
 
         const cartItems: CartItem[] = Array.isArray(data.items) ? data.items : [];
         setItems(cartItems);
+
+        if (!checkoutTracked.current && cartItems.length) {
+            checkoutTracked.current = true;
+            trackBeginCheckout(
+                analyticsItems(cartItems),
+                cartItems.reduce((sum, item) => sum + getItemLineTotal(item), 0),
+            );
+        }
 
         // Recommendations are fetched from the existing product APIs.
         // FBT is fetched for every cart product, then deduplicated.
@@ -798,10 +863,22 @@ export default function CheckoutPage() {
                 throw new Error(message || "Unable to place your order");
             }
 
+            // GA4 purchase (via GTM): COD now; online after the payment is verified.
+            const purchase = {
+                transaction_id: String(data.orderNumber || data.orderId || ""),
+                value: total,
+                shipping: shippingCharge,
+                coupon: appliedCoupon && couponDiscount > 0 ? appliedCoupon.code : undefined,
+                payment_type: paymentMethod === "COD" ? "cod" : "online",
+                items: analyticsItems(items),
+            };
+
             if (paymentMethod === "COD") {
                 if (data.status !== "ORDER_PLACED") {
                     throw new Error("Order could not be confirmed.");
                 }
+
+                trackPurchase(purchase);
 
                 router.push(
                     `/order-success?orderId=${encodeURIComponent(data.orderId)}&orderNumber=${encodeURIComponent(data.orderNumber)}`
@@ -810,6 +887,7 @@ export default function CheckoutPage() {
             }
 
             if (data.payment_url) {
+                if (data.orderId) savePendingPurchase(String(data.orderId), purchase);
                 window.location.href = data.payment_url;
                 return;
             }

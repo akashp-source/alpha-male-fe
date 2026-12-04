@@ -74,7 +74,7 @@ export default function BrandValues() {
                     <article className={`${phoneCard} flex min-h-[170px] flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-[#f5f7fa] p-5 text-center shadow-[0_6px_20px_rgba(33,46,73,0.035)] sm:min-h-[190px] sm:p-6`}>
                         <h3 className="mb-4 font-body text-base font-semibold leading-snug sm:text-lg">Find the right fit for you</h3>
                         <Link
-                            href="/products"
+                            href="/shop"
                             className="group inline-flex items-center gap-2 rounded-xl bg-brand-navy px-6 py-3.5 font-body text-sm font-semibold text-white shadow-[0_10px_24px_rgba(33,46,73,0.22)] transition hover:bg-brand-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2"
                         >
                             Explore our products

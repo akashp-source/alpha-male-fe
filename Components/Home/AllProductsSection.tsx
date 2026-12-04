@@ -289,7 +289,7 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                             })}
                         </div> : <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center text-sm text-slate-500">No products match these filters.</div>}
                         {!error && total > PAGE_SIZE && <div className="mt-7 flex items-center justify-center gap-3"><button type="button" disabled={page === 1} onClick={() => setPage((current) => current - 1)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-40">Previous</button><span className="text-sm text-slate-600">Page {page} of {Math.ceil(total / PAGE_SIZE)}</span><button type="button" disabled={page >= Math.ceil(total / PAGE_SIZE)} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-40">Next</button></div>}
-                        <div className="mt-5 text-center sm:mt-6"><Link href="/products" className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-navy px-6 text-xs font-semibold text-white transition hover:bg-brand-navy/90 sm:px-7 sm:text-sm">Explore all products</Link></div>
+                        <div className="mt-5 text-center sm:mt-6"><Link href="/shop" className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-navy px-6 text-xs font-semibold text-white transition hover:bg-brand-navy/90 sm:px-7 sm:text-sm">Explore all products</Link></div>
                     </div>
                 </div>
             </div>

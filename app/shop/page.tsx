@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { productFetchOptions } from "@/lib/product-cache";
 import { categorySlugs } from "@/lib/category-slugs";
+import { fetchShopListing, shopFilters } from "@/lib/shop-listing";
 import { CATEGORY_SEO, SITE_LOGO } from "@/lib/seo";
 import ShopPageClient from "./ShopPageClient";
 
@@ -107,6 +108,14 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     };
 }
 
-export default function ShopPage() {
-    return <ShopPageClient />;
+/**
+ * The first page of products is loaded here, on the server, so the initial
+ * HTML of /shop and /shop?category=... has the real products (names, links,
+ * prices) for search engines and first paint. Filters, paging and sorting
+ * then run in the browser.
+ */
+export default async function ShopPage({ searchParams }: { searchParams: SearchParams }) {
+    const params = await searchParams;
+    const listing = await fetchShopListing(shopFilters((name) => first(params[name])));
+    return <ShopPageClient initialListing={listing} />;
 }

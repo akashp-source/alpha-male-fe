@@ -31,8 +31,8 @@ const MARQUEE_REPEAT = 2;
 
 function Badge({ label, image, hidden = false }: { label: string; image: string; hidden?: boolean }) {
     return (
-        <li aria-hidden={hidden || undefined} className="flex w-[132px] shrink-0 flex-col items-center text-center sm:w-[150px]">
-            <span className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full  shadow-[0_10px_24px_rgba(33,46,73,0.25)] sm:h-28 sm:w-28">
+        <li aria-hidden={hidden || undefined} className="flex w-26 shrink-0 flex-col items-center text-center sm:w-[150px]">
+            <span className="relative flex size-18 items-center justify-center overflow-hidden rounded-full shadow-[0_10px_24px_rgba(33,46,73,0.25)] sm:size-28">
                 {image ? (
                     // Fixed 112px (the circle's largest size): a short 1x/2x srcset instead
                     // of every width, which made this section ~130 KB of the homepage HTML.
@@ -52,7 +52,7 @@ function Badge({ label, image, hidden = false }: { label: string; image: string;
                     </span>
                 )}
             </span>
-            <p className="mt-4 font-body text-xs font-semibold leading-snug text-brand-navy sm:text-sm">{label}</p>
+            <p className="mt-2.5 font-body text-xs font-semibold leading-snug text-brand-navy sm:mt-4 sm:text-sm">{label}</p>
         </li>
     );
 }
