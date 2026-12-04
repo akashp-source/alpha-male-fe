@@ -162,7 +162,7 @@ export default function ProductShowcase({
                 {/* View All */}
                 <div className="mt-9 text-center sm:mt-12">
                     <Link
-                        href="/products"
+                        href="/shop"
                         className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-brand-navy px-5 font-body text-[10px] font-bold uppercase tracking-[0.12em] text-brand-navy transition-all duration-300 hover:border-brand-navy hover:bg-brand-navy hover:text-white sm:h-12 sm:gap-3 sm:px-8 sm:text-xs sm:tracking-[0.15em]"
                     >
                         Explore All Products

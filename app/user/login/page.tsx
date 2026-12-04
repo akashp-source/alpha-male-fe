@@ -414,7 +414,7 @@ export default function LoginPage() {
                                     </label>
 
                                     <Link
-                                        href="/user/forgot-password"
+                                        href={email.includes("@") ? `/user/forgot-password?email=${encodeURIComponent(email.trim())}` : "/user/forgot-password"}
                                         className="font-semibold text-success-green underline underline-offset-2"
                                     >
                                         Forgot password?

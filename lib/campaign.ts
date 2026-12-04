@@ -43,21 +43,114 @@ function campaignSlugFromPath(pathname: string) {
     return match ? match[1].toLowerCase() : "";
 }
 
+/* ---------- Source without UTM tags: ad click ids and the referrer ---------- */
+
+const SEARCH_ENGINES: [RegExp, string][] = [
+    [/(^|\.)google\./, "google"],
+    [/(^|\.)bing\.com$/, "bing"],
+    [/(^|\.)duckduckgo\.com$/, "duckduckgo"],
+    [/(^|\.)yahoo\./, "yahoo"],
+    [/(^|\.)yandex\./, "yandex"],
+    [/(^|\.)ecosia\.org$/, "ecosia"],
+];
+
+const SOCIAL_SITES: [RegExp, string][] = [
+    [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "facebook"],
+    [/(^|\.)instagram\.com$/, "instagram"],
+    [/(^|\.)(t\.co|twitter\.com|x\.com)$/, "twitter"],
+    [/(^|\.)(linkedin\.com|lnkd\.in)$/, "linkedin"],
+    [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"],
+    [/(^|\.)(whatsapp\.com|wa\.me)$/, "whatsapp"],
+    [/(^|\.)reddit\.com$/, "reddit"],
+    [/(^|\.)pinterest\./, "pinterest"],
+    [/(^|\.)quora\.com$/, "quora"],
+    [/(^|\.)snapchat\.com$/, "snapchat"],
+    [/(^|\.)telegram\.(org|me)$|(^|\.)t\.me$/, "telegram"],
+];
+
+// Our own pages and checkout steps (payment page, OTP) are never a source.
+const IGNORED_REFERRERS = /(^|\.)(alphamale\.co\.in|razorpay\.com|rzp\.io|payu\.in|paytm\.com|phonepe\.com|shiprocket\.(in|co)|localhost)$/;
+
+/** Ad click ids added by the ad platforms when the ad URL has no UTM tags. */
+const CLICK_IDS: [string, string, string][] = [
+    ["gclid", "google", "cpc"],
+    ["gbraid", "google", "cpc"],
+    ["wbraid", "google", "cpc"],
+    ["msclkid", "bing", "cpc"],
+];
+
+const hostOf = (url: string) => {
+    try {
+        return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {
+        return "";
+    }
+};
+
+/**
+ * utm_source / utm_medium worked out from an ad click id or the referrer,
+ * for visits without UTM tags. Empty for direct visits and our own pages.
+ *   gclid -> google / cpc, fbclid -> facebook|instagram / social,
+ *   Google search -> google / organic, instagram.com -> instagram / social,
+ *   any other site -> its domain / referral.
+ */
+export function inferSource(search: string, referrer: string, ownHost: string): UtmParams {
+    const params = new URLSearchParams(search);
+    const host = hostOf(referrer);
+
+    for (const [param, source, medium] of CLICK_IDS) {
+        if (params.get(param)) return { utm_source: source, utm_medium: medium };
+    }
+    if (params.get("fbclid")) {
+        return { utm_source: /instagram/.test(host) ? "instagram" : "facebook", utm_medium: "social" };
+    }
+
+    if (!host || host === ownHost.replace(/^www\./, "") || IGNORED_REFERRERS.test(host)) return {};
+
+    const search_ = SEARCH_ENGINES.find(([pattern]) => pattern.test(host));
+    if (search_) return { utm_source: search_[1], utm_medium: "organic" };
+    const social = SOCIAL_SITES.find(([pattern]) => pattern.test(host));
+    if (social) return { utm_source: social[1], utm_medium: "social" };
+    return { utm_source: host.slice(0, 120), utm_medium: "referral" };
+}
+
+const ENTRY_KEY = "alpha_male_entry_seen";
+
+/** True only on the first page of this browser tab's visit. */
+function isEntryPage() {
+    try {
+        if (sessionStorage.getItem(ENTRY_KEY)) return false;
+        sessionStorage.setItem(ENTRY_KEY, "1");
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 /**
  * Call on every page load. Remembers where the visitor came from
- * (last touch wins) in localStorage under "alpha_male_utm":
+ * (last non-direct visit wins, like Google Analytics) in localStorage under
+ * "alpha_male_utm":
  * - a URL with utm_* tags always replaces what was stored;
+ * - on the first page of a visit, an ad click id (gclid, fbclid, ...) or an
+ *   outside referrer (Google search, Instagram, another site) replaces it too;
  * - a campaign page without tags is stored only if nothing recent is stored,
- *   so it never overwrites a real source like Instagram.
+ *   so it never overwrites a real source like Instagram;
+ * - direct visits (typed URL, bookmark) never overwrite anything.
  */
 export function captureAttribution() {
     try {
-        const utm = readUtm(window.location.search);
+        const entry = isEntryPage();
+        const tagged = readUtm(window.location.search);
         const campaignSlug = campaignSlugFromPath(window.location.pathname);
-        const hasUtm = Object.keys(utm).length > 0;
+        const hasUtm = Object.keys(tagged).length > 0;
+        // The referrer stays the same while browsing inside the site, so only the entry page uses it.
+        const inferred = !hasUtm && entry ? inferSource(window.location.search, document.referrer, window.location.hostname) : {};
+        const utm = hasUtm ? tagged : inferred;
+        const hasSource = Object.keys(utm).length > 0;
 
-        if (!hasUtm && !campaignSlug) return;
-        if (!hasUtm && getStoredAttribution()) return;
+        if (!hasSource && !campaignSlug) return;
+        if (!hasSource && getStoredAttribution()) return;
 
         const attribution: Attribution = {
             ...utm,

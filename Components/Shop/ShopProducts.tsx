@@ -14,28 +14,15 @@ import { productHref } from "@/lib/productUrl";
 import ProductSuggestionList from "@/Components/Search/ProductSuggestionList";
 import { useProductSuggestions } from "@/Components/Search/useProductSuggestions";
 import ProductCardName from "@/Components/ProductCardName";
+import { BEST_SELLERS, shopProductQuery, type ShopListing, type ShopProduct } from "@/lib/shop-listing";
+import { shopHeading } from "@/lib/shop-headings";
+
+export { BEST_SELLERS };
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
-const LIMIT = 12;
-
-type Product = {
-    _id: string;
-    name: string;
-    slug: string;
-    price: number;
-    compareAtPrice?: number;
-    images?: string[];
-    category: string;
-    stock: number;
-    isActive: boolean;
-    comboOffers?: {
-        quantity: number;
-        offerPrice: number;
-        title?: string;
-    }[];
-};
+type Product = ShopProduct;
 
 type Props = {
     onAddToCart?: (product: Product) => void;
@@ -43,14 +30,23 @@ type Props = {
     initialSearch?: string;
     /** Category slug from the URL (/shop?category=...), e.g. from "Browse by category". */
     initialCategory?: string;
+    /**
+     * First page loaded on the server (so the initial HTML has the products).
+     * Used only if it was loaded for the same filters as initialSearch /
+     * initialCategory; otherwise the list loads in the browser as before.
+     */
+    initialListing?: ShopListing | null;
 };
 
 // Price filter options removed with the Filters panel.
 
-/** Value of the "Best sellers" chip (":" can't appear in a category slug). */
-export const BEST_SELLERS = ":best-sellers";
-
-export default function ShopProducts({ onAddToCart, initialSearch = "", initialCategory = "" }: Props) {
+export default function ShopProducts({ onAddToCart, initialSearch = "", initialCategory = "", initialListing = null }: Props) {
+    // Server-loaded first page, if it matches this page's starting filters.
+    const [serverListing] = useState(() =>
+        initialListing && initialListing.key === shopProductQuery({ page: 1, search: initialSearch, category: initialCategory })
+            ? initialListing
+            : null,
+    );
     // Dev accounts also see test products (refetches once that's known).
     const isDev = useIsDev();
     // Category icons above the products come from the backend (GET /categories).
@@ -65,9 +61,9 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
             })),
         [storeCategories],
     );
-    const [products, setProducts] = useState<Product[]>([]);
-    const [total, setTotal] = useState(0);
-    const [totalPages, setTotalPages] = useState(1);
+    const [products, setProducts] = useState<Product[]>(() => serverListing?.products ?? []);
+    const [total, setTotal] = useState(() => serverListing?.total ?? 0);
+    const [totalPages, setTotalPages] = useState(() => serverListing?.totalPages ?? 1);
 
     // `search` filters the list; `searchDraft` is what's typed in the box.
     // Typing shows matching products under the box; Enter / "Search" applies it.
@@ -94,42 +90,28 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
 
     const [sortBy, setSortBy] = useState("featured");
     const [page, setPage] = useState(1);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => !serverListing);
     const [error, setError] = useState("");
     const [retry, setRetry] = useState(0);
 
+    // Backend query for the current filters and page.
+    const query = useMemo(
+        () => shopProductQuery({ page, search, category, inStock, priceRange }),
+        [page, search, category, inStock, priceRange],
+    );
+    // Which list is on screen ("<dev>|<query>"); the server's first page
+    // counts, so it isn't loaded again. Dev accounts reload (test products).
+    const shownKey = useRef(serverListing ? `false|${serverListing.key}` : "");
+
     const fetchProducts = useCallback(async (signal: AbortSignal) => {
+        const key = `${isDev}|${query}`;
 
         setLoading(true);
         setError("");
 
         try {
-            const params = new URLSearchParams({
-                page: String(page),
-                limit: String(LIMIT),
-            });
-
-            if (search.trim()) params.set("search", search.trim());
-            // "Best sellers" chip filters by the flag, not a category.
-            if (category === BEST_SELLERS) params.set("bestSeller", "true");
-            else if (category) params.set("category", category);
-            if (inStock) params.set("inStock", "true");
-
-            if (priceRange === "under500") {
-                params.set("maxPrice", "499");
-            }
-
-            if (priceRange === "500-1000") {
-                params.set("minPrice", "500");
-                params.set("maxPrice", "1000");
-            }
-
-            if (priceRange === "over1000") {
-                params.set("minPrice", "1001");
-            }
-
             const response = await fetch(
-                `${API_URL}/product?${params.toString()}`,
+                `${API_URL}/product?${query}`,
                 // Dev accounts also get test products.
                 { signal, cache: "no-store", headers: devAuthHeader(isDev) }
             );
@@ -143,17 +125,24 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
             setProducts(data.products || []);
             setTotal(data.pagination?.total || 0);
             setTotalPages(data.pagination?.totalPages || 1);
+            shownKey.current = key;
         } catch (err) {
             if (err instanceof Error && err.name === "AbortError") return;
 
+            shownKey.current = "";
             console.error(err);
             setError("Unable to load products. Please try again.");
         } finally {
             if (!signal.aborted) setLoading(false);
         }
-    }, [page, search, category, priceRange, inStock, retry, isDev]);
+        // `retry` re-runs this after an error (shownKey was cleared).
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [query, retry, isDev]);
 
     useEffect(() => {
+        // Already showing this list (e.g. the server-loaded first page).
+        if (shownKey.current === `${isDev}|${query}`) return;
+
         const controller = new AbortController();
 
         const timeout = setTimeout(() => {
@@ -164,7 +153,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
             clearTimeout(timeout);
             controller.abort();
         };
-    }, [fetchProducts]);
+    }, [fetchProducts, isDev, query]);
 
     const visibleProducts = useMemo(() => {
         let result = [...products];
@@ -242,6 +231,12 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
     // Filters panel (category / price / availability / offers) removed:
     // categories are now the icon row above the products.
 
+    // Heading + intro for the selected category (in the server HTML too).
+    const header = shopHeading(category, (slug) => {
+        const match = storeCategories.find((item) => item.slug === slug);
+        return match ? match.title || categoryLabel(match.name) : undefined;
+    });
+
     return (
         <main className="min-h-screen bg-pale-gray">
             {/* Shop header */}
@@ -251,15 +246,23 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                         <p className="mb-3 text-sm text-slate-300">
                             <Link href="/">Home</Link>
                             <span className="mx-2">›</span>
-                            Shop
+                            {header.label ? (
+                                <>
+                                    <Link href="/shop">Shop</Link>
+                                    <span className="mx-2">›</span>
+                                    {header.label}
+                                </>
+                            ) : (
+                                "Shop"
+                            )}
                         </p>
 
                         <h1 className="font-heading text-3xl font-semibold uppercase md:text-4xl">
-                            Shop All Products
+                            {header.heading}
                         </h1>
 
-                        <p className="mt-2 text-sm text-slate-300 md:text-base">
-                            Condoms, lubricants and oral strips, delivered discreetly.
+                        <p className="mt-2 max-w-2xl text-sm text-slate-300 md:text-base">
+                            {header.intro}
                         </p>
                     </div>
 

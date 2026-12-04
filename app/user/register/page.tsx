@@ -229,9 +229,9 @@ export default function RegisterPage() {
                             />
                             <span>
                                 I agree to the{" "}
-                                <Link href="/terms" className="font-semibold text-success-green underline">Terms & Conditions</Link>{" "}
+                                <Link href="/policies/terms" className="font-semibold text-success-green underline">Terms & Conditions</Link>{" "}
                                 and{" "}
-                                <Link href="/privacy-policy" className="font-semibold text-success-green underline">Privacy Policy</Link>.
+                                <Link href="/policies/privacy" className="font-semibold text-success-green underline">Privacy Policy</Link>.
                             </span>
                         </label>
 

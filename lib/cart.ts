@@ -1,4 +1,5 @@
 import { flyToCart } from "@/lib/fly-to-cart";
+import { trackAddToCart } from "@/lib/analytics";
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
@@ -52,6 +53,17 @@ export async function addToCart(
     window.dispatchEvent(new Event("cart-updated"));
     // Parcel flies from the button to the navbar cart.
     flyToCart();
+
+    // GA4 add_to_cart (via GTM), with the product details from the returned cart.
+    const line = (data?.items as { productId?: { _id?: string; name?: string; price?: number; category?: string }; unitPrice?: number }[] | undefined)
+        ?.find((item) => item.productId?._id === productId);
+    trackAddToCart({
+        item_id: productId,
+        item_name: line?.productId?.name || productId,
+        item_category: line?.productId?.category,
+        price: Number(line?.unitPrice ?? line?.productId?.price ?? 0),
+        quantity,
+    });
 
     return data;
 }

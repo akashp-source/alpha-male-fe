@@ -46,7 +46,7 @@ export default function HeroBanner() {
                         Single Melt
                     </p>
                     <Link
-                        href="/products"
+                        href="/shop"
                         className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-xl border border-white/80 px-5 py-3 font-body text-sm font-semibold text-white transition hover:bg-white hover:text-brand-navy sm:mt-8 sm:px-7"
                     >
                         Explore the range <ArrowRight size={18} aria-hidden="true" />
