@@ -5,7 +5,7 @@ import { Minus, Plus } from "lucide-react";
 
 import AddToCartButton from "@/Components/Cart/AddToCartButton";
 import { calculateComboPricing, getBulkDiscountMinQuantity, getBulkDiscountPercent } from "@/lib/comboPricing";
-import { packOptions, type PackProduct } from "@/lib/packs";
+import { packOptions, packUnitsText, type PackProduct } from "@/lib/packs";
 
 const money = (value: number) => `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
@@ -38,6 +38,8 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
     const bulkOffer = appliedOffer?.type === "BULK_PERCENT" ? appliedOffer : null;
     const currentMrp = product.compareAtPrice ?? 0;
     const compare = Math.max(currentMrp, product.price) * selectedQuantity;
+    // What the customer gets, e.g. "20 strips" (admin → Pack sizes).
+    const unitsText = packUnitsText(product, selectedQuantity);
 
     return (
         <div className="@container space-y-2">
@@ -69,6 +71,9 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
                         <span aria-live="polite" aria-atomic="true" className="flex flex-col items-center justify-self-center leading-none text-brand-navy @min-[11rem]:items-start @min-[11rem]:justify-self-start">
                             <span className="font-heading text-[22px] font-semibold tabular-nums sm:text-2xl">{selectedQuantity}</span>{" "}
                             <span className="font-body text-[9px] font-semibold uppercase tracking-[0.12em] text-brand-navy-muted">{selectedQuantity === 1 ? "pack" : "packs"}</span>
+                            {unitsText && (
+                                <span className="mt-0.5 whitespace-nowrap font-body text-[10px] font-semibold text-brand-navy sm:text-[11px]">{unitsText}</span>
+                            )}
                         </span>
                     </div>
                     <button
