@@ -14,6 +14,7 @@ type Props = {
     tabIndex?: number;
     /** Icon size in px (default 10). */
     iconSize?: number;
+    showIcon?: boolean;
 };
 
 export default function AddToCartButton({
@@ -23,6 +24,7 @@ export default function AddToCartButton({
     label = "Add to cart",
     tabIndex,
     iconSize = 10,
+    showIcon = true,
 }: Props) {
     const [loading, setLoading] = useState(false);
     const [added, setAdded] = useState(false);
@@ -76,7 +78,7 @@ export default function AddToCartButton({
                     </>
                 ) : (
                     <>
-                        <ShoppingCart size={iconSize} />
+                        {showIcon && <ShoppingCart size={iconSize} aria-hidden="true" />}
                         {label}
                     </>
                 )}

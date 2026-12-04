@@ -10,7 +10,7 @@ import ProductCardName from "@/Components/ProductCardName";
 
 type BestSellerProduct = Pick<
     Product,
-    "_id" | "slug" | "name" | "price" | "images" | "category" | "stock" | "compareAtPrice" | "comboOffers"
+    "_id" | "slug" | "name" | "price" | "images" | "category" | "stock" | "compareAtPrice" | "comboOffers" | "bulkDiscountPercent"
 >;
 
 interface BestSellersProps {
@@ -73,9 +73,9 @@ function BestSellerCard({
             </div>
           </Link>
 
-            {/* Pack picker + price of the chosen pack + small Add button */}
+            {/* Pack picker and add-to-cart controls */}
             <div className="mt-auto px-1 pb-1 pt-2">
-                <CardPackBuy product={product} layout="inline" tabIndex={hidden ? -1 : undefined} />
+                <CardPackBuy product={product} tabIndex={hidden ? -1 : undefined} />
             </div>
         </div>
     );

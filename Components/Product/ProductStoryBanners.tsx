@@ -15,6 +15,7 @@ const StoryPointIcon = dynamic(() => import("@/Components/Product/StoryPointIcon
 
 // (The small circle marker for header points now lives inside the card badge.)
 import { canOptimizeImage } from "@/lib/image-hosts";
+import { pageAccentKey, pageThemeKey, pageThemeVars } from "@/lib/page-theme";
 import ShowcaseSlider from "@/Components/Product/ShowcaseSlider";
 
 import type { Product } from "@/types/product";
@@ -69,10 +70,13 @@ const THEME = {
         line: "border-brand-navy/15",
         number: "text-brand-navy/30",
     },
+    // Product page theme set to a colour code (admin): light or dark background.
+    custom: { section: "bg-(--page-bg) text-brand-navy", muted: "text-brand-navy-muted", line: "border-brand-navy/15", number: "text-brand-navy/30" },
+    customdark: { section: "bg-(--page-bg) text-white", muted: "text-white/70", line: "border-white/15", number: "text-white/35" },
 } as const;
 
 /** Dark backgrounds: white text, light buttons and pills. */
-const isDark = (theme?: string) => theme === "navy";
+const isDark = (theme?: string) => theme === "navy" || theme === "customdark";
 
 const themeOf = (banner: StoryBanner) => THEME[banner.theme as keyof typeof THEME] ?? THEME.light;
 
@@ -101,6 +105,16 @@ const ACCENTS = {
     deepteal: {
         light: { text: "text-accent-deepteal", bg: "bg-accent-deepteal", border: "border-accent-deepteal" },
         dark: { text: "text-accent-deepteal-light", bg: "bg-accent-deepteal-light", border: "border-accent-deepteal-light" },
+    },
+    // Dark brown (Boss pack).
+    brown: {
+        light: { text: "text-accent-brown", bg: "bg-accent-brown", border: "border-accent-brown" },
+        dark: { text: "text-accent-brown-light", bg: "bg-accent-brown-light", border: "border-accent-brown-light" },
+    },
+    // Product page accent set to a colour code (admin).
+    custom: {
+        light: { text: "text-(--page-accent)", bg: "bg-(--page-accent)", border: "border-(--page-accent)" },
+        dark: { text: "text-(--page-accent-light)", bg: "bg-(--page-accent-light)", border: "border-(--page-accent-light)" },
     },
 } as const;
 
@@ -1025,8 +1039,8 @@ export default function ProductStoryBanners({ header, banners = [], pageTheme = 
         .filter((banner) => banner?.title?.trim() && banner.isVisible !== false)
         .map((banner) => ({
             ...banner,
-            theme: banner.theme === "product" ? pageTheme || "light" : banner.theme,
-            accent: banner.accent === "product" ? pageAccent : banner.accent,
+            theme: banner.theme === "product" ? pageThemeKey(pageTheme) || "light" : banner.theme,
+            accent: banner.accent === "product" ? pageAccentKey(pageAccent) : banner.accent,
         }));
     if (!list.length) return null;
 
@@ -1141,7 +1155,8 @@ export default function ProductStoryBanners({ header, banners = [], pageTheme = 
     const firstTheme = themeOf(list[0]);
 
     return (
-        <div className="w-full">
+        // Custom page colours (colour codes) as CSS variables for the "custom" entries above.
+        <div className="w-full" style={pageThemeVars(pageTheme, pageAccent)}>
             {headerInOwnBand && (
                 // Own band: keeps the heading's bottom space so the cards (and their
                 // shadow) don't touch the carousel below. (Old: -mb-10 pulled it flush.)

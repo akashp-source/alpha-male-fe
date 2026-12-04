@@ -380,8 +380,8 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                             })}
                         </nav>
 
-                    {/* Products */}
-                    <div className="min-w-0">
+                    {/* Products: 3 per row on desktop, in a 980px column (comfortable card size). */}
+                    <div className="mx-auto min-w-0 max-w-[980px]">
                         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <p className="text-sm text-slate-600">
@@ -412,7 +412,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                         </div>
 
                         {loading ? (
-                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5">
                                 {Array.from({ length: 6 }).map((_, i) => (
                                     <div
                                         key={i}
@@ -453,7 +453,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                 </button>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+                            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 md:gap-5">
                                 {visibleProducts.map((product) => {
                                     const sale = discount(product);
                                     const image = product.images?.[0];
@@ -461,7 +461,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                     return (
                                         <article
                                             key={product._id}
-                                            className="group relative min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"
+                                            className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-olympus bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:rounded-2xl"
                                         >
                                             {sale > 0 && (
                                                 <span className="absolute left-3 top-3 z-10 rounded-full bg-brand-navy px-2.5 py-1 text-[10px] font-bold text-white md:text-xs">
@@ -473,10 +473,10 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                             {/* Fixed image area */}
                                             <Link
                                                 href={productHref(product)}
-                                                className="relative block aspect-square overflow-hidden bg-pale-gray p-4"
+                                                className="relative block aspect-[5/4] overflow-hidden bg-white"
                                             >
                                                 {image ? (
-                                                    <span className="absolute inset-3">
+                                                    <span className="absolute inset-2 sm:inset-3">
                                                         <Image
                                                             src={image}
                                                             alt={product.name}
@@ -494,19 +494,19 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                             </Link>
 
                                             {/* Details */}
-                                            <div className="p-3 md:p-4">
-                                                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 md:text-xs">
+                                            <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+                                                <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.12em] text-brand-navy-muted sm:text-xs sm:tracking-[0.16em]">
                                                     {product.category}
                                                 </p>
 
                                                 <Link href={productHref(product)}>
-                                                    <h3 className="min-h-10 text-xs font-semibold leading-snug text-brand-navy hover:text-success-green md:min-h-12 md:text-sm">
+                                                    <h3 className="block text-xs font-bold leading-4 text-brand-navy hover:underline sm:font-heading sm:text-sm sm:leading-5">
                                                         <ProductCardName name={product.name} />
                                                     </h3>
                                                 </Link>
 
                                                 {/* Pack picker + price of the chosen pack + Add to cart */}
-                                                <div className="mt-3">
+                                                <div className="mt-auto pt-2">
                                                     <CardPackBuy product={product} />
                                                 </div>
                                             </div>

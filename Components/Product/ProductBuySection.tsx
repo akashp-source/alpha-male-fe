@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Product } from "@/types/product";
@@ -46,6 +46,7 @@ import MarqueeText from "@/Components/MarqueeText";
 import FrequentlyBoughtAddOns, { fbtItemMrp, frequentlyBoughtAddOns } from "./FrequentlyBoughtAddOns";
 import AddOnSlider from "./AddOnSlider";
 import { useStoreCategories } from "@/lib/categories";
+import { isColourCode, pageAccentKey } from "@/lib/page-theme";
 import {
     Loader2,
     Minus,
@@ -60,6 +61,17 @@ import {
 } from "lucide-react";
 
 // Accent colours on white (AA), for the quick point icons.
+/** Accent colour for buttons and the pack selector (admin → Page theme → Accent). All dark enough for white text. */
+const BUY_ACCENT: Record<string, string> = {
+    rose: "var(--color-accent-rose)",
+    orange: "var(--color-accent-orange)",
+    gold: "var(--color-accent-gold-deep)",
+    emerald: "var(--color-accent-emerald)",
+    wine: "var(--color-accent-wine)",
+    deepteal: "var(--color-accent-deepteal)",
+    brown: "var(--color-accent-brown)",
+};
+
 const QUICK_POINT_ICON_COLOUR = {
     rose: "text-accent-rose",
     orange: "text-accent-orange",
@@ -67,6 +79,9 @@ const QUICK_POINT_ICON_COLOUR = {
     emerald: "text-accent-emerald",
     wine: "text-accent-wine",
     deepteal: "text-accent-deepteal",
+    brown: "text-accent-brown",
+    // Accent set to a colour code (admin): the --buy-accent variable.
+    custom: "text-(--buy-accent)",
 } as const;
 
 interface ProductBuySectionProps {
@@ -295,7 +310,7 @@ export default function ProductBuySection({
     const quickPoints = (product.quickPoints ?? []).filter((point) => point.trim());
     // Quick point icon: the product's accent colour (admin → Page theme), else the default green.
     const quickPointIconClass =
-        QUICK_POINT_ICON_COLOUR[product.pageAccent as keyof typeof QUICK_POINT_ICON_COLOUR] ?? "text-success-green";
+        QUICK_POINT_ICON_COLOUR[pageAccentKey(product.pageAccent) as keyof typeof QUICK_POINT_ICON_COLOUR] ?? "text-success-green";
 
     // Load suggestions shortly after the quantity settles.
     useEffect(() => {
@@ -531,6 +546,25 @@ export default function ProductBuySection({
     const anyPackSelected =
         packOptions.some((option) => option.quantity === quantity) || bulkActive;
 
+    // Stepper hint: the next pack tier (combo or bulk) and what it saves on top.
+    const tierQuantities = [
+        ...packOptions.map((option) => option.quantity),
+        ...(bulkPercent > 0 ? [bulkMinQuantity] : []),
+    ]
+        .filter((tier) => tier <= product.stock)
+        .sort((x, y) => x - y);
+    const nextTier = tierQuantities.find((tier) => tier > quantity);
+    const nextTierSavings = nextTier
+        ? Math.round((totalPrice + (nextTier - quantity) * product.price - calculateComboPricing(product, nextTier).total) * 100) / 100
+        : 0;
+    const packHint = bulkActive
+        ? `${bulkPercent}% off applied to every pack`
+        : nextTier && nextTierSavings > 0
+            ? `Stack ${nextTier - quantity} more & save ${formatPrice(nextTierSavings)} extra`
+            : "Best price for this pack";
+    // Pack stack beside the number: one filled layer per pack (up to 5).
+    const STACK_LAYERS = 5;
+
     // Trust bar under the buy section (licence number from admin, when set).
     // Replaced on the page by the "Our standard" section (Components/OurStandard.tsx);
     // kept for reference with the commented-out markup below.
@@ -547,11 +581,20 @@ export default function ProductBuySection({
         { title: "COD or prepaid", text: `Extra ${ONLINE_PAYMENT_DISCOUNT_PERCENT}% off when you pay online` },
     ];
 
-    const sectionLabel = "font-body text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-navy";
+    // Buttons, pack selector and pack tag lines in the product's accent colour
+    // (admin → Page theme → Accent); brand navy when none is set. Used through
+    // the --buy-accent CSS variable (classes like bg-(--buy-accent)).
+    const accentStyle = {
+        "--buy-accent": isColourCode(product.pageAccent)
+            ? product.pageAccent
+            : BUY_ACCENT[product.pageAccent ?? ""] ?? "var(--color-brand-navy)",
+    } as CSSProperties;
+    // Section labels ("Choose pack"...) in the product's accent colour, when set.
+    const sectionLabel = `font-body text-[11px] font-semibold uppercase tracking-[0.18em] ${QUICK_POINT_ICON_COLOUR[pageAccentKey(product.pageAccent) as keyof typeof QUICK_POINT_ICON_COLOUR] ?? "text-brand-navy"}`;
 
     return (
         // id="buy": story banner buttons scroll back here.
-        <section id="buy" className="w-full scroll-mt-20 bg-white text-brand-navy">
+        <section id="buy" style={accentStyle} className="w-full scroll-mt-20 bg-white text-brand-navy">
             <div className="pdp-container py-4 sm:py-5 lg:py-4">
 
                 {/* Breadcrumb */}
@@ -704,7 +747,7 @@ export default function ProductBuySection({
                                             <div
                                                 key={option._id}
                                                 aria-current="true"
-                                                className="min-w-0 rounded-lg border border-brand-navy bg-brand-navy px-3 py-2 text-white max-sm:px-2.5 max-sm:py-1.5"
+                                                className="min-w-0 rounded-lg border border-(--buy-accent) bg-(--buy-accent) px-3 py-2 text-white max-sm:px-2.5 max-sm:py-1.5"
                                             >
                                                 {body}
                                             </div>
@@ -713,7 +756,7 @@ export default function ProductBuySection({
                                                 key={option._id}
                                                 href={`/products/${option.slug || option._id}`}
                                                 onClick={() => rememberStrengthOrder(option._id)}
-                                                className="min-w-0 rounded-lg border border-olympus bg-white px-3 py-2 text-brand-navy transition hover:border-brand-navy max-sm:px-2.5 max-sm:py-1.5"
+                                                className="min-w-0 rounded-lg border border-olympus bg-white px-3 py-2 text-brand-navy transition hover:border-(--buy-accent) max-sm:px-2.5 max-sm:py-1.5"
                                             >
                                                 {body}
                                             </Link>
@@ -738,103 +781,131 @@ export default function ProductBuySection({
                             </div>
                         )}
 
-                        {/* Choose pack */}
+                        {/* Choose pack: stepper (any quantity), savings hint, then the pack tiers. */}
                         <div className="mt-4">
                             <p id="choose-pack-heading" className={sectionLabel}>Choose pack</p>
 
-                            <div
-                                role="radiogroup"
-                                aria-labelledby="choose-pack-heading"
-                                onKeyDown={handleOfferKeyDown}
-                                className="mt-2 space-y-2"
-                            >
-                                {packOptions.map((option, index) => {
-                                    const isSelected = quantity === option.quantity;
-                                    const regularPrice = unitMrp * option.quantity;
-                                    const optionSavings = Math.max(0, regularPrice - option.price);
-                                    const exceedsStock = option.quantity > product.stock;
-                                    const packsText = `${option.quantity} ${option.quantity === 1 ? "pack" : "packs"}`;
-                                    const unitsText = packUnits && unitLabel
-                                        ? ` · ${option.quantity * packUnits} ${unitLabel}`
-                                        : "";
-                                    const subText =
-                                        perUnitText(option.price, option.quantity) ||
-                                        option.description?.trim() ||
-                                        "";
-
-                                    return (
-                                        <button
-                                            type="button"
-                                            key={option.quantity}
-                                            role="radio"
-                                            aria-checked={isSelected}
-                                            tabIndex={isSelected || (!anyPackSelected && index === 0) ? 0 : -1}
-                                            disabled={exceedsStock}
-                                            onClick={() => setQuantity(option.quantity)}
-                                            className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition sm:px-4 ${isSelected
-                                                ? "border-brand-navy bg-white ring-1 ring-brand-navy"
-                                                : "border-olympus bg-white hover:border-brand-navy"
-                                                } disabled:cursor-not-allowed disabled:opacity-40`}
-                                        >
-                                            <span className="min-w-0">
-                                                <span className="flex flex-wrap items-center gap-2 font-body text-sm font-semibold">
-                                                    {option.title?.trim() || `${packsText}${unitsText}`}
-                                                    {option.badge && (
-                                                        <span className="rounded-full bg-brand-navy px-2 py-0.5 font-body text-[10px] font-semibold text-white">
-                                                            {option.badge}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                                {subText && (
-                                                    <span className="mt-0.5 block font-body text-xs text-brand-navy-muted">
-                                                        {subText}
-                                                    </span>
-                                                )}
-                                            </span>
-
-                                            <span className="shrink-0 text-right">
-                                                <span className="block font-body text-sm font-bold">
-                                                    {formatPrice(option.price)}
-                                                </span>
-                                                {optionSavings > 0 && (
-                                                    <span className="block font-body text-xs font-semibold text-success-green">
-                                                        Save {formatPrice(optionSavings)}
-                                                    </span>
-                                                )}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-
-                                {/* Bulk percent off above the largest combo */}
-                                {bulkPercent > 0 && (
+                            <div className="mt-2 rounded-2xl border border-olympus bg-white p-3 sm:p-4">
+                                {/* Stepper: fixed widths, so 1 -> 2 -> 10 only changes the content. */}
+                                <div role="group" aria-label="Pack quantity" className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
                                     <button
                                         type="button"
-                                        role="radio"
-                                        aria-checked={bulkActive}
-                                        tabIndex={bulkActive ? 0 : -1}
-                                        disabled={bulkMinQuantity > product.stock}
-                                        onClick={() => setQuantity(bulkMinQuantity)}
-                                        className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition sm:px-4 ${bulkActive
-                                            ? "border-brand-navy bg-white ring-1 ring-brand-navy"
-                                            : "border-olympus bg-white hover:border-brand-navy"
-                                            } disabled:cursor-not-allowed disabled:opacity-40`}
+                                        onClick={() => updateQuantity(quantity - 1)}
+                                        disabled={outOfStock || quantity <= 1}
+                                        aria-label="Remove one pack"
+                                        className="grid size-11 place-items-center rounded-full border border-brand-navy-muted/50 bg-white text-(--buy-accent) transition-colors enabled:hover:border-(--buy-accent) disabled:opacity-40 sm:size-12"
                                     >
-                                        <span className="min-w-0">
-                                            <span className="block font-body text-sm font-semibold">
-                                                {bulkMinQuantity}+ packs
-                                            </span>
-                                            <span className="mt-0.5 block font-body text-xs text-brand-navy-muted">
-                                                {bulkActive ? `Applied to ${quantity} packs` : "On every pack"}
-                                            </span>
-                                        </span>
-                                        <span className="shrink-0 font-body text-sm font-bold text-success-green">
-                                            {bulkPercent}% off
-                                        </span>
+                                        <Minus size={18} aria-hidden="true" />
                                     </button>
-                                )}
-                            </div>
 
+                                    {/* Stack ends and number starts at the exact middle. */}
+                                    <div className="grid grid-cols-2 items-center gap-3">
+                                        <span aria-hidden="true" className="flex w-10 flex-col-reverse gap-1 justify-self-end sm:w-12">
+                                            {Array.from({ length: STACK_LAYERS }, (_, layer) => (
+                                                <span
+                                                    key={layer}
+                                                    className={`h-2 w-full rounded-[3px] transition-colors sm:h-2.5 ${layer < quantity
+                                                        ? "bg-(--buy-accent)"
+                                                        : "border border-dashed border-brand-navy-muted/60"
+                                                        }`}
+                                                />
+                                            ))}
+                                        </span>
+                                        <span aria-live="polite" aria-atomic="true" className="flex flex-col items-start justify-self-start leading-none text-brand-navy">
+                                            <span className="font-heading text-4xl font-semibold tabular-nums text-(--buy-accent) sm:text-[44px]">{quantity}</span>
+                                            <span className="mt-1 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-navy-muted">
+                                                {quantity === 1 ? "pack" : "packs"}
+                                            </span>
+                                        </span>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => updateQuantity(quantity + 1)}
+                                        disabled={outOfStock || quantity >= product.stock}
+                                        aria-label="Add one more pack"
+                                        className="grid size-11 place-items-center rounded-full bg-(--buy-accent) text-white transition enabled:hover:brightness-110 disabled:opacity-40 sm:size-12"
+                                    >
+                                        <Plus size={18} aria-hidden="true" />
+                                    </button>
+                                </div>
+
+                                {/* Savings hint (same height whatever it says). */}
+                                <p aria-live="polite" className="mt-3 flex min-h-10 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--buy-accent)_10%,white)] px-3 py-2 text-center font-body text-xs font-semibold text-(--buy-accent) sm:text-sm">
+                                    {packHint}
+                                </p>
+
+                                {/* Pack tiers */}
+                                <div
+                                    role="radiogroup"
+                                    aria-labelledby="choose-pack-heading"
+                                    onKeyDown={handleOfferKeyDown}
+                                    className="mt-3 grid grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none"
+                                >
+                                    {packOptions.map((option, index) => {
+                                        const isSelected = quantity === option.quantity;
+                                        const optionSavings = Math.max(0, unitMrp * option.quantity - option.price);
+                                        const exceedsStock = option.quantity > product.stock;
+                                        const packsText = `${option.quantity} ${option.quantity === 1 ? "pack" : "packs"}`;
+                                        const caption =
+                                            option.badge?.trim() ||
+                                            (option.quantity === 1 ? "Try it" : optionSavings > 0 ? `Save ${formatPrice(optionSavings)}` : "");
+                                        const detail = [
+                                            option.title?.trim(),
+                                            packUnits && unitLabel ? `${option.quantity * packUnits} ${unitLabel}` : "",
+                                            perUnitText(option.price, option.quantity),
+                                            option.description?.trim(),
+                                        ].filter(Boolean).join(" · ");
+
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={option.quantity}
+                                                role="radio"
+                                                aria-checked={isSelected}
+                                                aria-label={`${packsText}, ${formatPrice(option.price)}${caption ? `, ${caption}` : ""}`}
+                                                title={detail || undefined}
+                                                tabIndex={isSelected || (!anyPackSelected && index === 0) ? 0 : -1}
+                                                disabled={exceedsStock}
+                                                onClick={() => setQuantity(option.quantity)}
+                                                className={`flex min-w-0 flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center font-body leading-tight transition disabled:cursor-not-allowed disabled:opacity-40 ${isSelected
+                                                    ? "border-(--buy-accent) bg-(--buy-accent) text-white"
+                                                    : "border-olympus bg-white text-brand-navy enabled:hover:border-(--buy-accent)"
+                                                    }`}
+                                            >
+                                                <span className="text-sm font-bold">{packsText}</span>
+                                                <span className="mt-0.5 text-sm">{formatPrice(option.price)}</span>
+                                                <span className={`mt-1 min-h-[1.25em] truncate text-[10px] font-bold uppercase tracking-[0.08em] ${isSelected ? "text-white/80" : "text-(--buy-accent)"}`}>
+                                                    {caption}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+
+                                    {/* Bulk percent off above the largest combo */}
+                                    {bulkPercent > 0 && (
+                                        <button
+                                            type="button"
+                                            role="radio"
+                                            aria-checked={bulkActive}
+                                            aria-label={`${bulkMinQuantity} or more packs, ${bulkPercent}% off every pack`}
+                                            tabIndex={bulkActive ? 0 : -1}
+                                            disabled={bulkMinQuantity > product.stock}
+                                            onClick={() => setQuantity(bulkMinQuantity)}
+                                            className={`flex min-w-0 flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center font-body leading-tight transition disabled:cursor-not-allowed disabled:opacity-40 ${bulkActive
+                                                ? "border-(--buy-accent) bg-(--buy-accent) text-white"
+                                                : "border-olympus bg-white text-brand-navy enabled:hover:border-(--buy-accent)"
+                                                }`}
+                                        >
+                                            <span className="text-sm font-bold">{bulkMinQuantity}+ packs</span>
+                                            <span className="mt-0.5 text-sm">{bulkPercent}% off</span>
+                                            <span className={`mt-1 min-h-[1.25em] truncate text-[10px] font-bold uppercase tracking-[0.08em] ${bulkActive ? "text-white/80" : "text-(--buy-accent)"}`}>
+                                                {bulkActive ? `On ${quantity} packs` : "Every pack"}
+                                            </span>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
 
                         {/* Pack sizes: cheaper mix / better-value pack for this quantity */}
@@ -939,7 +1010,7 @@ export default function ProductBuySection({
                             reached; white background so the content behind is hidden. */}
                         <div
                             ref={buyButtonsRef}
-                            className="sticky bottom-0 z-20 -mx-1 mt-3 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2 bg-white px-1 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_16px_-12px_rgba(33,46,73,0.25)] sm:gap-3"
+                            className={`sticky bottom-0 z-20 -mx-1 mt-3 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2 bg-white px-1 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_16px_-12px_rgba(33,46,73,0.25)] sm:gap-3`}
                         >
                             {/* Quantity selector, always beside the buttons (as in the sticky bar) */}
                             <StickyQuantityStepper
@@ -953,7 +1024,7 @@ export default function ProductBuySection({
                                 type="button"
                                 disabled={outOfStock || pending !== null || planPending !== null}
                                 onClick={handleAddToCart}
-                                className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-brand-navy bg-white px-2 font-body text-sm font-semibold text-brand-navy transition sm:px-3 hover:bg-pale-gray disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-(--buy-accent) bg-white px-2 font-body text-sm font-semibold text-(--buy-accent) transition sm:px-3 hover:bg-pale-gray disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {pending === "cart" ? (
                                     <Loader2 size={16} className="animate-spin" />
@@ -967,7 +1038,7 @@ export default function ProductBuySection({
                                 type="button"
                                 disabled={outOfStock || pending !== null}
                                 onClick={handleBuyNow}
-                                className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-brand-navy bg-brand-navy px-2 font-body text-sm font-semibold text-white transition sm:px-3 hover:border-[#14284d] hover:bg-[#14284d] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-(--buy-accent) bg-(--buy-accent) px-2 font-body text-sm font-semibold text-white transition sm:px-3 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {pending === "buy" ? (
                                     <Loader2 size={16} className="animate-spin" />
@@ -1039,6 +1110,7 @@ export default function ProductBuySection({
             <div
                 aria-hidden={!showStickyBar}
                 inert={!showStickyBar}
+                style={accentStyle}
                 className={`fixed inset-x-0 bottom-0 z-40 border-t border-olympus bg-white/95 shadow-[0_-8px_24px_rgba(33,46,73,0.12)] backdrop-blur transition-transform duration-300 ${showStickyBar ? "translate-y-0" : "translate-y-full"}`}
             >
                 <div className="pdp-container flex items-center gap-3 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
@@ -1063,7 +1135,7 @@ export default function ProductBuySection({
                             type="button"
                             disabled={outOfStock || pending !== null || planPending !== null}
                             onClick={handleAddToCart}
-                            className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-brand-navy bg-white px-2 font-body text-sm font-semibold text-brand-navy transition sm:px-3 hover:bg-pale-gray disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-(--buy-accent) bg-white px-2 font-body text-sm font-semibold text-(--buy-accent) transition sm:px-3 hover:bg-pale-gray disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {pending === "cart" ? <Loader2 size={16} className="animate-spin" /> : <ShoppingBag size={16} className="max-sm:hidden" />}
                             {pending === "cart" ? "Adding..." : outOfStock ? "Out of stock" : "Add to cart"}
@@ -1072,7 +1144,7 @@ export default function ProductBuySection({
                             type="button"
                             disabled={outOfStock || pending !== null}
                             onClick={handleBuyNow}
-                            className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-brand-navy bg-brand-navy px-2 font-body text-sm font-semibold text-white transition sm:px-3 hover:border-[#14284d] hover:bg-[#14284d] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-(--buy-accent) bg-(--buy-accent) px-2 font-body text-sm font-semibold text-white transition sm:px-3 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {pending === "buy" ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} className="max-sm:hidden" />}
                             {pending === "buy" ? "Please wait..." : "Buy now"}

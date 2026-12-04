@@ -21,7 +21,8 @@ type Props = { products: Product[]; total?: number };
 type PriceFilter = "all" | "under500" | "500-1000" | "over1000";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 const PAGE_SIZE = 12;
-const productGridClass = "grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+// Desktop: 3 cards per row, in a 980px column so the cards stay a comfortable size.
+const productGridClass = "grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 md:gap-5";
 
 const money = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
@@ -113,7 +114,7 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
 
     return (
         <section className="bg-white px-4 py-8 text-brand-navy sm:px-6 sm:py-12 lg:px-8">
-            <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-[980px]">
                 <div className="mb-4 text-center sm:mb-6">
                     <h2 className="text-2xl sm:text-4xl">Shop our products</h2>
                     <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-brand-navy-muted sm:text-sm">Find the right essentials for your confidence, comfort and wellbeing.</p>
@@ -272,14 +273,13 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                             {visibleProducts.map((product) => {
                                 return <article key={product._id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-olympus bg-white shadow-sm transition-shadow hover:shadow-lg sm:rounded-2xl">
                                     {/* Image opens the product page (same link as the name; skipped by keyboard / screen readers to avoid a duplicate). */}
-                                    <Link href={productHref(product)} tabIndex={-1} aria-hidden="true" className="relative flex aspect-[5/4] items-center justify-center bg-pale-gray">
+                                    <Link href={productHref(product)} tabIndex={-1} aria-hidden="true" className="relative flex aspect-[5/4] items-center justify-center bg-white">
                                         {product.images?.[0] ? <span className="absolute inset-2 sm:inset-3"><Image src={product.images[0]} alt={product.name} fill sizes="(min-width: 1280px) 250px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="rounded-lg object-contain" unoptimized={!canOptimizeImage(product.images[0])} /></span> : <ShoppingBag className="h-9 w-9 text-brand-navy-muted sm:h-12 sm:w-12" />}
                                     </Link>
                                     <div className="flex flex-1 flex-col p-2.5 sm:p-3">
                                         <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.12em] text-brand-navy-muted sm:text-xs sm:tracking-[0.16em]">{categoryName(product.category)}</p>
-                                        {/* Always 2 lines tall (min-h = 2 x line height), so one-line names
-                                            take the same space as two-line ones and prices line up. */}
-                                        <Link href={productHref(product)} className="block min-h-8 text-xs font-bold leading-4 hover:underline sm:min-h-10 sm:font-heading sm:text-sm sm:leading-5"><ProductCardName name={product.name} /></Link>
+                                        {/* One line, cut with "…" (ProductCardName). */}
+                                        <Link href={productHref(product)} className="block text-xs font-bold leading-4 hover:underline sm:font-heading sm:text-sm sm:leading-5"><ProductCardName name={product.name} /></Link>
                                         {/* Pack picker + price of the chosen pack + Add to cart (same as /shop) */}
                                         <div className="mt-auto pt-2">
                                             <CardPackBuy product={product} />

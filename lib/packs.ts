@@ -8,6 +8,7 @@ export type PackProduct = {
     stock: number;
     category?: string;
     comboOffers?: { quantity: number; offerPrice: number; badge?: string }[];
+    bulkDiscountPercent?: number | null;
 };
 
 export type PackOptionLite = { quantity: number; price: number; badge?: string };
