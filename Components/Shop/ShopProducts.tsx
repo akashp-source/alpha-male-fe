@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { canOptimizeImage } from "@/lib/image-hosts";
 import Link from "next/link";
-import { LayoutGrid, Loader2, Search, ShoppingCart, Star } from "lucide-react";
+import { Loader2, Search, ShoppingCart } from "lucide-react";
 import CardPackBuy from "../Cart/CardPackBuy";
+import CategoryTile, { TILE_CLASS } from "./CategoryTile";
 import { categoryLabel, useStoreCategoryData } from "@/lib/categories";
 import { devAuthHeader, useIsDev } from "@/lib/dev-access";
 import { productHref } from "@/lib/productUrl";
@@ -347,9 +348,9 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
             {/* Main content */}
             <section className="mx-auto max-w-[1320px] px-4 py-7 md:px-6 lg:px-8 lg:py-9">
                 <div>
-                    {/* Shop by category: round icons (phones: swipe the row) */}
+                    {/* Shop by category: picture tiles (phones: swipe the row) */}
                     {/* All products, Best sellers (icons set in admin → Categories → Shop page icons), then each category */}
-                    <nav aria-label="Shop by category" className="no-scrollbar -mx-4 mb-7 flex gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:gap-5 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
+                    <nav aria-label="Shop by category" className="no-scrollbar -mx-4 mb-7 flex gap-2.5 overflow-x-auto px-4 pb-3 pt-2 sm:gap-4 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
                             {[
                                 { value: "", label: "All products", image: shopIcons.allProducts },
                                 { value: BEST_SELLERS, label: "Best sellers", image: shopIcons.bestSellers },
@@ -362,36 +363,18 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
                                         key={item.value || "all"}
                                         type="button"
                                         aria-pressed={selected}
+                                        aria-label={item.label}
                                         onClick={() => changeFilter(() => setCategory(item.value))}
                                         // Pops up from below, one after another (70ms apart).
                                         style={{ animationDelay: `${index * 70}ms` }}
-                                        className="category-pop group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center outline-none sm:w-24"
+                                        className={TILE_CLASS}
                                     >
-                                        <span
-                                            className={`relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-2 ring-offset-2 ring-offset-pale-gray transition group-hover:shadow-md group-focus-visible:ring-brand-navy sm:h-20 sm:w-20 ${selected ? "ring-brand-navy" : "ring-transparent group-hover:ring-brand-navy/30"}`}
-                                        >
-                                            {item.image ? (
-                                                <Image
-                                                    src={item.image}
-                                                    alt=""
-                                                    fill
-                                                    sizes="80px"
-                                                    unoptimized={!canOptimizeImage(item.image)}
-                                                    className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-                                                />
-                                            ) : item.value === "" ? (
-                                                <LayoutGrid aria-hidden="true" size={26} className="text-brand-navy" />
-                                            ) : item.value === BEST_SELLERS ? (
-                                                <Star aria-hidden="true" size={26} className="fill-accent-amber text-accent-amber-dark" />
-                                            ) : (
-                                                <span aria-hidden="true" className="font-heading text-xl font-semibold text-brand-navy sm:text-2xl">
-                                                    {item.label.charAt(0)}
-                                                </span>
-                                            )}
-                                        </span>
-                                        <span className={`line-clamp-2 font-body text-xs leading-tight sm:text-sm ${selected ? "font-semibold text-brand-navy" : "text-brand-navy-muted group-hover:text-brand-navy"}`}>
-                                            {item.label}
-                                        </span>
+                                        <CategoryTile
+                                            label={item.label}
+                                            image={item.image}
+                                            fallback={item.value === "" ? "all" : item.value === BEST_SELLERS ? "best" : "initial"}
+                                            selected={selected}
+                                        />
                                     </button>
                                 );
                             })}
