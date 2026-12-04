@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 // import FooterPage from "@/Components/Footer"; (replaced by FooterV2 in app/layout.tsx)
 import Image from "next/image";
@@ -203,11 +204,12 @@ function ContactDetails() {
     );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Return & Refund Policy",
     description:
         "When you can return an Alpha Male product, how to report damaged or incorrect items, and how refunds are issued.",
-};
+    path: "/policies/returns",
+});
 
 export default function ReturnRefundPolicyPage() {
     return (

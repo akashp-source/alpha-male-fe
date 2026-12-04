@@ -8,7 +8,7 @@ import { BLOG_THEME_OPTIONS, blogTheme, categoryLabel } from "@/Components/Blog/
 import ReadingProgress from "@/Components/Blog/ReadingProgress";
 import Navbar from "@/Components/Home/NavBar";
 import { getBlogArticle, type BlogArticle } from "@/lib/blog-api";
-import { absoluteUrl, jsonLdString, SITE_LOGO, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, jsonLdString, shareImage, SITE_LOGO, SITE_NAME } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,6 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         keywords: post.seo?.keywords || post.tags?.join(", ") || undefined,
         alternates: { canonical: url },
         openGraph: {
+            // Child openGraph replaces the root one, so repeat the site fields.
+            siteName: SITE_NAME,
+            locale: "en_IN",
             title,
             description: description(post),
             type: "article",
@@ -36,9 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             publishedTime: post.publishedAt || undefined,
             modifiedTime: post.updatedAt || undefined,
             authors: post.authorName ? [post.authorName] : undefined,
-            images: image ? [{ url: image }] : undefined,
+            images: [image ? { url: image } : shareImage(post.title)],
         },
-        twitter: { card: image ? "summary_large_image" : "summary", title, description: description(post), images: image ? [image] : undefined },
+        twitter: { card: "summary_large_image", title, description: description(post), images: [image || shareImage(post.title).url] },
     };
 }
 

@@ -7,6 +7,7 @@ import Navbar from "@/Components/Home/NavBar";
 import CampaignView from "@/Components/Campaign/CampaignView";
 import { normalizeCampaign } from "@/Components/Campaign/config";
 import { getPublicCampaign } from "@/lib/campaign-server";
+import { shareImage } from "@/lib/seo";
 
 // Public page: no login. Example URL with tracking:
 //   /campaign/bold-s-offer?utm_source=instagram&utm_medium=story&utm_campaign=bold-s-offer
@@ -34,17 +35,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         keywords: campaign.seo?.keywords || undefined,
         alternates: { canonical: `/campaign/${campaign.slug}` },
         openGraph: {
+            // Child openGraph replaces the root one, so repeat the site fields.
+            siteName: "Alpha Male",
+            locale: "en_IN",
             title,
             description,
             type: "website",
             url: `/campaign/${campaign.slug}`,
-            images: image ? [{ url: image }] : undefined,
+            images: [image ? { url: image } : shareImage(campaign.name)],
         },
         twitter: {
-            card: image ? "summary_large_image" : "summary",
+            card: "summary_large_image",
             title,
             description,
-            images: image ? [image] : undefined,
+            images: [image || shareImage(campaign.name).url],
         },
     };
 }

@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 // import FooterPage from "@/Components/Footer"; (replaced by FooterV2 in app/layout.tsx)
 import Image from "next/image";
@@ -83,11 +84,12 @@ function ContactLink({
     );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Privacy Policy",
     description:
         "How Alpha Male collects, uses, stores and protects your personal information when you shop with us.",
-};
+    path: "/policies/privacy",
+});
 
 export default function PrivacyPolicyPage() {
     return (

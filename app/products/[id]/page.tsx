@@ -9,7 +9,7 @@ import ProductPageView from "@/Components/Product/ProductPageView";
 import CategoryPageLoader from "@/Components/Product/CategoryPageLoader";
 import { productHref } from "@/lib/productUrl";
 import { getProduct } from "@/lib/product-api";
-import { CATEGORY_SEO, SITE_NAME, SITE_URL, absoluteUrl, jsonLdString } from "@/lib/seo";
+import { CATEGORY_SEO, SITE_NAME, SITE_URL, absoluteUrl, jsonLdString, shareImage } from "@/lib/seo";
 
 /** Short arrival loader per product family (files in public/images/loader). null = none. */
 function pageLoaderFor(product: Product) {
@@ -173,7 +173,14 @@ export async function generateMetadata({
             url,
             title,
             description,
-            ...(image ? { images: [{ url: image, alt: product.name }] } : {}),
+            // No product photo: the share card with the product name.
+            images: [image ? { url: image, alt: product.name } : shareImage(product.name)],
+        },
+        twitter: {
+            card: "summary_large_image",
+            title,
+            description,
+            images: [image || shareImage(product.name).url],
         },
     };
 }

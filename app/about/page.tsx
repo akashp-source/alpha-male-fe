@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { FlaskConical, HeartHandshake, PackageCheck, ShieldCheck } from "lucide-react";
@@ -6,11 +7,12 @@ import { FlaskConical, HeartHandshake, PackageCheck, ShieldCheck } from "lucide-
 import Navbar from "@/Components/Home/NavBar";
 import OurStandard from "@/Components/OurStandard";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "About Us",
     description:
         "Alpha Male is a premium men's wellness brand for performance, intimacy care and daily wellness: science-backed products, held to a higher standard and delivered discreetly.",
-};
+    path: "/about",
+});
 
 /** The range: every part of a man's wellness, not just one product. */
 const range = [
