@@ -9,7 +9,23 @@ export type PackProduct = {
     category?: string;
     comboOffers?: { quantity: number; offerPrice: number; badge?: string }[];
     bulkDiscountPercent?: number | null;
+    // Units in one pack (admin → Pack sizes), e.g. { units: 10, unitLabel: "strips" }.
+    packSizing?: { units?: number | null; unitLabel?: string | null } | null;
 };
+
+/**
+ * What the customer gets for `packs` packs, e.g. "20 strips" or "1 condom";
+ * "" when the product has no units per pack set in admin.
+ */
+export function packUnitsText(product: Pick<PackProduct, "packSizing">, packs: number): string {
+    const units = Number(product.packSizing?.units);
+    const label = product.packSizing?.unitLabel?.trim() ?? "";
+    if (!Number.isInteger(units) || units < 1 || !label || packs < 1) return "";
+    const total = units * packs;
+    // "strips" -> "strip" for a single unit.
+    const name = total === 1 && /[^s]s$/i.test(label) ? label.slice(0, -1) : label;
+    return `${total} ${name}`;
+}
 
 export type PackOptionLite = { quantity: number; price: number; badge?: string };
 

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Product } from "@/types/product";
 import { addToCart } from "@/lib/cart";
-import { defaultPackQuantity } from "@/lib/packs";
+import { defaultPackQuantity, packUnitsText } from "@/lib/packs";
 import {
     calculateComboPricing,
     getBulkDiscountMinQuantity,
@@ -557,11 +557,15 @@ export default function ProductBuySection({
     const nextTierSavings = nextTier
         ? Math.round((totalPrice + (nextTier - quantity) * product.price - calculateComboPricing(product, nextTier).total) * 100) / 100
         : 0;
+    const nextTierUnits = nextTier ? packUnitsText(product, nextTier) : "";
     const packHint = bulkActive
-        ? `${bulkPercent}% off applied to every pack`
+        ? `Bulk unlocked · ${bulkPercent}% off every pack`
         : nextTier && nextTierSavings > 0
-            ? `Stack ${nextTier - quantity} more & save ${formatPrice(nextTierSavings)} extra`
+            ? `Stack ${nextTier - quantity} more${nextTierUnits ? ` → ${nextTierUnits}` : ""} & save ${formatPrice(nextTierSavings)} extra`
             : "Best price for this pack";
+    // What the selection gives, e.g. "20 strips" (admin → Pack sizes); "" when not set.
+    const selectedUnits = packUnitsText(product, quantity);
+    const packsLabel = `${quantity} ${quantity === 1 ? "pack" : "packs"}`;
     // Pack stack beside the number: one filled layer per pack (up to 5).
     const STACK_LAYERS = 5;
 
@@ -812,10 +816,18 @@ export default function ProductBuySection({
                                             ))}
                                         </span>
                                         <span aria-live="polite" aria-atomic="true" className="flex flex-col items-start justify-self-start leading-none text-brand-navy">
-                                            <span className="font-heading text-4xl font-semibold tabular-nums text-(--buy-accent) sm:text-[44px]">{quantity}</span>
-                                            <span className="mt-1 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-navy-muted">
-                                                {quantity === 1 ? "pack" : "packs"}
+                                            <span className="flex items-baseline gap-2">
+                                                <span className="font-heading text-4xl font-semibold tabular-nums text-(--buy-accent) sm:text-5xl">{quantity}</span>
+                                                <span className="font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-navy-muted">
+                                                    {quantity === 1 ? "pack" : "packs"}
+                                                </span>
                                             </span>
+                                            {/* What the customer gets (admin → Pack sizes). */}
+                                            {selectedUnits && (
+                                                <span className="mt-1.5 whitespace-nowrap rounded-full bg-[color-mix(in_srgb,var(--buy-accent)_10%,white)] px-3 py-1 font-body text-xs font-semibold text-(--buy-accent) sm:text-sm">
+                                                    = {selectedUnits}
+                                                </span>
+                                            )}
                                         </span>
                                     </div>
 
@@ -840,7 +852,7 @@ export default function ProductBuySection({
                                     role="radiogroup"
                                     aria-labelledby="choose-pack-heading"
                                     onKeyDown={handleOfferKeyDown}
-                                    className="mt-3 grid grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none"
+                                    className="mt-3 grid grid-cols-2 gap-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none"
                                 >
                                     {packOptions.map((option, index) => {
                                         const isSelected = quantity === option.quantity;
@@ -874,6 +886,11 @@ export default function ProductBuySection({
                                                     }`}
                                             >
                                                 <span className="text-sm font-bold">{packsText}</span>
+                                                {packUnitsText(product, option.quantity) && (
+                                                    <span className={`text-[11px] font-semibold ${isSelected ? "text-white/85" : "text-brand-navy-muted"}`}>
+                                                        {packUnitsText(product, option.quantity)}
+                                                    </span>
+                                                )}
                                                 <span className="mt-0.5 text-sm">{formatPrice(option.price)}</span>
                                                 <span className={`mt-1 min-h-[1.25em] truncate text-[10px] font-bold uppercase tracking-[0.08em] ${isSelected ? "text-white/80" : "text-(--buy-accent)"}`}>
                                                     {caption}
@@ -898,6 +915,11 @@ export default function ProductBuySection({
                                                 }`}
                                         >
                                             <span className="text-sm font-bold">{bulkMinQuantity}+ packs</span>
+                                            {packUnitsText(product, bulkMinQuantity) && (
+                                                <span className={`text-[11px] font-semibold ${bulkActive ? "text-white/85" : "text-brand-navy-muted"}`}>
+                                                    {packUnitsText(product, bulkMinQuantity)}+
+                                                </span>
+                                            )}
                                             <span className="mt-0.5 text-sm">{bulkPercent}% off</span>
                                             <span className={`mt-1 min-h-[1.25em] truncate text-[10px] font-bold uppercase tracking-[0.08em] ${bulkActive ? "text-white/80" : "text-(--buy-accent)"}`}>
                                                 {bulkActive ? `On ${quantity} packs` : "Every pack"}
@@ -1005,47 +1027,69 @@ export default function ProductBuySection({
                             />
                         )}
 
+                        {/* Price of the selection (+ ticked add-ons): total, MRP, saving,
+                            online price; per unit and per pack on the right. */}
+                        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 font-body">
+                            <div className="min-w-0">
+                                <p className="flex flex-wrap items-baseline gap-x-2">
+                                    <span className="text-3xl font-extrabold leading-none text-brand-navy sm:text-[34px]">{formatPrice(displayTotal)}</span>
+                                    {displayMrp > displayTotal && (
+                                        <s className="text-sm text-brand-navy-muted">
+                                            <span className="sr-only">was </span>
+                                            {formatPrice(displayMrp)}
+                                        </s>
+                                    )}
+                                </p>
+                                {displaySavings > 0 && (
+                                    <p className="mt-1 text-sm font-semibold text-(--buy-accent)">You save {formatPrice(displaySavings)}</p>
+                                )}
+                                {onlineDiscount > 0 && (
+                                    <p className="text-sm font-semibold text-(--buy-accent)">
+                                        Pay online: {formatPrice(onlineTotal)} after extra {ONLINE_PAYMENT_DISCOUNT_PERCENT}% off
+                                    </p>
+                                )}
+                            </div>
+                            <div className="text-right">
+                                {packUnits > 0 && unitLabel && (
+                                    <p className="text-base font-bold text-(--buy-accent) sm:text-lg">
+                                        {formatPrice(Math.round(totalPrice / (quantity * packUnits)))} per {singular(unitLabel)}
+                                    </p>
+                                )}
+                                <p className="text-xs text-brand-navy-muted">{formatPrice(Math.round(totalPrice / quantity))} per pack</p>
+                            </div>
+                        </div>
+
                         {/* Add to Cart / Buy Now (watched by the sticky buy bar) */}
                         {/* Sticks to the bottom of the screen within this column until
                             reached; white background so the content behind is hidden. */}
                         <div
                             ref={buyButtonsRef}
-                            className={`sticky bottom-0 z-20 -mx-1 mt-3 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2 bg-white px-1 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_16px_-12px_rgba(33,46,73,0.25)] sm:gap-3`}
+                            className={`sticky bottom-0 z-20 -mx-1 mt-3 grid grid-cols-2 gap-2 bg-white px-1 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_16px_-12px_rgba(33,46,73,0.25)] sm:gap-3`}
                         >
-                            {/* Quantity selector, always beside the buttons (as in the sticky bar) */}
-                            <StickyQuantityStepper
-                                quantity={quantity}
-                                max={product.stock}
-                                disabled={outOfStock || pending !== null}
-                                onChange={updateQuantity}
-                            />
-
+                            {/* Quantity is chosen with the pack selector above (the small
+                                "- 1 +" stepper is still in the bar that slides up on scroll). */}
                             <button
                                 type="button"
                                 disabled={outOfStock || pending !== null || planPending !== null}
                                 onClick={handleAddToCart}
-                                className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-(--buy-accent) bg-white px-2 font-body text-sm font-semibold text-(--buy-accent) transition sm:px-3 hover:bg-pale-gray disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-(--buy-accent) bg-white px-2 py-1.5 text-center font-body text-[13px] font-semibold leading-tight text-(--buy-accent) transition sm:min-h-14 sm:px-3 sm:text-base hover:bg-pale-gray disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {pending === "cart" ? (
-                                    <Loader2 size={16} className="animate-spin" />
-                                ) : (
-                                    <ShoppingBag size={16} className="max-sm:hidden" />
-                                )}
-                                {pending === "cart" ? "Adding..." : outOfStock ? "Out of stock" : "Add to cart"}
+                                {pending === "cart" && <Loader2 size={16} className="shrink-0 animate-spin" />}
+                                {pending === "cart"
+                                    ? "Adding..."
+                                    : outOfStock
+                                        ? "Out of stock"
+                                        : `Add ${packsLabel}${selectedUnits ? ` (${selectedUnits})` : ""}`}
                             </button>
 
                             <button
                                 type="button"
                                 disabled={outOfStock || pending !== null}
                                 onClick={handleBuyNow}
-                                className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-(--buy-accent) bg-(--buy-accent) px-2 font-body text-sm font-semibold text-white transition sm:px-3 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2 border-(--buy-accent) bg-(--buy-accent) px-2 font-body text-[13px] font-semibold text-white transition sm:min-h-14 sm:px-3 sm:text-base hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {pending === "buy" ? (
-                                    <Loader2 size={16} className="animate-spin" />
-                                ) : (
-                                    <Zap size={16} className="max-sm:hidden" />
-                                )}
-                                {pending === "buy" ? "Please wait..." : "Buy now"}
+                                {pending === "buy" && <Loader2 size={16} className="animate-spin" />}
+                                {pending === "buy" ? "Please wait..." : `Buy now · ${formatPrice(displayTotal)}`}
                             </button>
 
                             {cartError && (
