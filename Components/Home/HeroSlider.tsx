@@ -364,6 +364,8 @@ function FullSlide({
         position === "center"
             ? `radial-gradient(ellipse at center, ${shade}, transparent 72%)`
             : `linear-gradient(to ${position === "right" ? "left" : "right"}, ${shade} 0%, transparent 70%)`;
+    // Phones: the text sits at the bottom of the image (the product is usually in the middle).
+    const phoneScrim = `linear-gradient(to top, ${shade} 0%, ${shade} 22%, transparent 62%)`;
     const align =
         position === "center" ? "items-center text-center" : position === "right" ? "items-end text-right" : "items-start text-left";
     const imageOnly = slide.layout === "image";
@@ -410,9 +412,10 @@ function FullSlide({
     return (
         <div className={frame}>
             {picture}
-            <div aria-hidden="true" className="absolute inset-0" style={{ background: scrim }} />
-            <div className={`absolute inset-0 mx-auto flex max-w-[1450px] flex-col justify-center px-5 py-4 sm:px-10 sm:py-6 lg:px-12 xl:px-16 ${controlsOver ? "sm:pb-14 lg:pb-16" : ""} ${align}`}>
-                <div className={`max-w-[85%] sm:max-w-[60%] lg:max-w-[52%] ${dark ? "text-brand-navy" : "text-white"}`}>
+            <div aria-hidden="true" className="absolute inset-0 sm:hidden" style={{ background: phoneScrim }} />
+            <div aria-hidden="true" className="absolute inset-0 max-sm:hidden" style={{ background: scrim }} />
+            <div className={`absolute inset-0 mx-auto flex max-w-[1450px] flex-col justify-end px-5 pb-6 pt-4 sm:justify-center sm:px-10 sm:py-6 lg:px-12 xl:px-16 ${controlsOver ? "sm:pb-14 lg:pb-16" : ""} ${align}`}>
+                <div className={`max-w-full sm:max-w-[60%] lg:max-w-[52%] ${dark ? "text-brand-navy" : "text-white"}`}>
                     {slide.eyebrow && (
                         <p className={`font-body text-[10px] font-semibold uppercase tracking-[0.24em] sm:text-xs ${dark ? "text-brand-navy/70" : "text-olympus"}`}>
                             {slide.eyebrow}
