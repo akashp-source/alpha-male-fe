@@ -10,18 +10,19 @@ import { canOptimizeImage } from "@/lib/image-hosts";
  * ideally square WebP, about 300×300 px and under 50 KB). Until a URL is set,
  * the circle shows an empty ring as a placeholder.
  */
-const STANDARDS: { label: string; image: string }[] = [
-    { label: "WHO-GMP certified facility", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/f57e0f71-f4f6-4df7-aaac-a303affe6f85.webp" /* TODO: image URL */ },
-    { label: "Own licensed manufacturing", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/2cd0e616-c23e-4c30-9166-f20640a1e6d0.webp" /* TODO: image URL */ },
-    { label: "Every batch tested before release", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/19038772-0c69-4e66-ad45-cf4881d443a0.webp" /* TODO: image URL */ },
-    { label: "Made in India", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/b5b5b3ee-c2f9-462b-9407-b31ae8ab0ed8.webp" /* TODO: image URL */ },
-    { label: "Plain, sealed parcel", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/2a6faf53-a9a0-473d-87c6-1cc7cbad8856.webp" /* TODO: image URL */ },
-    { label: "Secure payments · COD available", image: "https://cdn.techinasia.com/data/images/dlRGQQAAOU2qtuy2rqTqmi0Y6nBHQ4BJtitaQXTH.png" /* TODO: image URL */ },
-    { label: "Logistics Partners", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/01147f6d-5cd9-41a2-8854-11d8ad466af8.webp" /* TODO: image URL */ },
+// Each label is exactly two lines, so every badge's text has the same height.
+const STANDARDS: { label: [string, string]; image: string }[] = [
+    { label: ["WHO-GMP certified", "facility"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/f57e0f71-f4f6-4df7-aaac-a303affe6f85.webp" /* TODO: image URL */ },
+    { label: ["Own licensed", "manufacturing"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/2cd0e616-c23e-4c30-9166-f20640a1e6d0.webp" /* TODO: image URL */ },
+    { label: ["Every batch tested", "before release"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/19038772-0c69-4e66-ad45-cf4881d443a0.webp" /* TODO: image URL */ },
+    { label: ["Made in", "India"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/b5b5b3ee-c2f9-462b-9407-b31ae8ab0ed8.webp" /* TODO: image URL */ },
+    { label: ["Plain, sealed", "parcel"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/2a6faf53-a9a0-473d-87c6-1cc7cbad8856.webp" /* TODO: image URL */ },
+    { label: ["Secure payments", "COD available"], image: "https://cdn.techinasia.com/data/images/dlRGQQAAOU2qtuy2rqTqmi0Y6nBHQ4BJtitaQXTH.png" /* TODO: image URL */ },
+    { label: ["Logistics", "Partners"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/01147f6d-5cd9-41a2-8854-11d8ad466af8.webp" /* TODO: image URL */ },
     // blue dart
-    { label: "Logistics Partners", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/17e15f0a-8b88-4aaf-9a54-f2e708f9a14b.webp" /* TODO: image URL */ },
+    { label: ["Logistics", "Partners"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/17e15f0a-8b88-4aaf-9a54-f2e708f9a14b.webp" /* TODO: image URL */ },
     // dtdc
-    { label: "Logistics Partners", image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/a6396e7f-8d7d-45b0-9dcb-bfccf469c752.webp" /* TODO: image URL */ },
+    { label: ["Logistics", "Partners"], image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/a6396e7f-8d7d-45b0-9dcb-bfccf469c752.webp" /* TODO: image URL */ },
 ];
 
 // Marquee: each copy holds the badges this many times (wider than any screen:
@@ -29,7 +30,7 @@ const STANDARDS: { label: string; image: string }[] = [
 // with a third fewer elements on the page.
 const MARQUEE_REPEAT = 2;
 
-function Badge({ label, image, hidden = false }: { label: string; image: string; hidden?: boolean }) {
+function Badge({ label, image, hidden = false }: { label: [string, string]; image: string; hidden?: boolean }) {
     return (
         <li aria-hidden={hidden || undefined} className="flex w-26 shrink-0 flex-col items-center text-center sm:w-[150px]">
             <span className="relative flex size-18 items-center justify-center overflow-hidden rounded-full shadow-[0_10px_24px_rgba(33,46,73,0.25)] sm:size-28">
@@ -52,7 +53,11 @@ function Badge({ label, image, hidden = false }: { label: string; image: string;
                     </span>
                 )}
             </span>
-            <p className="mt-2.5 font-body text-xs font-semibold leading-snug text-brand-navy sm:mt-4 sm:text-sm">{label}</p>
+            <p className="mt-2.5 font-body text-xs font-semibold leading-snug text-brand-navy sm:mt-4 sm:text-sm">
+                {/* Two fixed lines; the space keeps "Made in India" readable as one phrase for screen readers. */}
+                <span className="block whitespace-nowrap">{label[0]}</span>{" "}
+                <span className="block whitespace-nowrap">{label[1]}</span>
+            </p>
         </li>
     );
 }

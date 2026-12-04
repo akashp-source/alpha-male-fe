@@ -24,8 +24,11 @@ import { ONLINE_PAYMENT_DISCOUNT_PERCENT } from "@/lib/offers";
 /**
  * Public help centre (no sign-in needed). Based on the account support page
  * (/user/support), minus the account sidebar and order lookups: guests type
- * their own details into the request form, which opens a pre-filled email.
+ * their own details into the request form, which is saved by the backend
+ * (POST /contact, shown in admin -> Contact messages).
  */
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 const SUPPORT_EMAIL = "info@alphamale.co.in";
 const SUPPORT_PHONE = "+91 90009 37222";
@@ -72,6 +75,18 @@ const popularSearches: { label: string; query: string; topic: Topic }[] = [
     { label: "Packaging", query: "packaging", topic: "Delivery" },
 ];
 
+/** Issue -> topic stored with the message (backend CONTACT_TOPICS). */
+const ISSUE_TOPICS: Record<string, string> = {
+    "Where is my order?": "Order or delivery",
+    "I want to cancel my order": "Order or delivery",
+    "Delivery or packaging issue": "Order or delivery",
+    "Payment or refund issue": "Returns or refunds",
+    "I received a damaged or wrong item": "Returns or refunds",
+    "Product usage question": "Product question",
+    "Account or login issue": "General question",
+    "Other": "Something else",
+};
+
 const issueOptions = [
     "Where is my order?",
     "I want to cancel my order",
@@ -106,6 +121,10 @@ export default function HelpCenter() {
     const [issue, setIssue] = useState(issueOptions[0]);
     const [details, setDetails] = useState("");
     const [submitMessage, setSubmitMessage] = useState("");
+    const [submitError, setSubmitError] = useState("");
+    const [sending, setSending] = useState(false);
+    // Hidden field: people leave it empty, spam bots fill it (the backend ignores those).
+    const [website, setWebsite] = useState("");
 
     const visibleFAQs = useMemo(() => {
         const normalizedQuery = query.trim().toLowerCase();
@@ -120,20 +139,38 @@ export default function HelpCenter() {
         setExpandedFaq(-1);
     }
 
-    function submitRequest(event: FormEvent<HTMLFormElement>) {
+    async function submitRequest(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (sending) return;
+        setSending(true);
+        setSubmitError("");
+        setSubmitMessage("");
         const order = orderNumber.trim();
-        const subject = `Support request${order ? ` - ${order}` : ""}: ${issue}`;
-        const body = [
-            `Name: ${name.trim()}`,
-            `Email: ${email.trim()}`,
-            `Order: ${order || "Not provided"}`,
-            `Issue: ${issue}`,
-            "",
-            details.trim(),
-        ].join("\n");
-        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        setSubmitMessage("Your email app will open with the request details. Send the email to reach our team.");
+        try {
+            const response = await fetch(`${API_URL}/contact`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name.trim(),
+                    email: email.trim(),
+                    topic: ISSUE_TOPICS[issue] ?? "Something else",
+                    message: [`Issue: ${issue}`, `Order: ${order || "Not provided"}`, "", details.trim()].join("\n").slice(0, 2000),
+                    ...(website ? { website } : {}),
+                }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                if (response.status === 429) throw new Error("Too many requests in a short time. Please wait a minute and try again.");
+                throw new Error(Array.isArray(data.message) ? data.message.join(" ") : data.message || "We couldn't send your request.");
+            }
+            setSubmitMessage("Thanks, your request has been sent. Our team will reply by email within 24 hours (Mon-Sat).");
+            setDetails("");
+            setOrderNumber("");
+        } catch (err) {
+            setSubmitError(err instanceof Error ? err.message : "We couldn't send your request. Please try again.");
+        } finally {
+            setSending(false);
+        }
     }
 
     return (
@@ -312,15 +349,28 @@ export default function HelpCenter() {
                                 <label className="block text-xs font-bold text-brand-navy">Details
                                     <textarea required minLength={10} maxLength={2000} rows={4} value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Describe the issue" className={`${inputClass} block h-auto min-h-28 resize-y py-3`} />
                                 </label>
-                                <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-[#14284d]">
-                                    <Mail size={16} aria-hidden="true" />Prepare request email
+                                <input
+                                    type="text"
+                                    name="website"
+                                    tabIndex={-1}
+                                    autoComplete="off"
+                                    aria-hidden="true"
+                                    value={website}
+                                    onChange={(event) => setWebsite(event.target.value)}
+                                    className="absolute -left-[9999px] h-px w-px opacity-0"
+                                />
+                                <button type="submit" disabled={sending} aria-busy={sending} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-[#14284d] disabled:cursor-not-allowed disabled:opacity-70">
+                                    <Mail size={16} aria-hidden="true" />{sending ? "Sending…" : "Send request"}
                                 </button>
+                                {submitError && (
+                                    <p role="alert" className="rounded-lg border border-red-100 bg-red-50 px-3 py-2.5 text-xs text-red-600">{submitError}</p>
+                                )}
                                 {submitMessage && (
                                     <p role="status" className="flex items-start gap-2 text-xs leading-5 text-success-green">
                                         <CheckCircle2 size={15} aria-hidden="true" className="mt-0.5 shrink-0" />{submitMessage}
                                     </p>
                                 )}
-                                <p className="text-xs leading-5 text-brand-navy-muted">Your email app opens with the details. Attach any photos there before sending.</p>
+                                <p className="text-xs leading-5 text-brand-navy-muted">Need to share photos? Reply to our email with them attached.</p>
                             </form>
                         </section>
 

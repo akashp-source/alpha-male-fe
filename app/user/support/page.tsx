@@ -18,7 +18,6 @@ import {
     MessageCircle,
     ChevronDown,
     ChevronUp,
-    Paperclip,
     CheckCircle2,
 } from "lucide-react";
 import AccountSidebar from "@/Components/user/AccountSidebar";
@@ -74,6 +73,18 @@ const faqs: FAQ[] = [
     { topic: "Account", question: "How do I change my saved address?", answer: "Open Saved addresses in your account. You can review the addresses saved to your profile and use the correct address at checkout.", },
 ];
 
+/** Issue -> ticket category (backend TicketCategory). */
+const ISSUE_CATEGORIES: Record<string, string> = {
+    "Where is my order?": "ORDER",
+    "I want to cancel my order": "ORDER",
+    "Delivery or packaging issue": "SHIPPING",
+    "Payment or refund issue": "PAYMENT",
+    "I received a damaged or wrong item": "RETURN",
+    "Product usage question": "PRODUCT",
+    "Account or login issue": "ACCOUNT",
+    "Other": "OTHER",
+};
+
 const issueOptions = [
     "Where is my order?",
     "I want to cancel my order",
@@ -97,8 +108,9 @@ export default function SupportPage() {
     const [details, setDetails] = useState("");
     const [selectedOrder, setSelectedOrder] = useState("");
     const [issue, setIssue] = useState(issueOptions[0]);
-    const [attachmentName, setAttachmentName] = useState("");
     const [submitMessage, setSubmitMessage] = useState("");
+    const [submitError, setSubmitError] = useState("");
+    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         const token = window.localStorage.getItem("token");
@@ -152,21 +164,52 @@ export default function SupportPage() {
         setExpandedFaq(-1);
     }
 
-    function submitRequest(event: FormEvent<HTMLFormElement>) {
+    /** Saves the request as a support ticket (POST /support-tickets, signed in). */
+    async function submitRequest(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const orderNumber = orders.find((order) => (order._id || order.orderNumber) === selectedOrder)?.orderNumber;
-        const subject = `Support request${orderNumber ? ` - ${orderNumber}` : ""}: ${issue}`;
-        const body = [
-            `Name: ${profile?.name || ""}`,
-            `Email: ${profile?.email || ""}`,
-            `Order: ${orderNumber || "Not selected"}`,
-            `Issue: ${issue}`,
-            "",
-            details,
-            attachmentName ? `\nPhoto selected: ${attachmentName} (please attach it to this email)` : "",
-        ].join("\n");
-        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        setSubmitMessage("Your email app will open with the request details. Send the email to reach our team.");
+        if (sending) return;
+        const token = window.localStorage.getItem("token");
+        if (!token) {
+            router.replace("/user/login");
+            return;
+        }
+        const order = orders.find((item) => (item._id || item.orderNumber) === selectedOrder);
+        setSending(true);
+        setSubmitError("");
+        setSubmitMessage("");
+        try {
+            const response = await fetch(`${API_URL}/support-tickets`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    subject: `${issue}${order?.orderNumber ? ` (${order.orderNumber})` : ""}`,
+                    description: details.trim(),
+                    category: ISSUE_CATEGORIES[issue] ?? "OTHER",
+                    ...(order?._id && /^[a-f\d]{24}$/i.test(order._id) ? { orderId: order._id } : {}),
+                    ...(order?.orderNumber ? { orderNumber: order.orderNumber } : {}),
+                }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (response.status === 401) {
+                window.localStorage.removeItem("token");
+                window.localStorage.removeItem("user");
+                router.replace("/user/login");
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(Array.isArray(data.message) ? data.message.join(" ") : data.message || "We couldn't send your request.");
+            }
+            const ticketNumber = data?.ticketNumber ?? data?.data?.ticketNumber ?? data?.ticket?.ticketNumber;
+            setSubmitMessage(
+                `Thanks, your request has been sent${ticketNumber ? ` (ticket ${ticketNumber})` : ""}. Our team will reply within 24 hours (Mon-Sat).`,
+            );
+            setDetails("");
+            setSelectedOrder("");
+        } catch (err) {
+            setSubmitError(err instanceof Error ? err.message : "We couldn't send your request. Please try again.");
+        } finally {
+            setSending(false);
+        }
     }
 
     const normalizedName = profile?.name || "Customer";
@@ -273,10 +316,10 @@ export default function SupportPage() {
                                         <label className="block text-xs font-bold text-brand-navy">Details
                                             <textarea required minLength={10} maxLength={2000} rows={4} value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Describe the issue" className="mt-2 block min-h-28 w-full resize-y rounded-xl border border-[#dce2ea] px-3.5 py-3 text-sm font-normal text-brand-navy outline-none placeholder:text-[#718096] focus:border-brand-navy" />
                                         </label>
-                                        <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#d5dce7] px-3 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#f8f9fb]"><Paperclip size={17} />{attachmentName || "Attach photos (optional)"}<input type="file" accept="image/*" multiple className="sr-only" onChange={(event) => setAttachmentName(Array.from(event.target.files || []).map((file) => file.name).join(", "))} /></label>
-                                        <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-[#12294b]"><Mail size={16} />Prepare request email</button>
+                                        <button type="submit" disabled={sending} aria-busy={sending} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-[#12294b] disabled:cursor-not-allowed disabled:opacity-70"><Mail size={16} />{sending ? "Sending…" : "Send request"}</button>
+                                        {submitError && <p role="alert" className="rounded-lg border border-red-100 bg-red-50 px-3 py-2.5 text-xs text-red-600">{submitError}</p>}
                                         {submitMessage && <p role="status" className="flex items-start gap-2 text-xs leading-5 text-success-green"><CheckCircle2 size={15} className="mt-0.5 shrink-0" />{submitMessage}</p>}
-                                        <p className="text-[11px] leading-4 text-[#8a94a5]">Your email app opens with the details. Attach any selected photos there before sending.</p>
+                                        <p className="text-[11px] leading-4 text-[#8a94a5]">Need to share photos? Reply to our email with them attached.</p>
                                     </form>
                                 </section>
 

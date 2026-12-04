@@ -13,7 +13,7 @@ import {
   DEFAULT_TITLE,
   SITE_JSON_LD,
   SITE_KEYWORDS,
-  SITE_LOGO,
+  shareImage,
   SITE_NAME,
   SITE_URL,
   jsonLdString,
@@ -43,6 +43,11 @@ export const metadata: Metadata = {
   // becomes unverified.
   verification: {
     google: "bY5zfMTayI-oqwtZim0SNhK_DBI9ef1KBa6iuxgMA9A",
+    // Bing Webmaster Tools: Add site -> HTML Meta Tag -> copy the content
+    // value into NEXT_PUBLIC_BING_SITE_VERIFICATION. Keep it after verifying.
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
+      : {}),
   },
   category: "Health & Wellness",
   robots: {
@@ -56,13 +61,13 @@ export const metadata: Metadata = {
     type: "website",
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    images: [{ url: SITE_LOGO, alt: "Alpha Male – men's sexual wellness" }],
+    images: [shareImage()],
   },
   twitter: {
     card: "summary_large_image",
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    images: [SITE_LOGO],
+    images: [shareImage().url],
   },
 };
 

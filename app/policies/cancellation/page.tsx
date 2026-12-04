@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 // import FooterPage from "@/Components/Footer"; (replaced by FooterV2 in app/layout.tsx)
 // import Footer from "@/Components/Footer"; (replaced by FooterV2 in app/layout.tsx)
@@ -45,11 +46,12 @@ function Section({
     );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Cancellation Policy",
     description:
         "How to cancel an Alpha Male order before or after dispatch, and how refunds for cancelled orders are processed.",
-};
+    path: "/policies/cancellation",
+});
 
 export default function CancellationPolicyPage() {
     return (

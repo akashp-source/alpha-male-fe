@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 // import FooterPage from "@/Components/Footer"; (replaced by FooterV2 in app/layout.tsx)
 import Image from "next/image";
@@ -22,11 +23,12 @@ function Section({
     );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "IT Policy",
     description:
         "Permitted and prohibited use of the Alpha Male website, how we secure our platform, and how to report a vulnerability or request a takedown.",
-};
+    path: "/policies/it-policy",
+});
 
 export default function ITPolicyPage() {
     return (

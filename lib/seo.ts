@@ -11,6 +11,19 @@ export const SITE_NAME = "Alpha Male";
 export const SITE_LOGO =
     "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/7dea7f70-17ce-4059-ae58-1e7da21d2220.webp";
 
+/**
+ * Share image for link previews: 1200×630 PNG drawn by app/og/route.tsx.
+ * (The logo above is square WebP, which WhatsApp and LinkedIn don't always
+ * show and which gets cropped in large previews.) Relative: metadataBase in
+ * app/layout.tsx makes it absolute.
+ */
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
+export const shareImage = (title?: string) => ({
+    url: title ? `/og?title=${encodeURIComponent(title)}` : "/og",
+    ...SHARE_IMAGE_SIZE,
+    alt: title ? `${title} | Alpha Male` : "Alpha Male – men's sexual wellness",
+});
+
 export const DEFAULT_TITLE = "Buy Condoms & Sexual Wellness Products Online | Alpha Male";
 
 export const DEFAULT_DESCRIPTION =
@@ -118,3 +131,40 @@ export const SITE_JSON_LD = {
         },
     ],
 };
+
+/**
+ * Metadata for a simple public page: its own title, description, canonical
+ * URL and link preview (og / twitter). A page's openGraph replaces the root
+ * one entirely, so the site fields are repeated here. Without an image the
+ * page gets the share image with its title on it.
+ */
+export function pageMetadata(input: {
+    title: string;
+    description: string;
+    path: string;
+    image?: string;
+    type?: "website" | "article";
+}) {
+    const image = input.image ? { url: input.image, alt: input.title } : shareImage(input.title);
+    return {
+        title: input.title,
+        description: input.description,
+        alternates: { canonical: input.path },
+        openGraph: {
+            siteName: SITE_NAME,
+            locale: "en_IN",
+            type: input.type ?? "website",
+            url: input.path,
+            title: `${input.title} | ${SITE_NAME}`,
+            description: input.description,
+            images: [image],
+        },
+        twitter: {
+            card: "summary_large_image" as const,
+            title: `${input.title} | ${SITE_NAME}`,
+            description: input.description,
+            images: [image.url],
+        },
+    };
+}
+

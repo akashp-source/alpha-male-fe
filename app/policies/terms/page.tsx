@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 // import FooterPage from "@/Components/Footer"; (replaced by FooterV2 in app/layout.tsx)
 import Image from "next/image";
@@ -80,11 +81,12 @@ function ContactLink({
     );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Terms & Conditions",
     description:
         "The terms and conditions that apply when you browse the Alpha Male website and buy our products.",
-};
+    path: "/policies/terms",
+});
 
 export default function TermsAndConditionsPage() {
     return (

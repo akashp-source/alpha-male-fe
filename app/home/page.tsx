@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import HomePage from "@/Components/Home/Homepage";
 import GuestSignupPopup from "@/Components/user/GuestSignupPopup";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_KEYWORDS, SITE_LOGO } from "@/lib/seo";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_KEYWORDS, shareImage } from "@/lib/seo";
 // 18+ popup removed from the homepage. To bring it back, restore this import
 // and <AgeVerificationPopup /> below (the component is kept).
 // import AgeVerificationPopup from "@/Components/user/AgeVerificationPopup";
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
         url: "/",
         title: DEFAULT_TITLE,
         description: DEFAULT_DESCRIPTION,
-        images: [{ url: SITE_LOGO, alt: "Alpha Male – men's sexual wellness" }],
+        images: [shareImage()],
     },
 };
 

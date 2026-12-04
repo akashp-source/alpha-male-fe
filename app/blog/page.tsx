@@ -6,6 +6,7 @@ import BlogNewsletter from "@/Components/Blog/BlogNewsletter";
 import { BLOG_CATEGORIES } from "@/Components/Blog/blog-shared";
 import Navbar from "@/Components/Home/NavBar";
 import { getBlogList } from "@/lib/blog-api";
+import { shareImage } from "@/lib/seo";
 
 const PAGE_SIZE = 9;
 const DESCRIPTION = "Straight answers on our products, everyday wellness and how your order gets to you.";
@@ -33,7 +34,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
         alternates: { canonical: category ? `/blog?category=${category}` : "/blog" },
         // Search results and deep pages are thin duplicates: keep them out of Google.
         robots: search || page > 1 ? { index: false, follow: true } : undefined,
-        openGraph: { title, description: DESCRIPTION, url: "/blog", type: "website" },
+        openGraph: {
+            siteName: "Alpha Male",
+            locale: "en_IN",
+            title,
+            description: DESCRIPTION,
+            url: "/blog",
+            type: "website",
+            images: [shareImage(label ? `${label} articles` : "The Alpha Male Blog")],
+        },
     };
 }
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { productFetchOptions } from "@/lib/product-cache";
 import { categorySlugs } from "@/lib/category-slugs";
 import { fetchShopListing, shopFilters } from "@/lib/shop-listing";
-import { CATEGORY_SEO, SITE_LOGO } from "@/lib/seo";
+import { CATEGORY_SEO, pageMetadata, shareImage } from "@/lib/seo";
 import ShopPageClient from "./ShopPageClient";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
@@ -80,7 +80,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
                     url,
                     title,
                     description,
-                    images: [{ url: SITE_LOGO, alt: "Alpha Male" }],
+                    images: [shareImage(title)],
                 },
             };
         }
@@ -92,20 +92,20 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
         if (names.length > 1) {
             const joined = names.join(" & ");
             const url = `/shop?category=${slugs.map(encodeURIComponent).join(",")}`;
-            return {
+            return pageMetadata({
                 title: `Buy ${joined} Online in India`,
                 description: `Shop Alpha Male ${joined.toLowerCase()} together. Genuine men's sexual wellness products with plain packaging and discreet delivery across India.`,
-                alternates: { canonical: url },
-            };
+                path: url,
+            });
         }
     }
 
-    return {
+    return pageMetadata({
         title: "Shop Condoms, Lube & Men's Sexual Wellness Products",
         description:
             "Browse the full Alpha Male range: condoms, lubricants, delay spray, oral strips and men's wellness products. Genuine products, plain packaging and discreet delivery across India.",
-        alternates: { canonical: "/shop" },
-    };
+        path: "/shop",
+    });
 }
 
 /**

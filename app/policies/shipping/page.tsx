@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 // import FooterPage from "@/Components/Footer"; (replaced by FooterV2 in app/layout.tsx)
 import Image from "next/image";
@@ -222,11 +223,12 @@ function ContactDetails() {
     );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Shipping & Delivery Policy",
     description:
         "Where Alpha Male delivers in India, order processing and delivery timelines, shipping charges and discreet packaging.",
-};
+    path: "/policies/shipping",
+});
 
 export default function ShippingPolicyPage() {
     return (
