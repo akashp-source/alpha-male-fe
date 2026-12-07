@@ -9,10 +9,11 @@ import { CALL_LINK, CALL_NUMBER_DISPLAY, WHATSAPP_LINK } from "@/lib/contact";
 const SUPPORT_EMAIL = "info@alphamale.co.in";
 
 const SOCIAL_LINKS = [
-    { label: "Instagram", href: "https://www.instagram.com/alphamalewellness/", Icon: InstagramIcon },
-    { label: "YouTube", href: "https://www.youtube.com/@AlphaMale-wellness", Icon: YoutubeIcon },
-    { label: "Facebook", href: "https://www.facebook.com/share/1HmaqhMMam/?mibextid=wwXIfr", Icon: FacebookIcon },
-    { label: "LinkedIn", href: "https://www.linkedin.com/company/alpha-male./", Icon: LinkedinIcon },
+    // `brand`: each network's own colour behind a white icon.
+    { label: "Instagram", href: "https://www.instagram.com/alphamalewellness/", Icon: InstagramIcon, brand: "bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fdf497_5%,#fd5949_45%,#d6249f_60%,#285AEB_90%)]" },
+    { label: "YouTube", href: "https://www.youtube.com/@AlphaMale-wellness", Icon: YoutubeIcon, brand: "bg-[#FF0000]" },
+    { label: "Facebook", href: "https://www.facebook.com/share/1HmaqhMMam/?mibextid=wwXIfr", Icon: FacebookIcon, brand: "bg-[#1877F2]" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/alpha-male./", Icon: LinkedinIcon, brand: "bg-[#0A66C2]" },
 ];
 
 const SHOP_LINKS = [
@@ -31,14 +32,13 @@ const POLICY_LINKS = [
     { label: "IT policy", href: "/policies/it-policy" },
 ];
 
-const PAYMENT_IMAGE_BASE = "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b";
-// `card`: a card-brand logo (local SVG) on a white chip so its colours read on the navy footer.
-const PAYMENT_METHODS: { label: string; src: string; lightBackdrop?: boolean; card?: boolean }[] = [
-    { label: "UPI", src: `${PAYMENT_IMAGE_BASE}/2c3590bd-e052-40fd-9483-b9e55aca040a.webp` },
-    { label: "Mastercard", src: "/images/payments/mastercard.svg", card: true },
-    { label: "American Express", src: "/images/payments/amex.svg", card: true },
-    { label: "Net banking", src: `${PAYMENT_IMAGE_BASE}/ee243c1e-e800-4dbd-9ed5-c2b2bd6e597f.webp`, lightBackdrop: true },
-    { label: "Cash on delivery", src: `${PAYMENT_IMAGE_BASE}/8115f8de-ad22-49fd-9e35-8b54706f45bc.webp`, lightBackdrop: true },
+// Payment marks: local SVGs, all shown on identical white chips so the brand colours read on the navy footer.
+const PAYMENT_METHODS: { label: string; src: string }[] = [
+    { label: "UPI", src: "/images/payments/upi.svg" },
+    { label: "Visa", src: "/images/payments/visa.svg" },
+    { label: "Mastercard", src: "/images/payments/mastercard.svg" },
+    { label: "American Express", src: "/images/payments/amex.svg" },
+    { label: "Net banking", src: "/images/payments/netbanking.svg" },
 ];
 
 const linkClass = "inline-block font-body text-sm leading-snug text-olympus transition hover:text-white hover:underline";
@@ -103,14 +103,14 @@ export default function FooterV2() {
                                 India&apos;s premium, science-backed men&apos;s wellness brand.
                             </p>
                             <ul aria-label="Follow Alpha Male" className="mt-3 flex flex-wrap gap-2">
-                                {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+                                {SOCIAL_LINKS.map(({ label, href, Icon, brand }) => (
                                     <li key={label}>
                                         <a
                                             href={href}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label={`Alpha Male on ${label}`}
-                                            className="grid size-10 place-items-center rounded-full border border-white/30 bg-white/10 text-white transition hover:bg-white hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                                            className={`grid size-10 place-items-center rounded-full text-white shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)] transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${brand}`}
                                         >
                                             <Icon size={18} aria-hidden="true" />
                                         </a>
@@ -151,21 +151,20 @@ export default function FooterV2() {
                         </FooterSection>
 
                         <FooterSection title="We accept" className="sm:mt-5">
-                            <ul className="grid max-w-44 grid-cols-2 gap-2">
-                                {PAYMENT_METHODS.map(({ label, src, lightBackdrop, card }) => (
+                            <ul className="flex flex-wrap gap-1.5">
+                                {PAYMENT_METHODS.map(({ label, src }) => (
                                     <li
                                         key={label}
-                                        className={`flex h-10 min-w-0 items-center justify-center ${card ? "rounded-md bg-white" : "px-2 py-1"}`}
+                                        className="flex h-7 w-11 items-center justify-center rounded bg-white px-0.5 shadow-[0_2px_6px_-2px_rgba(0,0,0,0.35)]"
                                     >
                                         <Image
                                             src={src}
                                             alt={label}
                                             title={label}
-                                            width={card ? 110 : 64}
-                                            height={card ? 64 : 32}
-                                            unoptimized={card}
-                                            // Invert the opaque light backgrounds to black so screen blending makes them transparent.
-                                            className={`h-full w-full object-contain ${lightBackdrop ? "mix-blend-screen brightness-110 grayscale invert" : ""}`}
+                                            width={110}
+                                            height={64}
+                                            unoptimized
+                                            className="h-full w-full object-contain"
                                         />
                                     </li>
                                 ))}

@@ -295,13 +295,26 @@ export default function Navbar() {
                 {/* Logo */}
                 <Link href="/" className="nav-logo col-start-2 row-start-1 flex min-w-0 shrink items-center gap-2.5 justify-self-center sm:gap-2 md:shrink-0 md:gap-3 lg:col-start-1 lg:justify-self-start">
                     <Image
-                        src="/images/logo2.webp"
+                        src="https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/829e6255-b908-44ea-bf27-f83631bcd332.webp"
                         alt="Alpha Male"
-                        width={56}
-                        height={56}
+                        width={120}
+                        height={120}
                         priority
-                        className="nav-logo-img h-14 w-14 shrink-0 object-contain sm:h-11 sm:w-11 md:h-12 md:w-12"
+                        // Larger than the old icon so the lion and its small lettering stay readable;
+                        // still fits inside the bar height (65 / 54 / 64 px).
+                        className="nav-logo-img h-[60px] w-[60px] shrink-0 object-contain sm:h-[50px] sm:w-[50px] md:h-[60px] md:w-[60px]"
                     />
+
+                    {/* <Image
+                        src="https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/0aad9b66-6be4-424a-a1cc-95bc5f7ed0ed.webp"
+                        alt="Alpha Male"
+                        width={120}
+                        height={120}
+                        priority
+                        // Larger than the old icon so the lion and its small lettering stay readable;
+                        // still fits inside the bar height (65 / 54 / 64 px).
+                        className="nav-logo-img h-[60px] w-[60px] shrink-0 object-contain sm:h-[50px] sm:w-[50px] md:h-[60px] md:w-[60px]"
+                    /> */}
 
                     {/* Wordmark + tagline (DRIVE • STAMINA • ENERGY), centred under it like the logo artwork */}
                     {/* The name sets the width; the tagline (w-0 + min-w-full) is
@@ -383,60 +396,60 @@ export default function Navbar() {
 
                     <div className="col-start-3 row-start-1 flex shrink-0 items-center justify-self-end gap-1.5 sm:gap-2 md:gap-3">
 
-                    {/* Account */}
-                    {isLoggedIn ? (
-                        <div className="hidden items-center gap-2 md:flex">
+                        {/* Account */}
+                        {isLoggedIn ? (
+                            <div className="hidden items-center gap-2 md:flex">
+                                <Link
+                                    href="/user/profile"
+                                    aria-label="My account"
+                                    title="My account"
+                                    className="nav-icon-btn flex h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:h-[46px] md:w-[46px]"
+                                >
+                                    <AccountIcon />
+                                </Link>
+
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className="nav-icon-btn nav-signout hidden items-center gap-2 rounded-full border border-[#e0e5ed] px-4 py-2.5 text-sm font-semibold text-brand-navy sm:flex"
+                                >
+                                    <LogOut size={17} className="nav-icon nav-icon-signout" />
+                                    Sign out
+                                </button>
+                            </div>
+                        ) : (
                             <Link
-                                href="/user/profile"
-                                aria-label="My account"
-                                title="My account"
-                                className="nav-icon-btn flex h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:h-[46px] md:w-[46px]"
+                                href="/user/login"
+                                aria-label="Sign in"
+                                title="Sign in"
+                                className="nav-icon-btn hidden h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:flex md:h-[46px] md:w-[46px]"
                             >
                                 <AccountIcon />
                             </Link>
+                        )}
 
-                            <button
-                                type="button"
-                                onClick={handleLogout}
-                                className="nav-icon-btn nav-signout hidden items-center gap-2 rounded-full border border-[#e0e5ed] px-4 py-2.5 text-sm font-semibold text-brand-navy sm:flex"
-                            >
-                                <LogOut size={17} className="nav-icon nav-icon-signout" />
-                                Sign out
-                            </button>
-                        </div>
-                    ) : (
-                        <Link
-                            href="/user/login"
-                            aria-label="Sign in"
-                            title="Sign in"
-                            className="nav-icon-btn hidden h-11 w-11 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy md:flex md:h-[46px] md:w-[46px]"
+                        {/* Cart */}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsCartOpen(true);
+                                fetchCartCount();
+                            }}
+                            aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+                            aria-haspopup="dialog"
+                            aria-expanded={isCartOpen}
+                            className="nav-cart relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-brand-navy px-2.5 text-white sm:h-11 sm:gap-2 sm:px-3 md:h-[46px] md:gap-3 md:px-6"
                         >
-                            <AccountIcon />
-                        </Link>
-                    )}
+                            <ShoppingCart size={21} strokeWidth={1.8} aria-hidden="true" className="nav-cart-icon size-[18px] sm:size-[21px]" />
 
-                    {/* Cart */}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setIsCartOpen(true);
-                            fetchCartCount();
-                        }}
-                        aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
-                        aria-haspopup="dialog"
-                        aria-expanded={isCartOpen}
-                        className="nav-cart relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-brand-navy px-2.5 text-white sm:h-11 sm:gap-2 sm:px-3 md:h-[46px] md:gap-3 md:px-6"
-                    >
-                        <ShoppingCart size={21} strokeWidth={1.8} aria-hidden="true" className="nav-cart-icon size-[18px] sm:size-[21px]" />
+                            <span aria-hidden="true" className="hidden font-body text-sm font-semibold md:inline md:text-base">
+                                Cart
+                            </span>
 
-                        <span aria-hidden="true" className="hidden font-body text-sm font-semibold md:inline md:text-base">
-                            Cart
-                        </span>
-
-                        <span aria-hidden="true" className="nav-cart-badge flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-brand-navy md:h-6 md:min-w-6 md:px-1.5 md:text-xs">
-                            {cartCount}
-                        </span>
-                    </button>
+                            <span aria-hidden="true" className="nav-cart-badge flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-brand-navy md:h-6 md:min-w-6 md:px-1.5 md:text-xs">
+                                {cartCount}
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
