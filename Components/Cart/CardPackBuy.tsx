@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { BadgePercent, Minus, Plus } from "lucide-react";
 
 import AddToCartButton from "@/Components/Cart/AddToCartButton";
 import { calculateComboPricing, getBulkDiscountMinQuantity, getBulkDiscountPercent } from "@/lib/comboPricing";
@@ -43,6 +43,17 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
 
     return (
         <div className="@container space-y-2">
+            {/* Offer pill, right under the product name. Same height with or without
+                an offer, so the picker, price and button never move. */}
+            {(options.length > 1 || bulkAvailable) && (
+                <div className="flex min-h-[1.5rem] items-center">
+                    <p aria-live="polite" className={`inline-flex items-center gap-1 rounded-full bg-success-green/10 px-2.5 py-1 font-body text-[9px] font-semibold leading-tight text-success-green sm:text-[11px] ${bulkOffer || extraSavings > 0 ? "" : "invisible"}`}>
+                        {bulkOffer ? `${bulkOffer.percent}% bulk discount applied` : extraSavings > 0 ? `Add ${packLabel(additionalPacks)} & get ${money(extraSavings)} off` : " "}
+                        <BadgePercent aria-hidden="true" className="size-3 shrink-0 sm:size-3.5" />
+                    </p>
+                </div>
+            )}
+
             {(options.length > 1 || bulkAvailable) && (
                 <div role="group" aria-label="Choose pack quantity" className="grid grid-cols-[auto_1fr_auto] items-center gap-1 rounded-xl border border-olympus bg-white p-1 sm:p-1.5">
                     <button
@@ -55,12 +66,13 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
                     >
                         <Minus size={15} aria-hidden="true" />
                     </button>
-                    {/* Centre: the stack ends and the number starts at the exact middle of the bar
-                        (two equal halves), so it looks centred and nothing moves between 1, 2 and 3.
+                    {/* Centre: the number starts at the exact middle of the bar (two equal
+                        halves), so nothing moves between 1, 2 and 3. The stack sits midway
+                        between the "−" button and the number.
                         Narrow phone cards: no stack, the number is centred on its own. */}
                     <div className="grid min-w-0 grid-cols-1 items-center @min-[11rem]:grid-cols-2 @min-[11rem]:gap-2">
                         {/* Pack stack: one filled layer per pack (bottom up), the rest dashed. */}
-                        <span aria-hidden="true" className="hidden w-6 shrink-0 flex-col-reverse gap-[3px] justify-self-end @min-[11rem]:flex sm:w-7">
+                        <span aria-hidden="true" className="hidden w-6 shrink-0 flex-col-reverse gap-[3px] justify-self-center @min-[11rem]:flex sm:w-7">
                             {[1, 2, 3].map((layer) => (
                                 <span
                                     key={layer}
@@ -71,9 +83,10 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
                         <span aria-live="polite" aria-atomic="true" className="flex flex-col items-center justify-self-center leading-none text-brand-navy @min-[11rem]:items-start @min-[11rem]:justify-self-start">
                             <span className="font-heading text-[22px] font-semibold tabular-nums sm:text-2xl">{selectedQuantity}</span>{" "}
                             <span className="font-body text-[9px] font-semibold uppercase tracking-[0.12em] text-brand-navy-muted">{selectedQuantity === 1 ? "pack" : "packs"}</span>
-                            {unitsText && (
-                                <span className="mt-0.5 whitespace-nowrap font-body text-[10px] font-semibold text-brand-navy sm:text-[11px]">{unitsText}</span>
-                            )}
+                            {/* Always rendered (empty when the product has no pack size), so every
+                                card's selector is the same height and the pill sits at the same gap
+                                under the title. */}
+                            <span aria-hidden={!unitsText || undefined} className="mt-0.5 min-h-[1em] whitespace-nowrap font-body text-[10px] font-semibold text-brand-navy sm:text-[11px]">{unitsText}</span>
                         </span>
                     </div>
                     <button
@@ -87,13 +100,6 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
                         <Plus size={15} aria-hidden="true" />
                     </button>
                 </div>
-            )}
-
-            {/* Same height with or without a hint, so the price and button never move. */}
-            {(options.length > 1 || bulkAvailable) && (
-                <p aria-live="polite" className="line-clamp-2 min-h-[2.5em] @min-[14rem]:min-h-[1.25em] text-center text-[10px] font-semibold leading-[1.25] text-brand-navy sm:text-[11px]">
-                    {bulkOffer ? `${bulkOffer.percent}% bulk discount applied` : extraSavings > 0 ? `Add ${packLabel(additionalPacks)} and save ${money(extraSavings)} extra` : " "}
-                </p>
             )}
 
             <div className="space-y-0.5 font-body text-brand-navy">

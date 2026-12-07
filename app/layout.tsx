@@ -8,6 +8,7 @@ import AttributionCapture from "@/Components/AttributionCapture";
 import WhatsAppFloat from "@/Components/WhatsAppFloat";
 import FooterV2 from "@/Components/FooterV2";
 import GoogleTagManager from "@/Components/GoogleTagManager";
+import MetaPixel from "@/Components/MetaPixel";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
@@ -96,6 +97,10 @@ export default function RootLayout({
           <AttributionCapture />
         </Suspense>
         <GoogleTagManager />
+        {/* Meta (Facebook) Pixel: PageView on load and on route changes */}
+        <Suspense fallback={null}>
+          <MetaPixel />
+        </Suspense>
         {children}
         {/* Site footer on every page */}
         <FooterV2 />

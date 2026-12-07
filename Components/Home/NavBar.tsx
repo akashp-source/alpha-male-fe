@@ -290,10 +290,10 @@ export default function Navbar() {
                         <span className="truncate font-heading text-[13px] font-semibold leading-none tracking-[0.05em] text-brand-navy sm:text-base sm:tracking-[0.08em] md:text-[24px]">
                             ALPHA MALE
                         </span>
-                        {/* Hidden on the smallest phones, where it would be too small to read */}
                         {/* Centred under the name with even gaps around the dots (like the
-                            logo artwork); still capped to the name's width. */}
-                        <span className="mt-1 hidden w-0 min-w-full items-center justify-center gap-[0.9em] whitespace-nowrap font-body text-[5.5px] font-semibold uppercase leading-none tracking-[0.12em] text-brand-navy sm:flex md:mt-1.5 md:text-[9px]">
+                            logo artwork); still capped to the name's width. Phones: tighter
+                            gaps so it fits under the smaller name. */}
+                        <span className="mt-1 flex w-0 min-w-full items-center justify-center gap-[0.5em] whitespace-nowrap font-body text-[6px] font-semibold uppercase leading-none tracking-[0.1em] text-brand-navy sm:gap-[0.9em] sm:text-[5.5px] sm:tracking-[0.12em] md:mt-1.5 md:text-[9px]">
                             <span>Drive</span>
                             <span aria-hidden="true">•</span>
                             <span>Stamina</span>

@@ -3,9 +3,17 @@ import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
 
 import FooterSection from "@/Components/FooterSection";
+import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/Components/SocialIcons";
 import { CALL_LINK, CALL_NUMBER_DISPLAY, WHATSAPP_LINK } from "@/lib/contact";
 
 const SUPPORT_EMAIL = "info@alphamale.co.in";
+
+const SOCIAL_LINKS = [
+    { label: "Instagram", href: "https://www.instagram.com/alphamalewellness/", Icon: InstagramIcon },
+    { label: "YouTube", href: "https://www.youtube.com/@AlphaMale-wellness", Icon: YoutubeIcon },
+    { label: "Facebook", href: "https://www.facebook.com/share/1HmaqhMMam/?mibextid=wwXIfr", Icon: FacebookIcon },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/alpha-male./", Icon: LinkedinIcon },
+];
 
 const SHOP_LINKS = [
     { label: "Alpha Bold (S - 25 mg)", href: "/products/alpha-male-bold-s-25mg" },
@@ -88,9 +96,26 @@ export default function FooterV2() {
                                 className="size-16 object-contain sm:size-20"
                             />
                         </Link>
-                        <p className="max-w-56 font-body text-xs leading-relaxed text-olympus sm:mt-2 sm:text-sm">
-                            India&apos;s premium, science-backed men&apos;s wellness brand.
-                        </p>
+                        <div>
+                            <p className="max-w-56 font-body text-xs leading-relaxed text-olympus sm:mt-2 sm:text-sm">
+                                India&apos;s premium, science-backed men&apos;s wellness brand.
+                            </p>
+                            <ul aria-label="Follow Alpha Male" className="mt-3 flex flex-wrap gap-2">
+                                {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+                                    <li key={label}>
+                                        <a
+                                            href={href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={`Alpha Male on ${label}`}
+                                            className="grid size-10 place-items-center rounded-full border border-white/30 bg-white/10 text-white transition hover:bg-white hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                                        >
+                                            <Icon size={18} aria-hidden="true" />
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
 
                     <FooterSection title="Shop" as="nav" className="border-t sm:border-t-0">
