@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="64" viewBox="0 0 110 64">
+  <title>UPI</title>
+  <text x="14" y="44" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="28" font-weight="900" font-style="italic" fill="#5F6368">UPI</text>
+  <path d="M78 16 L93 32 L72 48 Z" fill="#F37021"/>
+  <path d="M86 16 L101 32 L80 48 Z" fill="#00A651" opacity="0.95"/>
+</svg>
