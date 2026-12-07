@@ -85,9 +85,9 @@ export default function NavbarSearch({ open, onOpenChange }: NavbarSearchProps) 
                 onClick={() => onOpenChange(!open)}
                 aria-label={open ? "Close search" : "Search products"}
                 aria-expanded={open}
-                className="nav-icon-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy sm:h-11 sm:w-11 md:h-[46px] md:w-[46px]"
+                className="nav-icon-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e0e5ed] text-brand-navy sm:h-11 sm:w-11 md:h-[46px] md:w-[46px]"
             >
-                {open ? <X size={21} strokeWidth={1.8} className="nav-icon" /> : <Search size={21} strokeWidth={1.8} className="nav-icon nav-icon-search" />}
+                {open ? <X size={21} strokeWidth={1.8} className="nav-icon size-[18px] sm:size-[21px]" /> : <Search size={21} strokeWidth={1.8} className="nav-icon nav-icon-search size-[18px] sm:size-[21px]" />}
             </button>
 
             {open && (

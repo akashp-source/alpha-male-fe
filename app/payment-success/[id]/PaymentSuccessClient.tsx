@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, CreditCard, Home } from "lucide-react";
 import { sendPendingPurchase } from "@/lib/analytics";
+import { TripleWhaleThankYou } from "@/Components/TripleWhale";
 
 export default function PaymentSuccessClient({ paymentId }: { paymentId: string }) {
     const router = useRouter();
@@ -29,6 +30,8 @@ export default function PaymentSuccessClient({ paymentId }: { paymentId: string 
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-[#f7f8fa] px-4 py-10 sm:px-6">
+            {/* Triple Whale order-confirmation snippet */}
+            <TripleWhaleThankYou />
             <div className="w-full max-w-xl">
                 <Link href="/" className="mx-auto mb-7 flex w-fit items-center gap-2 font-heading text-sm font-bold tracking-[0.16em] text-brand-navy">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-navy text-white"><CreditCard size={16} /></span>

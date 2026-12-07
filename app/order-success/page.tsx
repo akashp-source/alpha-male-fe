@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, Mail, MessageCircle, Package, ShoppingBag } from "lucide-react";
+import { TripleWhaleThankYou } from "@/Components/TripleWhale";
 
 type SearchParams = Promise<{
     orderId?: string | string[];
@@ -21,6 +22,8 @@ export default async function OrderSuccessPage({
 
     return (
         <main className="min-h-screen bg-[#f7f8fa] px-4 py-8 sm:px-6 sm:py-12">
+            {/* Triple Whale order-confirmation snippet */}
+            <TripleWhaleThankYou />
             <div className="mx-auto max-w-2xl">
                 <header className="mb-8 flex items-center justify-between">
                     <Link href="/" className="font-heading text-sm font-bold tracking-[0.16em] text-brand-navy sm:text-base">

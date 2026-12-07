@@ -9,6 +9,7 @@ import WhatsAppFloat from "@/Components/WhatsAppFloat";
 import FooterV2 from "@/Components/FooterV2";
 import GoogleTagManager from "@/Components/GoogleTagManager";
 import MetaPixel from "@/Components/MetaPixel";
+import TripleWhale from "@/Components/TripleWhale";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
@@ -101,6 +102,8 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <MetaPixel />
         </Suspense>
+        {/* Triple Whale pixel (attribution) */}
+        <TripleWhale />
         {children}
         {/* Site footer on every page */}
         <FooterV2 />
