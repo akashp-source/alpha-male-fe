@@ -32,11 +32,13 @@ const POLICY_LINKS = [
 ];
 
 const PAYMENT_IMAGE_BASE = "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b";
-const PAYMENT_METHODS = [
-    { label: "UPI", image: "2c3590bd-e052-40fd-9483-b9e55aca040a.webp" },
-    { label: "Cards", image: "83c44d49-a842-41ad-9391-c48bb20e3435.jpg", lightBackdrop: true },
-    { label: "Net banking", image: "ee243c1e-e800-4dbd-9ed5-c2b2bd6e597f.webp", lightBackdrop: true },
-    { label: "Cash on delivery", image: "8115f8de-ad22-49fd-9e35-8b54706f45bc.webp", lightBackdrop: true },
+// `card`: a card-brand logo (local SVG) on a white chip so its colours read on the navy footer.
+const PAYMENT_METHODS: { label: string; src: string; lightBackdrop?: boolean; card?: boolean }[] = [
+    { label: "UPI", src: `${PAYMENT_IMAGE_BASE}/2c3590bd-e052-40fd-9483-b9e55aca040a.webp` },
+    { label: "Mastercard", src: "/images/payments/mastercard.svg", card: true },
+    { label: "American Express", src: "/images/payments/amex.svg", card: true },
+    { label: "Net banking", src: `${PAYMENT_IMAGE_BASE}/ee243c1e-e800-4dbd-9ed5-c2b2bd6e597f.webp`, lightBackdrop: true },
+    { label: "Cash on delivery", src: `${PAYMENT_IMAGE_BASE}/8115f8de-ad22-49fd-9e35-8b54706f45bc.webp`, lightBackdrop: true },
 ];
 
 const linkClass = "inline-block font-body text-sm leading-snug text-olympus transition hover:text-white hover:underline";
@@ -150,13 +152,18 @@ export default function FooterV2() {
 
                         <FooterSection title="We accept" className="sm:mt-5">
                             <ul className="grid max-w-44 grid-cols-2 gap-2">
-                                {PAYMENT_METHODS.map(({ label, image, lightBackdrop }) => (
-                                    <li key={label} className="flex h-10 min-w-0 items-center justify-center px-2 py-1">
+                                {PAYMENT_METHODS.map(({ label, src, lightBackdrop, card }) => (
+                                    <li
+                                        key={label}
+                                        className={`flex h-10 min-w-0 items-center justify-center ${card ? "rounded-md bg-white" : "px-2 py-1"}`}
+                                    >
                                         <Image
-                                            src={`${PAYMENT_IMAGE_BASE}/${image}`}
+                                            src={src}
                                             alt={label}
-                                            width={64}
-                                            height={32}
+                                            title={label}
+                                            width={card ? 110 : 64}
+                                            height={card ? 64 : 32}
+                                            unoptimized={card}
                                             // Invert the opaque light backgrounds to black so screen blending makes them transparent.
                                             className={`h-full w-full object-contain ${lightBackdrop ? "mix-blend-screen brightness-110 grayscale invert" : ""}`}
                                         />

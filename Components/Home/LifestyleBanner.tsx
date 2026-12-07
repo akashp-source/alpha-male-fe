@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-const bannerImage = "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/600745aa-6afe-4ee1-ad1a-6d56d828354e.webp";
+const bannerImage = "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/25b3e9e9-14d2-42b8-bafc-14ef833110ec.webp";
 
 export default function LifestyleBanner() {
     return (
@@ -16,8 +16,15 @@ export default function LifestyleBanner() {
                     className="-z-20 object-cover"
                 />
                 <div className="w-full px-6 pb-7 pt-24 sm:px-10 sm:pb-10 lg:w-1/2 lg:px-12 lg:pb-12">
-                    <h2 id="lifestyle-banner-title" className="max-w-sm text-3xl leading-tight text-white text-shadow-[0_1px_3px_var(--color-brand-navy),0_2px_8px_var(--color-brand-navy)] sm:text-4xl lg:text-5xl">
-                        Make Time for Connection
+                    <p className="font-body text-sm font-normal text-black sm:text-base lg:text-lg">
+                        The Best Moments Are Never Rushed.
+                    </p>
+                    <h2 id="lifestyle-banner-title" className="mt-2 text-2xl font-bold leading-tight text-black sm:text-3xl lg:text-4xl">
+                        Confidence Before.
+                        <br />
+                        Comfort During.
+                        <br />
+                        Connection Always.
                     </h2>
                     <Link href="/shop" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand-navy transition-colors hover:bg-pale-gray focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-6">
                         Shop all products
