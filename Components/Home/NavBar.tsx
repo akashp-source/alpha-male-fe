@@ -270,30 +270,52 @@ export default function Navbar() {
         <header
             className={`sticky top-0 z-50 w-full border-b border-[#eeeeee] bg-white transition-transform duration-300 ${navbarHidden ? "-translate-y-full" : ""}`}
         >
-            <div className="mx-auto grid h-[54px] w-full max-w-[1800px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-10 md:h-[64px]">
+            {/* Phones: 65px tall (20% taller than tablet).
+                Below lg: [menu + search] [logo, exactly centred] [account + cart].
+                lg and up: [logo] [links] [search + account + cart].
+                Two equal 1fr side columns keep the middle column centred on the page. */}
+            <div className="mx-auto grid h-[65px] w-full max-w-[1800px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 px-4 sm:h-[54px] sm:gap-2 sm:px-6 lg:px-10 md:h-[64px]">
+
+                {/* Mobile Menu (far left) */}
+                <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="mobile-navigation"
+                    className="col-start-1 row-start-1 -ml-2 flex h-10 w-10 items-center justify-center justify-self-start text-brand-navy lg:hidden"
+                >
+                    {mobileMenuOpen ? (
+                        <X size={25} />
+                    ) : (
+                        <Menu size={25} />
+                    )}
+                </button>
 
                 {/* Logo */}
-                <Link href="/" className="nav-logo flex min-w-0 shrink items-center gap-1.5 justify-self-start sm:gap-2 md:shrink-0 md:gap-3">
+                <Link href="/" className="nav-logo col-start-2 row-start-1 flex min-w-0 shrink items-center gap-2.5 justify-self-center sm:gap-2 md:shrink-0 md:gap-3 lg:col-start-1 lg:justify-self-start">
                     <Image
                         src="/images/logo2.webp"
                         alt="Alpha Male"
-                        width={52}
-                        height={52}
+                        width={56}
+                        height={56}
                         priority
-                        className="nav-logo-img h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11 md:h-12 md:w-12"
+                        className="nav-logo-img h-14 w-14 shrink-0 object-contain sm:h-11 sm:w-11 md:h-12 md:w-12"
                     />
 
                     {/* Wordmark + tagline (DRIVE • STAMINA • ENERGY), centred under it like the logo artwork */}
                     {/* The name sets the width; the tagline (w-0 + min-w-full) is
                         stretched to exactly that width and can never be wider. */}
                     <span className="inline-flex min-w-0 flex-col leading-none">
-                        <span className="truncate font-heading text-[13px] font-semibold leading-none tracking-[0.05em] text-brand-navy sm:text-base sm:tracking-[0.08em] md:text-[24px]">
+                        <span className="truncate font-heading text-[15px] font-semibold leading-none tracking-[0.05em] text-brand-navy sm:text-base sm:tracking-[0.08em] md:text-[24px]">
                             ALPHA MALE
                         </span>
                         {/* Centred under the name with even gaps around the dots (like the
-                            logo artwork); still capped to the name's width. Phones: tighter
-                            gaps so it fits under the smaller name. */}
-                        <span className="mt-1 flex w-0 min-w-full items-center justify-center gap-[0.5em] whitespace-nowrap font-body text-[6px] font-semibold uppercase leading-none tracking-[0.1em] text-brand-navy sm:gap-[0.9em] sm:text-[5.5px] sm:tracking-[0.12em] md:mt-1.5 md:text-[9px]">
+                            logo artwork); still capped to the name's width.
+                            Phones: the words are spread edge to edge across the name's width
+                            (justify-between, no fixed gaps), so the tagline is never wider
+                            than "ALPHA MALE". */}
+                        <span className="mt-1 flex w-0 min-w-full items-center justify-between whitespace-nowrap font-body text-[6.5px] font-semibold uppercase leading-none tracking-[0.08em] text-brand-navy sm:justify-center sm:gap-[0.9em] sm:text-[5.5px] sm:tracking-[0.12em] md:mt-1.5 md:text-[9px]">
                             <span>Drive</span>
                             <span aria-hidden="true">•</span>
                             <span>Stamina</span>
@@ -305,7 +327,7 @@ export default function Navbar() {
 
                 {/* Desktop Navigation: shared sliding pill behind the links */}
                 <nav
-                    className="relative isolate hidden items-center gap-0.5 justify-self-center lg:flex xl:gap-1.5"
+                    className="relative isolate hidden items-center gap-0.5 justify-self-center lg:col-start-2 lg:row-start-1 lg:flex xl:gap-1.5"
                     onMouseLeave={pillHome}
                     onBlur={(event) => {
                         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pillHome();
@@ -344,16 +366,22 @@ export default function Navbar() {
                 </nav>
 
                 {/* Right Actions */}
-                <div className="col-start-2 flex shrink-0 items-center justify-self-end gap-1.5 sm:gap-2 md:gap-3 lg:col-start-3">
+                {/* Below lg this wrapper is "contents": search goes to the left column
+                    (next to the menu), account + cart to the right column. */}
+                <div className="contents lg:col-start-3 lg:row-start-1 lg:flex lg:shrink-0 lg:items-center lg:justify-self-end lg:gap-3">
 
                     {/* Search (panel opens under the navbar) */}
-                    <NavbarSearch
-                        open={searchOpen}
-                        onOpenChange={(open) => {
-                            setSearchOpen(open);
-                            if (open) setMobileMenuOpen(false);
-                        }}
-                    />
+                    <div className="col-start-1 row-start-1 ml-9 flex justify-self-start sm:ml-10 lg:ml-0">
+                        <NavbarSearch
+                            open={searchOpen}
+                            onOpenChange={(open) => {
+                                setSearchOpen(open);
+                                if (open) setMobileMenuOpen(false);
+                            }}
+                        />
+                    </div>
+
+                    <div className="col-start-3 row-start-1 flex shrink-0 items-center justify-self-end gap-1.5 sm:gap-2 md:gap-3">
 
                     {/* Account */}
                     {isLoggedIn ? (
@@ -397,9 +425,9 @@ export default function Navbar() {
                         aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
                         aria-haspopup="dialog"
                         aria-expanded={isCartOpen}
-                        className="nav-cart relative flex h-10 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-brand-navy px-2.5 text-white sm:h-11 sm:gap-2 sm:px-3 md:h-[46px] md:gap-3 md:px-6"
+                        className="nav-cart relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-brand-navy px-2.5 text-white sm:h-11 sm:gap-2 sm:px-3 md:h-[46px] md:gap-3 md:px-6"
                     >
-                        <ShoppingCart size={21} strokeWidth={1.8} aria-hidden="true" className="nav-cart-icon" />
+                        <ShoppingCart size={21} strokeWidth={1.8} aria-hidden="true" className="nav-cart-icon size-[18px] sm:size-[21px]" />
 
                         <span aria-hidden="true" className="hidden font-body text-sm font-semibold md:inline md:text-base">
                             Cart
@@ -409,22 +437,7 @@ export default function Navbar() {
                             {cartCount}
                         </span>
                     </button>
-
-                    {/* Mobile Menu */}
-                    <button
-                        type="button"
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                        aria-expanded={mobileMenuOpen}
-                        aria-controls="mobile-navigation"
-                        className="flex h-10 w-10 items-center justify-center text-brand-navy lg:hidden"
-                    >
-                        {mobileMenuOpen ? (
-                            <X size={25} />
-                        ) : (
-                            <Menu size={25} />
-                        )}
-                    </button>
+                    </div>
                 </div>
             </div>
 

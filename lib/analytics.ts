@@ -1,11 +1,16 @@
 /**
- * GA4 ecommerce events for Google Tag Manager (GTM-MCDSLJLR, see
- * Components/GoogleTagManager.tsx). Pushed to window.dataLayer with the GA4
- * names (add_to_cart, begin_checkout, purchase) so GTM can forward them to
- * GA4, Google Ads and Meta with their usual tags. Browser only; never throws.
+ * Ecommerce events. Browser only; never throws.
  *
- * In GTM: add a "Custom Event" trigger per event name and a GA4 Event tag
- * with "Send Ecommerce data" on (Data source: Data Layer).
+ * GA4 via Google Tag Manager (GTM-MCDSLJLR, see Components/GoogleTagManager.tsx):
+ * pushed to window.dataLayer with the GA4 names (add_to_cart, begin_checkout,
+ * add_payment_info, purchase). In GTM: a "Custom Event" trigger per event name
+ * and a GA4 Event tag with "Send Ecommerce data" on (Data source: Data Layer).
+ *
+ * Meta: the pixel (Components/MetaPixel.tsx) gets AddToCart, InitiateCheckout,
+ * AddPaymentInfo and Purchase. The first three are also sent server side
+ * (Conversions API) through /api/meta-capi with the same event id, so Meta
+ * counts each once. The server Purchase comes from the backend once the order
+ * is confirmed, with event id `purchase_<orderId>` (see trackPurchase).
  */
 
 export type AnalyticsItem = {
@@ -23,9 +28,26 @@ export type PurchaseEvent = {
     coupon?: string;
     payment_type?: string;
     items: AnalyticsItem[];
+    /** Meta event id shared with the backend's CAPI Purchase: `purchase_<orderId>`. */
+    meta_event_id?: string;
 };
 
-type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
+/** Checkout form details, hashed on the server before they go to Meta. */
+export type CheckoutCustomer = {
+    email?: string;
+    phone?: string;
+    firstName?: string;
+    lastName?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+    country?: string;
+};
+
+type DataLayerWindow = Window & {
+    dataLayer?: Record<string, unknown>[];
+    fbq?: (...args: unknown[]) => void;
+};
 
 const CURRENCY = "INR";
 const SENT_KEY = "alpha_male_purchases_sent";
@@ -51,14 +73,120 @@ const cleanItems = (items: AnalyticsItem[]) =>
         .filter((item) => item.item_id && item.quantity > 0)
         .map((item) => ({ ...item, price: money(item.price) }));
 
+// ─── Meta pixel + Conversions API ───────────────────────────────────────
+
+/** Purchase event id; the backend uses the same one (meta-capi.util purchaseEventId). */
+export const metaPurchaseEventId = (orderId: string) => `purchase_${orderId}`;
+
+function newEventId(prefix: string) {
+    const random = typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+    return `${prefix}_${random}`;
+}
+
+/** Meta's standard ecommerce parameters for a list of items. */
+function metaParams(items: AnalyticsItem[], value: number) {
+    const clean = cleanItems(items);
+    return {
+        currency: CURRENCY,
+        value: money(value),
+        content_type: "product",
+        content_ids: clean.map((item) => item.item_id),
+        contents: clean.map((item) => ({ id: item.item_id, quantity: item.quantity, item_price: item.price })),
+        num_items: clean.reduce((sum, item) => sum + item.quantity, 0),
+    };
+}
+
+function metaPixel(eventName: string, params: Record<string, unknown>, eventId: string) {
+    try {
+        (window as DataLayerWindow).fbq?.("track", eventName, params, { eventID: eventId });
+    } catch {
+        // Analytics must never break the page.
+    }
+}
+
+/** Server copy of a pixel event (app/api/meta-capi); same event id for deduplication. */
+function metaServer(eventName: string, eventId: string, customData: Record<string, unknown>, customer?: CheckoutCustomer) {
+    try {
+        fetch("/api/meta-capi", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                event_name: eventName,
+                event_id: eventId,
+                event_source_url: window.location.href.slice(0, 500),
+                custom_data: customData,
+                user: { ...customer, externalId: localStorage.getItem("guestId") || undefined },
+            }),
+            // Still sent when the page navigates away (e.g. to the payment page).
+            keepalive: true,
+        }).catch(() => undefined);
+    } catch {
+        // ignore
+    }
+}
+
+function readCookie(name: string) {
+    try {
+        const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+        return match ? decodeURIComponent(match[1]) : "";
+    } catch {
+        return "";
+    }
+}
+
+/**
+ * Sent with the order (create-order / create-cod-order) so the backend's CAPI
+ * Purchase can be matched to this browser.
+ */
+export function metaCheckoutFields() {
+    try {
+        return { fbp: readCookie("_fbp"), fbc: readCookie("_fbc"), eventSourceUrl: window.location.href.slice(0, 500) };
+    } catch {
+        return undefined;
+    }
+}
+
+// ─── Events ─────────────────────────────────────────────────────────────
+
 export function trackAddToCart(item: AnalyticsItem) {
     const items = cleanItems([item]);
     if (!items.length) return;
-    push("add_to_cart", { value: money(item.price * item.quantity), items });
+    const value = item.price * item.quantity;
+    push("add_to_cart", { value: money(value), items });
+
+    const eventId = newEventId("add_to_cart");
+    const params = { ...metaParams(items, value), content_name: item.item_name };
+    metaPixel("AddToCart", params, eventId);
+    metaServer("AddToCart", eventId, params);
 }
 
 export function trackBeginCheckout(items: AnalyticsItem[], value: number) {
     push("begin_checkout", { value: money(value), items: cleanItems(items) });
+
+    const eventId = newEventId("initiate_checkout");
+    const params = metaParams(items, value);
+    metaPixel("InitiateCheckout", params, eventId);
+    metaServer("InitiateCheckout", eventId, params);
+}
+
+/**
+ * Customer submits the checkout (Place order / Pay). Sends the form details
+ * (email, phone, name, address) to Meta CAPI, hashed on the server.
+ */
+export function trackAddPaymentInfo(
+    items: AnalyticsItem[],
+    value: number,
+    paymentType: "cod" | "online",
+    customer: CheckoutCustomer,
+) {
+    push("add_payment_info", { value: money(value), payment_type: paymentType, items: cleanItems(items) });
+
+    const eventId = newEventId("add_payment_info");
+    const params = { ...metaParams(items, value), payment_type: paymentType };
+    metaPixel("AddPaymentInfo", params, eventId);
+    metaServer("AddPaymentInfo", eventId, params, customer);
 }
 
 /** Sends `purchase` once per order (a reload of the success page doesn't count twice). */
@@ -79,6 +207,15 @@ export function trackPurchase(purchase: PurchaseEvent) {
         ...(purchase.payment_type ? { payment_type: purchase.payment_type } : {}),
         items: cleanItems(purchase.items),
     });
+
+    // Browser copy of the backend's CAPI Purchase (same event id -> counted once).
+    if (purchase.meta_event_id) {
+        metaPixel(
+            "Purchase",
+            { ...metaParams(purchase.items, purchase.value), order_id: purchase.transaction_id },
+            purchase.meta_event_id,
+        );
+    }
 }
 
 /**

@@ -27,7 +27,16 @@ import {
 import LocationSelect from "@/Components/Utils/LocationSelect";
 import { ONLINE_PAYMENT_DISCOUNT_PERCENT, onlinePaymentDiscount } from "@/lib/offers";
 import { getStoredAttribution } from "@/lib/campaign";
-import { savePendingPurchase, trackBeginCheckout, trackPurchase, type AnalyticsItem } from "@/lib/analytics";
+import {
+    metaCheckoutFields,
+    metaPurchaseEventId,
+    savePendingPurchase,
+    trackAddPaymentInfo,
+    trackAddToCart,
+    trackBeginCheckout,
+    trackPurchase,
+    type AnalyticsItem,
+} from "@/lib/analytics";
 
 
 
@@ -115,6 +124,18 @@ function analyticsItems(items: CartItem[]): AnalyticsItem[] {
             price: item.quantity ? getItemLineTotal(item) / item.quantity : getItemUnitPrice(item),
             quantity: item.quantity,
         }));
+}
+
+/** Add-to-cart event for a product added from the checkout page (from the cart the API returned). */
+function trackCheckoutAdd(cart: { items?: CartItem[] } | null, productId: string) {
+    const line = cart?.items?.find((item) => item.productId?._id === productId);
+    trackAddToCart({
+        item_id: productId,
+        item_name: line?.productId?.name || productId,
+        item_category: line?.productId?.category,
+        price: line ? getItemUnitPrice(line) : 0,
+        quantity: 1,
+    });
 }
 
 type PaymentMethod = "COD" | "ONLINE";
@@ -634,6 +655,7 @@ export default function CheckoutPage() {
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data?.message || "Unable to add product");
+            trackCheckoutAdd(data, productId);
             await fetchCart();
             window.dispatchEvent(new Event("cart-updated"));
         } catch (err) {
@@ -656,6 +678,7 @@ export default function CheckoutPage() {
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data?.message || "Unable to add bundle item");
+                trackCheckoutAdd(data, productId);
             }
             await fetchCart();
             window.dispatchEvent(new Event("cart-updated"));
@@ -828,9 +851,25 @@ export default function CheckoutPage() {
 
             // Where this customer came from (UTM link / campaign page), if known.
             const attribution = getStoredAttribution();
-            const orderPayload = attribution
-                ? { ...payload, attribution }
-                : payload;
+            // Meta pixel cookies + page URL for the backend's CAPI Purchase.
+            const meta = metaCheckoutFields();
+            const orderPayload = {
+                ...payload,
+                ...(attribution ? { attribution } : {}),
+                ...(meta ? { meta } : {}),
+            };
+
+            // Meta AddPaymentInfo (pixel + CAPI with the hashed form details) / GA4 add_payment_info.
+            trackAddPaymentInfo(analyticsItems(items), total, paymentMethod === "COD" ? "cod" : "online", {
+                email: email.trim(),
+                phone: customerPhone.trim(),
+                firstName,
+                lastName,
+                city: shipping.city,
+                state: shipping.state,
+                pincode: shipping.pincode,
+                country: shipping.country,
+            });
 
             const endpoint =
                 paymentMethod === "COD"
@@ -871,6 +910,8 @@ export default function CheckoutPage() {
                 coupon: appliedCoupon && couponDiscount > 0 ? appliedCoupon.code : undefined,
                 payment_type: paymentMethod === "COD" ? "cod" : "online",
                 items: analyticsItems(items),
+                // Same event id as the backend's CAPI Purchase, so Meta counts it once.
+                meta_event_id: data.orderId ? metaPurchaseEventId(String(data.orderId)) : undefined,
             };
 
             if (paymentMethod === "COD") {
