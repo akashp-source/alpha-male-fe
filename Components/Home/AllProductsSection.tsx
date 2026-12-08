@@ -271,7 +271,7 @@ export default function AllProductsSection({ products, total: initialTotal }: Pr
                             </div>
                         ) : visibleProducts.length ? <div className={productGridClass}>
                             {visibleProducts.map((product) => {
-                                return <article key={product._id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-olympus bg-white shadow-sm transition-shadow hover:shadow-lg sm:rounded-2xl">
+                                return <article key={product._id} className="relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-olympus bg-white shadow-sm transition-shadow hover:shadow-lg sm:rounded-2xl">
                                     {/* Image opens the product page (same link as the name; skipped by keyboard / screen readers to avoid a duplicate). */}
                                     <Link href={productHref(product)} tabIndex={-1} aria-hidden="true" className="relative flex aspect-[5/4] items-center justify-center bg-white">
                                         {product.images?.[0] ? <span className="absolute inset-2 flex items-center justify-center sm:inset-3"><Image src={product.images[0]} alt={product.name} width={560} height={560} sizes="(min-width: 1280px) 250px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="h-auto max-h-full w-auto max-w-full rounded-lg object-contain" unoptimized={!canOptimizeImage(product.images[0])} /></span> : <ShoppingBag className="h-9 w-9 text-brand-navy-muted sm:h-12 sm:w-12" />}

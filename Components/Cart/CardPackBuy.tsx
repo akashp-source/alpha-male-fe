@@ -15,9 +15,12 @@ type Props = {
     product: PackProduct & { _id: string };
     /** -1 for marquee duplicates. */
     tabIndex?: number;
+    /** Where the offer pill sits on the card image (default: top-left corner).
+        Cards with their own top-left badge pass a lower position. */
+    offerPillPosition?: string;
 };
 
-export default function CardPackBuy({ product, tabIndex }: Props) {
+export default function CardPackBuy({ product, tabIndex, offerPillPosition = "left-3.5 top-3.5 sm:left-4 sm:top-4" }: Props) {
     const options = packOptions(product);
     const [quantity, setQuantity] = useState(1);
     const bulkMinimum = getBulkDiscountMinQuantity(product);
@@ -43,15 +46,18 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
 
     return (
         <div className="@container space-y-2">
-            {/* Offer pill, right under the product name. Same height with or without
-                an offer, so the picker, price and button never move. */}
-            {(options.length > 1 || bulkAvailable) && (
-                <div className="flex min-h-[1.5rem] items-center">
-                    <p aria-live="polite" className={`inline-flex items-center gap-1 rounded-full bg-success-green/10 px-2.5 py-1 font-body text-[9px] font-semibold leading-tight text-success-green sm:text-[11px] ${bulkOffer || extraSavings > 0 ? "" : "invisible"}`}>
-                        {bulkOffer ? `${bulkOffer.percent}% bulk discount applied` : extraSavings > 0 ? `Add ${packLabel(additionalPacks)} & get ${money(extraSavings)} off` : " "}
-                        <BadgePercent aria-hidden="true" className="size-3 shrink-0 sm:size-3.5" />
-                    </p>
-                </div>
+            {/* Offer pill on the product image's top-left, slightly tilted and
+                see-through so the pack art shows behind it (the card must be `relative`). */}
+            {(options.length > 1 || bulkAvailable) && (bulkOffer || extraSavings > 0) && (
+                <p
+                    aria-live="polite"
+                    className={`pointer-events-none absolute z-10 inline-flex max-w-[calc(100%-2rem)] origin-left -rotate-[4deg] items-center gap-0.5 rounded-full border border-white/50 bg-[#22c55e]/90 px-1.5 py-0.5 font-body text-[8px] font-semibold leading-tight text-white shadow-[0_3px_8px_-4px_rgba(0,0,0,0.3)] backdrop-blur-[2px] sm:gap-1 sm:px-2 sm:text-[9.5px] ${offerPillPosition}`}
+                >
+                    <BadgePercent aria-hidden="true" className="size-2.5 shrink-0 sm:size-3" />
+                    <span className="truncate">
+                        {bulkOffer ? `${bulkOffer.percent}% bulk off` : `+${packLabel(additionalPacks)}, get ${money(extraSavings)} off`}
+                    </span>
+                </p>
             )}
 
             {(options.length > 1 || bulkAvailable) && (
