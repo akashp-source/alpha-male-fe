@@ -8,6 +8,7 @@ import { isHiddenOn, type CampaignProduct, type CampaignSection, type Device } f
 import { productHref } from "@/lib/productUrl";
 
 const MOBILE_QUERY = "(max-width: 767px)";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 function subscribeToViewport(callback: () => void) {
     const media = window.matchMedia(MOBILE_QUERY);
@@ -54,15 +55,20 @@ export default function CampaignView({
                 window.dispatchEvent(new Event("open-cart"));
             },
             subscribe: async (email) => {
-                const response = await fetch("/api/subscribe", {
+                const response = await fetch(`${API_URL}/newsletter/subscribe`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email }),
+                    body: JSON.stringify({ email: String(email).trim(), source: "campaign" }),
                 });
                 const data = await response.json().catch(() => null);
                 // Already subscribed counts as success for the visitor.
                 if (!response.ok && response.status !== 409) {
-                    throw new Error(data?.message || "Unable to subscribe. Please try again.");
+                    const message = Array.isArray(data?.message) ? data.message[0] : data?.message;
+                    throw new Error(
+                        response.status === 429
+                            ? "Too many attempts. Please try again in a minute."
+                            : message || "Unable to subscribe. Please try again.",
+                    );
                 }
             },
             productHref: (product) => productHref(product),

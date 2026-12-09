@@ -1,7 +1,7 @@
 import Navbar from "@/Components/Home/NavBar";
 
 /**
- * Shown instantly while /home is rendering (mainly in dev, or right after its
+ * Shown instantly while the homepage ("/") is rendering (mainly in dev, or right after its
  * cache was cleared). Same navbar and hero colours as the homepage, with soft
  * placeholders, and tall enough that the footer never shows on its own.
  * The real page streams in section by section (see Homepage.tsx).

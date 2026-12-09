@@ -7,8 +7,9 @@ import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_KEYWORDS, shareImage } from "@
 // and <AgeVerificationPopup /> below (the component is kept).
 // import AgeVerificationPopup from "@/Components/user/AgeVerificationPopup";
 
-// Served at "/" (next.config.ts rewrites "/" to this page and redirects
-// "/home" to "/"), so "/" is the homepage's canonical URL.
+// The homepage, served at "/" (the "(home)" route group only scopes this
+// page's loading skeleton). Old "/home" links get a permanent redirect to "/"
+// in next.config.ts, so "/" is the homepage's canonical URL.
 export const metadata: Metadata = {
     title: { absolute: DEFAULT_TITLE },
     description: DEFAULT_DESCRIPTION,

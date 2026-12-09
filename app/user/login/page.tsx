@@ -33,6 +33,10 @@ const CODE_ENDPOINTS: Record<CodeFlow, { verify: string; resend: string }> = {
 /** Nest error body -> one readable message. */
 const errorMessage = (data: unknown, fallback: string) => {
     const message = (data as { message?: unknown })?.message;
+    // Rate limit (429): the raw text is "ThrottlerException: Too Many Requests".
+    if (typeof message === "string" && /ThrottlerException|Too Many Requests/i.test(message)) {
+        return "Too many attempts. Please wait a few minutes and try again.";
+    }
     if (Array.isArray(message)) return message.join(" ");
     return typeof message === "string" && message ? message : fallback;
 };

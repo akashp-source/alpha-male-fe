@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 
-/** Navy "get new articles" card; uses the site's existing /api/subscribe. */
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
+
+/** Navy "get new articles" card; signs up through the backend's newsletter endpoint. */
 export default function BlogNewsletter() {
     const [email, setEmail] = useState("");
     const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
@@ -13,16 +15,21 @@ export default function BlogNewsletter() {
         setBusy(true);
         setStatus(null);
         try {
-            const response = await fetch("/api/subscribe", {
+            const response = await fetch(`${API_URL}/newsletter/subscribe`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email }),
+                body: JSON.stringify({ email: email.trim(), source: "blog" }),
             });
             const data = await response.json().catch(() => ({}));
             if (response.ok) setEmail("");
+            const message = Array.isArray(data?.message) ? data.message[0] : data?.message;
             setStatus({
                 ok: response.ok,
-                message: response.ok ? "You're subscribed. New articles will come to your inbox." : data?.message || "Something went wrong. Please try again.",
+                message: response.ok
+                    ? "You're subscribed. New articles will come to your inbox."
+                    : response.status === 429
+                        ? "Too many attempts. Please try again in a minute."
+                        : message || "Something went wrong. Please try again.",
             });
         } catch {
             setStatus({ ok: false, message: "Something went wrong. Please try again." });
