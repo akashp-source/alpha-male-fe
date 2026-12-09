@@ -75,7 +75,7 @@ function BestSellerCard({
 
             {/* Pack picker and add-to-cart controls */}
             <div className="mt-auto px-1 pb-1 pt-2">
-                <CardPackBuy product={product} tabIndex={hidden ? -1 : undefined} offerPillPosition="left-4 top-12 sm:left-[1.125rem] sm:top-[3.25rem]" />
+                <CardPackBuy product={product} tabIndex={hidden ? -1 : undefined} />
             </div>
         </div>
     );

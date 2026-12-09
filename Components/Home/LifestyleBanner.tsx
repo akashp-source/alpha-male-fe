@@ -8,7 +8,7 @@ const bannerImageMobile = "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com
 export default function LifestyleBanner() {
     const common = { alt: "", fill: true, className: "-z-20 object-cover" };
     const {
-        props: { srcSet: desktopSrcSet, sizes: desktopSizes },
+        props: { src: desktopSrc, srcSet: desktopSrcSet, sizes: desktopSizes },
     } = getImageProps({
         ...common,
         src: bannerImage,
@@ -21,7 +21,9 @@ export default function LifestyleBanner() {
             <div className="relative isolate mx-auto flex min-h-[23rem] max-w-7xl items-end overflow-hidden rounded-3xl bg-brand-navy sm:min-h-[26rem] lg:min-h-[31rem]">
                 {/* Art direction: a separate image below the sm breakpoint so the subject isn't cropped out on phones. */}
                 <picture>
-                    <source media="(min-width: 640px)" srcSet={desktopSrcSet} sizes={desktopSizes} />
+                    {/* With `images.unoptimized` (next.config) there is no srcSet, so fall back to the plain
+                        URL; an empty <source> would make desktop show the mobile image. */}
+                    <source media="(min-width: 640px)" srcSet={desktopSrcSet || desktopSrc} sizes={desktopSrcSet ? desktopSizes : undefined} />
                     <img {...mobileProps} alt="" />
                 </picture>
                 {/* The mobile photo is dark, so phones get light text over a bottom scrim; desktop keeps black text on its light photo. */}

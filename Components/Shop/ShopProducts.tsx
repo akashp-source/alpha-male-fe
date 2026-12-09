@@ -507,7 +507,7 @@ export default function ShopProducts({ onAddToCart, initialSearch = "", initialC
 
                                                 {/* Pack picker + price of the chosen pack + Add to cart */}
                                                 <div className="mt-auto pt-2">
-                                                    <CardPackBuy product={product} offerPillPosition={sale > 0 ? "left-3.5 top-11 md:top-12" : undefined} />
+                                                    <CardPackBuy product={product} />
                                                 </div>
                                             </div>
                                         </article>
