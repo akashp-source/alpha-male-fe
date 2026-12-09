@@ -4,6 +4,8 @@
  * removed straight away, so the site shows "Sign in" instead of "Sign out".
  */
 
+import { useSyncExternalStore } from "react";
+
 export const AUTH_EVENT = "auth-updated";
 
 /** Expiry of a JWT in ms since 1970, or null if it can't be read. */
@@ -40,4 +42,30 @@ export function getValidToken(): string | null {
         return null;
     }
     return token;
+}
+
+/**
+ * Where to go after login / sign-up: the "?redirect=" page (e.g. /checkout)
+ * if it's a page on this site, otherwise the homepage. Other sites
+ * ("//x.com", "https://x.com", "/\x.com") are never followed.
+ */
+export function getAuthRedirect(): string {
+    if (typeof window === "undefined") return "/";
+    const target = new URLSearchParams(window.location.search).get("redirect") ?? "";
+    if (!target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) return "/";
+    // Back to the login / sign-up page would loop.
+    if (/^\/user\/(login|register)(?=$|[/?#])/.test(target)) return "/";
+    return target;
+}
+
+const noSubscribe = () => () => {};
+
+/** getAuthRedirect() for rendering (links): "/" on the server, the real value in the browser. */
+export function useAuthRedirect(): string {
+    return useSyncExternalStore(noSubscribe, getAuthRedirect, () => "/");
+}
+
+/** Login (or sign-up) page link that comes back to `returnTo` afterwards. */
+export function authHref(page: "/user/login" | "/user/register", returnTo: string): string {
+    return returnTo && returnTo !== "/" ? `${page}?redirect=${encodeURIComponent(returnTo)}` : page;
 }

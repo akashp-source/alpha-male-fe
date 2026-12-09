@@ -18,7 +18,8 @@ import {
     MessageCircle,
     Loader2,
 } from "lucide-react";
-import { AUTH_EVENT, getValidToken } from "@/lib/auth";
+import { AUTH_EVENT, authHref, getAuthRedirect, getValidToken, useAuthRedirect } from "@/lib/auth";
+import { mergeGuestCart } from "@/lib/cart";
 
 type LoginMode = "password" | "otp";
 /** Which code is being entered: "log in with OTP", or 2FA after a password. */
@@ -63,10 +64,13 @@ export default function LoginPage() {
     const busy = useRef(false);
     const redirectingRef = useRef(false);
 
-    // Load the homepage in the background so the jump after login is quick.
+    // Page to open after login: "?redirect=" (e.g. /checkout), else the homepage.
+    const redirectTo = useAuthRedirect();
+
+    // Load that page in the background so the jump after login is quick.
     useEffect(() => {
-        router.prefetch("/");
-    }, [router]);
+        router.prefetch(redirectTo);
+    }, [router, redirectTo]);
 
     // "Resend code" countdown.
     useEffect(() => {
@@ -88,19 +92,24 @@ export default function LoginPage() {
     useEffect(() => {
         // Only a login that hasn't expired (an expired one is cleared).
         if (getValidToken()) {
-            router.replace("/");
+            router.replace(getAuthRedirect());
         }
     }, [router]);
 
-    /** Saves the login like before, tells the navbar, goes home. */
-    const finishLogin = (data: { accessToken?: string; user?: unknown }) => {
+    /**
+     * Saves the login like before, tells the navbar, moves the guest cart
+     * into the account, then opens "?redirect=" (e.g. back to checkout) or home.
+     */
+    const finishLogin = async (data: { accessToken?: string; user?: unknown }) => {
         if (!data.accessToken) throw new Error("No access token received from server.");
         localStorage.setItem("token", data.accessToken);
         if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
         window.dispatchEvent(new Event(AUTH_EVENT));
         redirectingRef.current = true;
         setRedirecting(true);
-        router.replace("/");
+        // Before leaving, so checkout opens with the merged cart.
+        await mergeGuestCart();
+        router.replace(getAuthRedirect());
     };
 
     const startCodeStep = (flow: CodeFlow, data: { challengeToken?: string; sentTo?: string; resendAfter?: number; message?: string }) => {
@@ -158,7 +167,7 @@ export default function LoginPage() {
                 if (!/^\d{6}$/.test(otp)) throw new Error("Enter the 6-digit code.");
                 const { response, data } = await post(CODE_ENDPOINTS[codeFlow].verify, { challengeToken, otp });
                 if (!response.ok) throw new Error(errorMessage(data, "Incorrect code. Please try again."));
-                finishLogin(data);
+                await finishLogin(data);
             });
         }
 
@@ -182,7 +191,7 @@ export default function LoginPage() {
                 startCodeStep("login_2fa", data);
                 return;
             }
-            finishLogin(data);
+            await finishLogin(data);
         });
     };
 
@@ -521,7 +530,7 @@ export default function LoginPage() {
                     <p className="mt-5 text-center text-[11px] text-[#7b8493]">
                         New to Alpha Male?{" "}
                         <Link
-                            href="/user/register"
+                            href={authHref("/user/register", redirectTo)}
                             className="font-bold text-success-green underline underline-offset-2"
                         >
                             Create an account

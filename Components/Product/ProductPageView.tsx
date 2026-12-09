@@ -12,6 +12,7 @@ import ProductHighlightsV4 from "@/Components/Product/Highlights/ProductHighligh
 import ProductClaims from "@/Components/ProductClaims";
 // import ProductFAQs from "@/Components/Product/ProductFAQs";
 import ProductFAQsV2 from "@/Components/Product/ProductFAQsV2";
+import AskAlpha from "@/Components/AskAlpha";
 // import ProductComparison from "@/Components/Product/ProductComparison";
 import ProductInformation from "@/Components/Product/ProductInformation";
 import ProductAfterOrder from "@/Components/Product/ProductAfterOrder";
@@ -189,6 +190,9 @@ export default function ProductPageView({ product }: { product: any }) {
             {/* "Our standard" badges (replaces the navy trust bar) */}
             {/* <OurStandard /> */}
             <OurStandard marquee />
+
+            {/* "Ask Alpha": questions about this product (FAQs must stay the last section) */}
+            <AskAlpha productName={product.name} />
 
             {/* FAQs: last section, just above the footer (keeps the extra bottom
                 space for the sticky buy bar via pdp-last-section) */}
