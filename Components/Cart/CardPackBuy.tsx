@@ -15,12 +15,9 @@ type Props = {
     product: PackProduct & { _id: string };
     /** -1 for marquee duplicates. */
     tabIndex?: number;
-    /** Where the offer pill sits on the card image (default: top-left corner).
-        Cards with their own top-left badge pass a lower position. */
-    offerPillPosition?: string;
 };
 
-export default function CardPackBuy({ product, tabIndex, offerPillPosition = "left-3.5 top-3.5 sm:left-4 sm:top-4" }: Props) {
+export default function CardPackBuy({ product, tabIndex }: Props) {
     const options = packOptions(product);
     const [quantity, setQuantity] = useState(1);
     const bulkMinimum = getBulkDiscountMinQuantity(product);
@@ -46,12 +43,11 @@ export default function CardPackBuy({ product, tabIndex, offerPillPosition = "le
 
     return (
         <div className="@container space-y-2">
-            {/* Offer pill on the product image's top-left, slightly tilted and
-                see-through so the pack art shows behind it (the card must be `relative`). */}
+            {/* Offer pill: sits under the product name, above the pack picker. */}
             {(options.length > 1 || bulkAvailable) && (bulkOffer || extraSavings > 0) && (
                 <p
                     aria-live="polite"
-                    className={`pointer-events-none absolute z-10 inline-flex max-w-[calc(100%-2rem)] origin-left -rotate-[4deg] items-center gap-0.5 rounded-full border border-white/50 bg-[#22c55e]/90 px-1.5 py-0.5 font-body text-[8px] font-semibold leading-tight text-white shadow-[0_3px_8px_-4px_rgba(0,0,0,0.3)] backdrop-blur-[2px] sm:gap-1 sm:px-2 sm:text-[9.5px] ${offerPillPosition}`}
+                    className="inline-flex max-w-full items-center gap-0.5 rounded-full bg-[#22c55e] px-2 py-0.5 font-body text-[9px] font-semibold leading-tight text-white sm:gap-1 sm:text-[10px]"
                 >
                     <BadgePercent aria-hidden="true" className="size-2.5 shrink-0 sm:size-3" />
                     <span className="truncate">
@@ -72,26 +68,27 @@ export default function CardPackBuy({ product, tabIndex, offerPillPosition = "le
                     >
                         <Minus size={15} aria-hidden="true" />
                     </button>
-                    {/* Centre: the number starts at the exact middle of the bar (two equal
-                        halves), so nothing moves between 1, 2 and 3. The stack sits midway
-                        between the "−" button and the number.
-                        Narrow phone cards: no stack, the number is centred on its own. */}
-                    <div className="grid min-w-0 grid-cols-1 items-center @min-[11rem]:grid-cols-2 @min-[11rem]:gap-2">
+                    {/* Centre: the stack and the quantity text form one group, centred between
+                        "−" and "+". The text is left-aligned next to the stack, with
+                        "pack" and "10 strips" on separate lines under the number (the strips line is always rendered so
+                        every card's picker is the same height). The stack stretches to the
+                        text's height, so the 3 bars and "1 / pack / 10 strips" are the same
+                        height. Phones (below sm): no stack, the text is centred on its own. */}
+                    <div className="flex min-w-0 items-stretch justify-center gap-2 sm:gap-2.5">
                         {/* Pack stack: one filled layer per pack (bottom up), the rest dashed. */}
-                        <span aria-hidden="true" className="hidden w-6 shrink-0 flex-col-reverse gap-[3px] justify-self-center @min-[11rem]:flex sm:w-7">
+                        <span aria-hidden="true" className="hidden w-8 shrink-0 flex-col-reverse gap-[3px] py-px sm:flex sm:w-9">
                             {[1, 2, 3].map((layer) => (
                                 <span
                                     key={layer}
-                                    className={`h-1.5 w-full rounded-[3px] transition-colors sm:h-2 ${layer <= selectedQuantity ? "bg-brand-navy" : "border border-dashed border-brand-navy-muted"}`}
+                                    // Every bar has a 1px border (solid when filled, dashed when empty)
+                                    // so filled and empty bars always stretch to the same height.
+                                    className={`min-h-1 w-full flex-1 basis-0 rounded-[3px] border transition-colors ${layer <= selectedQuantity ? "border-solid border-brand-navy bg-brand-navy" : "border-dashed border-brand-navy-muted"}`}
                                 />
                             ))}
                         </span>
-                        <span aria-live="polite" aria-atomic="true" className="flex flex-col items-center justify-self-center leading-none text-brand-navy @min-[11rem]:items-start @min-[11rem]:justify-self-start">
-                            <span className="font-heading text-[22px] font-semibold tabular-nums sm:text-2xl">{selectedQuantity}</span>{" "}
-                            <span className="font-body text-[9px] font-semibold uppercase tracking-[0.12em] text-brand-navy-muted">{selectedQuantity === 1 ? "pack" : "packs"}</span>
-                            {/* Always rendered (empty when the product has no pack size), so every
-                                card's selector is the same height and the pill sits at the same gap
-                                under the title. */}
+                        <span aria-live="polite" aria-atomic="true" className="flex min-w-0 flex-col items-center leading-none text-brand-navy sm:items-start">
+                            <span className="font-heading text-[22px] font-semibold leading-[0.8] tabular-nums sm:text-2xl sm:leading-[0.8]">{selectedQuantity}</span>
+                            <span className="mt-px font-body text-[9px] font-semibold uppercase tracking-[0.12em] text-brand-navy-muted">{selectedQuantity === 1 ? "pack" : "packs"}</span>
                             <span aria-hidden={!unitsText || undefined} className="mt-0.5 min-h-[1em] whitespace-nowrap font-body text-[10px] font-semibold text-brand-navy sm:text-[11px]">{unitsText}</span>
                         </span>
                     </div>

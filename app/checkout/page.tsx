@@ -548,6 +548,10 @@ export default function CheckoutPage() {
             } else {
                 setUseNewAddress(true);
                 setShowAddressForm(true);
+                // No saved address yet: start the delivery phone from the account number.
+                setDeliveryAddress((previous) =>
+                    previous.phone ? previous : { ...previous, phone: data.number || "" }
+                );
             }
         } catch (err) {
             console.error("Profile fetch error:", err);
@@ -702,6 +706,22 @@ export default function CheckoutPage() {
             ...previous,
             [field]: value,
         }));
+    };
+
+    // Contact mobile pre-fills the new-address phone. It keeps following the
+    // contact number until the user types a different delivery number, after
+    // which their edit is left alone. Saved addresses keep their own phone.
+    const handleContactPhoneChange = (value: string) => {
+        const previousContactPhone = customerPhone;
+        setCustomerPhone(value);
+
+        if (selectedAddress >= 0) return;
+
+        setDeliveryAddress((previous) =>
+            previous.phone === "" || previous.phone === previousContactPhone
+                ? { ...previous, phone: value }
+                : previous
+        );
     };
 
     const handleBillingChange = (
@@ -1093,7 +1113,7 @@ export default function CheckoutPage() {
                                 <Field
                                     label="Mobile number"
                                     value={customerPhone}
-                                    onChange={setCustomerPhone}
+                                    onChange={handleContactPhoneChange}
                                     placeholder="10-digit mobile number"
                                     type="tel"
                                 />
@@ -1183,7 +1203,10 @@ export default function CheckoutPage() {
                                                 setUseNewAddress(true);
                                                 setShowAddressForm(true);
                                                 setSelectedAddress(-1);
-                                                setDeliveryAddress(emptyAddress);
+                                                setDeliveryAddress({
+                                                    ...emptyAddress,
+                                                    phone: customerPhone.trim(),
+                                                });
                                             }}
                                             className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-success-green py-3 text-sm font-semibold text-success-green hover:bg-[#f3f8f4]"
                                         >
