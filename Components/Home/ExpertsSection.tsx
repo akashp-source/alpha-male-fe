@@ -21,7 +21,7 @@ const EXPERTS: Expert[] = [
         name: "Dr. Prerana Mishra", // e.g. "Dr. Full Name, MBBS, MD"
         role: "Chief Medical Officer", // e.g. "Chief Medical Advisor"
         bio: "Triple board-certified Obesity Medicine, Facial Plastic and Reconstructive Surgeon, and Otolaryngologist", // e.g. "Consultant Urologist with 15 years of practice"
-        image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/aa724aa6-3618-46fe-9ef7-15aa8e45c5f2.webp", // ← paste photo URL here
+        image: "https://alpha-male-mumbai.s3.ap-south-1.amazonaws.com/products/6af5afef82ff2dc6bab65f0b/21de2fe3-49bf-4ba4-8ad5-91d3bed96d97.webp", // ← paste photo URL here
         credentials: [], // e.g. ["AIIMS New Delhi", "Urological Society of India"]
     },
     {

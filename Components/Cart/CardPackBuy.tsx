@@ -87,8 +87,12 @@ export default function CardPackBuy({ product, tabIndex }: Props) {
                             ))}
                         </span>
                         <span aria-live="polite" aria-atomic="true" className="flex min-w-0 flex-col items-center leading-none text-brand-navy sm:items-start">
-                            <span className="font-heading text-[22px] font-semibold leading-[0.8] tabular-nums sm:text-2xl sm:leading-[0.8]">{selectedQuantity}</span>
-                            <span className="mt-px font-body text-[9px] font-semibold uppercase tracking-[0.12em] text-brand-navy-muted">{selectedQuantity === 1 ? "pack" : "packs"}</span>
+                            {/* Line box trimmed to the digit itself (cap height → baseline), so the
+                                number's top lines up with the top bar instead of spilling above it.
+                                Browsers without text-box support keep a normal 1em box, which still
+                                contains the digit. */}
+                            <span className="font-heading text-[22px] font-semibold leading-none tabular-nums [text-box:trim-both_cap_alphabetic] sm:text-2xl">{selectedQuantity}</span>
+                            <span className="mt-1 font-body text-[9px] font-semibold uppercase tracking-[0.12em] text-brand-navy-muted">{selectedQuantity === 1 ? "pack" : "packs"}</span>
                             <span aria-hidden={!unitsText || undefined} className="mt-0.5 min-h-[1em] whitespace-nowrap font-body text-[10px] font-semibold text-brand-navy sm:text-[11px]">{unitsText}</span>
                         </span>
                     </div>
