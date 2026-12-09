@@ -17,7 +17,8 @@ import {
     Loader2,
 } from "lucide-react";
 
-import { AUTH_EVENT } from "@/lib/auth";
+import { AUTH_EVENT, authHref, getAuthRedirect, useAuthRedirect } from "@/lib/auth";
+import { mergeGuestCart } from "@/lib/cart";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
@@ -51,10 +52,12 @@ export default function RegisterPage() {
     const [redirecting, setRedirecting] = useState(false);
     const [error, setError] = useState("");
     const busy = useRef(false);
+    // Page to open after sign-up: "?redirect=" (e.g. /checkout), else the homepage.
+    const redirectTo = useAuthRedirect();
 
     useEffect(() => {
-        router.prefetch("/");
-    }, [router]);
+        router.prefetch(redirectTo);
+    }, [router, redirectTo]);
 
     const updateField = (name: keyof typeof form, value: string | boolean) => {
         setForm((prev) => ({ ...prev, [name]: value }));
@@ -109,9 +112,11 @@ export default function RegisterPage() {
                 localStorage.setItem("token", data.accessToken);
                 if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
                 window.dispatchEvent(new Event(AUTH_EVENT));
-                router.replace("/");
+                // Guest cart into the new account, then back to e.g. checkout.
+                await mergeGuestCart();
+                router.replace(getAuthRedirect());
             } else {
-                router.replace("/user/login");
+                router.replace(authHref("/user/login", getAuthRedirect()));
             }
         } catch (err) {
             setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -267,7 +272,7 @@ export default function RegisterPage() {
 
                     <p className="mt-4 text-center text-[11px] text-[#7b8493]">
                         Already have an account?{" "}
-                        <Link href="/user/login" className="font-bold text-success-green underline underline-offset-2">
+                        <Link href={authHref("/user/login", redirectTo)} className="font-bold text-success-green underline underline-offset-2">
                             Log in
                         </Link>
                     </p>

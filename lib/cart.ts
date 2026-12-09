@@ -68,6 +68,36 @@ export async function addToCart(
     return data;
 }
 
+/**
+ * After login / sign-up: moves what this browser added to the cart as a
+ * guest into the account's cart (backend POST /cart/merge). Never throws
+ * and gives up after a few seconds: a failed merge must not block the login.
+ */
+export async function mergeGuestCart() {
+    const token = localStorage.getItem("token");
+    const guestId = localStorage.getItem("guestId");
+    if (!token || !guestId) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(`${API_URL}/cart/merge`, {
+            method: "POST",
+            headers: {
+                "x-guest-id": guestId,
+                Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+        });
+        // Navbar badge and cart drawer reload the (now merged) cart.
+        if (response.ok) window.dispatchEvent(new Event("cart-updated"));
+    } catch {
+        // Ignored: the guest items stay in the guest cart.
+    } finally {
+        window.clearTimeout(timer);
+    }
+}
+
 export async function getCart() {
     const token = localStorage.getItem("token");
     const guestId = getGuestId();

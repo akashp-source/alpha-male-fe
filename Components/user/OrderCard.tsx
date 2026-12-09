@@ -110,6 +110,11 @@ function statusLabel(order: Order) {
         return order.shipmentCurrentStatus.replace(/[_-]/g, " ");
     }
 
+    // COD order the customer confirmed on WhatsApp.
+    if (order.status === "CONFIRMED_BY_WP") {
+        return "Confirmed";
+    }
+
     return (order.status || "Processing").replace(/[_-]/g, " ");
 }
 

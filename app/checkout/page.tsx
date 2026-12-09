@@ -27,6 +27,7 @@ import {
 import LocationSelect from "@/Components/Utils/LocationSelect";
 import { ONLINE_PAYMENT_DISCOUNT_PERCENT, onlinePaymentDiscount } from "@/lib/offers";
 import { getStoredAttribution } from "@/lib/campaign";
+import { authHref } from "@/lib/auth";
 import {
     metaCheckoutFields,
     metaPurchaseEventId,
@@ -1053,7 +1054,7 @@ export default function CheckoutPage() {
                             </p>
                         </div>
                         <button
-                            onClick={() => router.push("/user/login")}
+                            onClick={() => router.push(authHref("/user/login", "/checkout"))}
                             className="text-xs font-bold text-success-green underline"
                         >
                             SIGN IN
@@ -1670,7 +1671,7 @@ export default function CheckoutPage() {
                                 ) : (
                                     <p className="text-xs text-gray-600">
                                         Have a coupon?{" "}
-                                        <a href="/user/login" className="font-semibold text-brand-navy underline underline-offset-2">
+                                        <a href={authHref("/user/login", "/checkout")} className="font-semibold text-brand-navy underline underline-offset-2">
                                             Log in
                                         </a>{" "}
                                         to use it.

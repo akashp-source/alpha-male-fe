@@ -541,3 +541,60 @@ html[data-lightbox-open] .whatsapp-float {
   .promise-banner[data-shown="true"] .truck-parcel,
   .promise-banner[data-shown="true"] .truck-speed { animation: none; opacity: 0; }
 }
+
+/* "Ask Alpha" (Components/AskAlpha.tsx): glass card on mist.
+   Background blobs drift slowly behind the glass; while thinking, the
+   sparkle orb glows, three dots bounce and skeleton lines shimmer;
+   the answer fades up when it arrives. */
+.ask-alpha-blob { animation: ask-alpha-drift 14s ease-in-out infinite; will-change: transform; }
+.ask-alpha-blob-alt { animation-duration: 18s; animation-direction: reverse; }
+@keyframes ask-alpha-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(30px, -20px, 0) scale(1.08); }
+  66% { transform: translate3d(-20px, 15px, 0) scale(0.95); }
+}
+
+.ask-alpha-orb { animation: ask-alpha-orb 1.8s ease-in-out infinite; }
+@keyframes ask-alpha-orb {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(33 46 73 / 0.25); transform: scale(1); }
+  50% { box-shadow: 0 0 0 12px rgb(33 46 73 / 0); transform: scale(1.06); }
+}
+.ask-alpha-orb-icon { animation: ask-alpha-spin 3s linear infinite; }
+@keyframes ask-alpha-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ask-alpha-dot { animation: ask-alpha-dot 1.2s ease-in-out infinite; }
+.ask-alpha-dot:nth-child(2) { animation-delay: 0.15s; }
+.ask-alpha-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ask-alpha-dot {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-5px); }
+}
+
+.ask-alpha-shimmer {
+  background: linear-gradient(90deg, var(--color-olympus) 25%, var(--color-white) 50%, var(--color-olympus) 75%);
+  background-size: 200% 100%;
+  animation: ask-alpha-shimmer 1.4s linear infinite;
+}
+@keyframes ask-alpha-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.ask-alpha-step { animation: ask-alpha-fade-up 0.4s ease-out both; }
+.ask-alpha-reveal { animation: ask-alpha-fade-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ask-alpha-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-alpha-blob,
+  .ask-alpha-orb,
+  .ask-alpha-orb-icon,
+  .ask-alpha-dot,
+  .ask-alpha-shimmer,
+  .ask-alpha-step,
+  .ask-alpha-reveal { animation: none; }
+}

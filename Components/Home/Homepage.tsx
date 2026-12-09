@@ -18,7 +18,9 @@ import ProductPicks from "./ProductPicks";
 import LifestyleBanner from "./LifestyleBanner";
 import TrustMarquee from "./TrustMarquee";
 import FAQ from "../Faqs";
+import AskAlpha from "../AskAlpha";
 import TrustSection from "./TrustSection";
+import ExpertsSection from "./ExpertsSection";
 // import FooterPage from "../Footer"; (replaced by FooterV2 in app/layout.tsx)
 import HomeComparisons from "./HomeComparisons";
 import BrandValues from "./BrandValues";
@@ -256,6 +258,8 @@ export default function HomePage() {
                 <FeaturedSection />
             </Suspense>
             <TrustSection />
+            {/* Medical experts (edit Components/Home/ExpertsSection.tsx; hidden until filled in) */}
+            <ExpertsSection />
             {/* Customer video testimonials, all products (hidden when there are none) */}
             <VideoTestimonials showProduct />
 
@@ -273,6 +277,8 @@ export default function HomePage() {
             <Suspense fallback={<SectionPlaceholder className="h-[520px] sm:h-[600px]" />}>
                 <BestSellersSection />
             </Suspense>
+            {/* "Ask Alpha": product questions in the customer's own words */}
+            {/* <AskAlpha /> */}
             <FAQ />
             <OurStandard marquee />
             {/* <FooterPage /> replaced by FooterV2 in app/layout.tsx */}

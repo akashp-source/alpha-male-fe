@@ -34,7 +34,7 @@ function BestSellerCard({
         // (a button can't sit inside a link).
         <div
             aria-hidden={hidden || undefined}
-            className="group flex h-full flex-col rounded-2xl border border-[#eee7de] bg-white p-2.5 shadow-[0_8px_30px_rgba(33,27,23,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(33,27,23,0.12)] sm:p-3"
+            className="group relative flex h-full flex-col rounded-2xl border border-[#eee7de] bg-white p-2.5 shadow-[0_8px_30px_rgba(33,27,23,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(33,27,23,0.12)] sm:p-3"
         >
           <Link href={productHref(product)} tabIndex={hidden ? -1 : undefined} className="block">
             <div className="relative aspect-square overflow-hidden rounded-xl bg-pale-gray">
@@ -75,7 +75,7 @@ function BestSellerCard({
 
             {/* Pack picker and add-to-cart controls */}
             <div className="mt-auto px-1 pb-1 pt-2">
-                <CardPackBuy product={product} tabIndex={hidden ? -1 : undefined} />
+                <CardPackBuy product={product} tabIndex={hidden ? -1 : undefined} offerPillPosition="left-4 top-12 sm:left-[1.125rem] sm:top-[3.25rem]" />
             </div>
         </div>
     );
