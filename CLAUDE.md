@@ -15,7 +15,7 @@ This project runs **Next.js 16.4 / React 19.3** — newer than most training dat
 - `npm run start` — serve the production build
 - `npm run lint` — ESLint 9 flat config (`eslint.config.mjs`, Next core-web-vitals + TypeScript rules)
 
-There is no test framework configured.
+- `npm run test:e2e` — Playwright browser tests in `e2e/` (starts or reuses the dev server). There is no unit-test framework configured.
 
 ## Environment
 
@@ -57,3 +57,26 @@ Marketing/e-commerce site for Alpha Male (men's wellness brand). Two separate da
 - The product API base URL (`NEXT_PUBLIC_API_URL || "http://localhost:4001"`) is redeclared in each of the three fetching files; there's no shared API client.
 - Icons come from `lucide-react`.
 - `next.config.ts` sets `allowedDevOrigins` for LAN-device testing; add an IP there to reach the dev server from another device.
+
+## Creative / animated pages (skills)
+
+Whenever a task asks for a creative, animated, cinematic, interactive, 3D, scroll-driven or "Awwwards-style" page, section or component, **use these skills together** (invoke every one that applies before writing code):
+
+| Skill | Source | Covers |
+|---|---|---|
+| `frontend-design` | Official plugin `frontend-design@claude-plugins-official` (enabled in `.claude/settings.json`) | Art direction, typography, layout, micro-interactions. Read with `.claude/creative/art-direction.md`: **`BRAND_GUIDELINES.md` overrides the plugin's palette/font freedom.** |
+| `scroll-animation` | `.claude/skills/scroll-animation/` | GSAP, ScrollTrigger, SplitText, Lenis, pinning, horizontal scroll, parallax, motion paths, image sequences, transitions. |
+| `threejs-webgl` | `.claude/skills/threejs-webgl/` | Three.js, React Three Fiber, Drei, GLTF models, shaders, particles, 3D fallbacks. |
+| `creative-motion` | `.claude/skills/creative-motion/` | Motion (`motion/react`), springs, pendulums, Matter.js physics, magnetic/cursor/hover effects, masks, split-screen stories. |
+
+Shared references for all of them: `.claude/creative/dynamic-sections.md` (backend-driven section registry, config contract, validation, lifecycle), `.claude/creative/art-direction.md`, `.claude/creative/browser-testing.md`.
+
+Non-negotiables for this work:
+
+- Pages are **dynamic**: copy, media, model URLs, CTAs, section order, theme and animation settings come from the backend. No business content hardcoded in animation components. Fetch and validate in server components; animation components are client leaves that receive props.
+- Build on the existing section system (`Components/Campaign/config.ts` + `SectionRenderer.tsx`, shared with the admin repo) and existing APIs. **Don't invent endpoints, fields or section types**; a new type needs a backend schema change and the user's approval.
+- Validate every backend value (allowlists, clamped numbers, `#rrggbb` colours, trusted media hosts, safe hrefs). Never execute backend-provided code, CSS, GLSL or HTML.
+- Respect `prefers-reduced-motion`, mobile fallbacks, cleanup on unmount/route change, and 60fps-friendly transforms.
+- Verify in a real browser with Playwright (`npm run test:e2e`, config `playwright.config.ts`, specs in `e2e/`, projects desktop/tablet/mobile). A successful build alone is not done.
+
+Installed for this: `gsap` + `@gsap/react`, `lenis`, `motion`, `three` + `@react-three/fiber` + `@react-three/drei`, `matter-js`, and dev `@playwright/test` (Chromium only). Rapier is intentionally not installed (add only for an approved 3D-physics need).

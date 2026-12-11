@@ -21,7 +21,9 @@ export type SectionType =
     | "benefits"
     | "comparison_table"
     | "newsletter"
-    | "bundle_offers";
+    | "bundle_offers"
+    | "pendulum_showcase"
+    | "hero_dissolve";
 
 type TitledItem = { title: string; description: string; image?: string };
 
@@ -138,6 +140,32 @@ export type FieldDef = {
             newItem: () => Record<string, any>;
         }
     );
+
+import { PENDULUM_FIELDS, pendulumShowcaseDefaults } from "@/Components/Creative/pendulum-showcase-config";
+import { HERO_DISSOLVE_FIELDS, heroDissolveBannerDefaults, heroDissolveDefaults, type HeroDissolveField } from "@/Components/Creative/hero-dissolve-config";
+
+/** Shared hero-dissolve field list -> campaign builder fields. */
+function heroDissolveField(field: HeroDissolveField): FieldDef {
+    switch (field.kind) {
+        case "number":
+            return { key: field.key, label: field.label, help: field.help, kind: "number", min: field.min, max: field.max, suffix: field.suffix };
+        case "select":
+            return { key: field.key, label: field.label, help: field.help, kind: "select", options: field.options };
+        case "list":
+            return {
+                key: field.key,
+                label: field.label,
+                help: field.help,
+                kind: "list",
+                itemLabel: field.itemLabel,
+                titleKey: field.titleKey,
+                fields: field.fields.map(heroDissolveField),
+                newItem: () => ({ _key: uid("banner"), ...heroDissolveBannerDefaults() }),
+            };
+        default:
+            return { key: field.key, label: field.label, help: field.help, placeholder: field.placeholder, kind: field.kind };
+    }
+}
 
 /* ------------------------------------------------------------------ */
 /* Brand palette (from the Bold S campaign design)                     */
@@ -958,6 +986,46 @@ export const SECTION_DEFS: Record<SectionType, SectionDef> = {
             cardTextColor: PALETTE.navy,
             cardRadius: 28,
         }),
+    },
+    pendulum_showcase: {
+        label: "Pendulum showcase",
+        description: "Full-screen pendulum whose swinging wire divides two sides, each with its own images, text and button",
+        group: "Hero & banners",
+        // Edge to edge, full screen: no section padding or width limit.
+        style: {
+            paddingTop: 0,
+            paddingBottom: 0,
+            paddingX: 0,
+            mobilePaddingTop: 0,
+            mobilePaddingBottom: 0,
+            mobilePaddingX: 0,
+            contentWidth: "full",
+            heightMode: "auto",
+        },
+        fields: PENDULUM_FIELDS.map((field): FieldDef =>
+            field.kind === "number"
+                ? { key: field.key, label: field.label, help: field.help, kind: "number", min: field.min, max: field.max, suffix: field.suffix }
+                : { key: field.key, label: field.label, help: field.help, placeholder: field.placeholder, kind: field.kind },
+        ),
+        defaults: () => pendulumShowcaseDefaults(),
+    },
+    hero_dissolve: {
+        label: "Hero dissolve",
+        description: "Stack of full-screen banners: clicking the top one dissolves it and reveals the next",
+        group: "Hero & banners",
+        // Edge to edge, full screen: no section padding or width limit.
+        style: {
+            paddingTop: 0,
+            paddingBottom: 0,
+            paddingX: 0,
+            mobilePaddingTop: 0,
+            mobilePaddingBottom: 0,
+            mobilePaddingX: 0,
+            contentWidth: "full",
+            heightMode: "auto",
+        },
+        fields: HERO_DISSOLVE_FIELDS.map(heroDissolveField),
+        defaults: () => heroDissolveDefaults(),
     },
 };
 

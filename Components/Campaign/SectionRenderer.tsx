@@ -24,6 +24,8 @@ import {
     type Device,
     type SectionStyle,
 } from "./config";
+import HeroDissolve from "@/Components/Creative/HeroDissolve";
+import PendulumShowcase from "@/Components/Creative/PendulumShowcase";
 
 type Products = Record<string, CampaignProduct>;
 
@@ -71,7 +73,13 @@ export function SectionRenderer({
     device: Device;
     products: Products;
 }) {
-    const style = resolveStyle(section);
+    const resolved = resolveStyle(section);
+    // The pendulum showcase and hero dissolve are always edge to edge and full screen: saved spacing
+    // or a width limit would leave strips of page background around it.
+    const style =
+        section.type === "pendulum_showcase" || section.type === "hero_dissolve"
+            ? { ...resolved, paddingTop: 0, paddingBottom: 0, paddingX: 0, mobilePaddingTop: 0, mobilePaddingBottom: 0, mobilePaddingX: 0, contentWidth: "full" as const, heightMode: "auto" as const }
+            : resolved;
     const data = resolveData(section);
     const mobile = device === "mobile";
 
@@ -185,6 +193,10 @@ function renderBody(type: CampaignSection["type"], props: RenderProps) {
             return <Faq {...props} />;
         case "newsletter":
             return <Newsletter {...props} />;
+        case "pendulum_showcase":
+            return <PendulumShowcase data={props.data} />;
+        case "hero_dissolve":
+            return <HeroDissolve data={props.data} />;
         default:
             return null;
     }
