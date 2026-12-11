@@ -27,6 +27,8 @@ import {
     type BlogProduct,
     type BlogTheme,
 } from "./blog-shared";
+import HeroDissolve from "@/Components/Creative/HeroDissolve";
+import PendulumShowcase from "@/Components/Creative/PendulumShowcase";
 
 export type { BlogBlock, BlogBlockType, BlogPostView, BlogProduct, BlogTheme } from "./blog-shared";
 
@@ -512,6 +514,12 @@ function renderBlock(block: BlogBlock, ctx: Ctx, prevType?: BlogBlockType): Reac
             return <Faq d={d} ctx={ctx} />;
         case "note":
             return <Note d={d} ctx={ctx} />;
+        case "pendulum_showcase":
+            // Full-bleed, full-screen animated section (shared with campaigns).
+            return <PendulumShowcase data={d} LinkComponent={ctx.A} preview={ctx.preview} />;
+        case "hero_dissolve":
+            // Full-bleed stack of full-screen banners (shared with campaigns).
+            return <HeroDissolve data={d} LinkComponent={ctx.A} preview={ctx.preview} />;
         default:
             return null;
     }

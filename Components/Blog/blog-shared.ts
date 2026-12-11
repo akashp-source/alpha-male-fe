@@ -23,7 +23,9 @@ export type BlogBlockType =
     | "products"
     | "story_banners"
     | "faq"
-    | "note";
+    | "note"
+    | "pendulum_showcase"
+    | "hero_dissolve";
 
 export type BlogBlock = {
     id: string;

@@ -95,6 +95,11 @@ export default async function BlogArticlePage({ params }: Props) {
     const post = await getBlogArticle(slug);
     if (!post) notFound();
 
+    // An article ending in a full-screen section (pendulum showcase, hero dissolve) runs straight into the
+    // "Keep reading" section: a top margin there would show a strip of page background.
+    const lastBlock = [...(post.blocks || [])].filter((block) => block.enabled !== false).sort((a, b) => a.order - b.order).at(-1);
+    const endsFullBleed = lastBlock?.type === "pendulum_showcase" || lastBlock?.type === "hero_dissolve";
+
     return (
         <>
             <ReadingProgress color={(BLOG_THEME_OPTIONS.find((option) => option.value === blogTheme(post.theme)) ?? BLOG_THEME_OPTIONS[0]).progress} />
@@ -106,7 +111,7 @@ export default async function BlogArticlePage({ params }: Props) {
                 </article>
 
                 {post.related?.length > 0 && (
-                    <section className="mt-24 bg-[#f4f6fb] py-20">
+                    <section className={`${endsFullBleed ? "" : "mt-24 "}bg-[#f4f6fb] py-20`}>
                         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-7">
                             <span className="font-body text-xs font-bold uppercase tracking-[0.3em] text-brand-navy-muted">Keep reading</span>
                             <h2 className="mt-3 font-heading text-3xl font-semibold text-brand-navy sm:text-4xl">More from the journal</h2>
